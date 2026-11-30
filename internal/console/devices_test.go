@@ -19,6 +19,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -231,5 +232,70 @@ func TestDeviceRevokeFromPhone(t *testing.T) {
 	again := f.postForm("/pi-appliance/appareil/retirer", signedForm(t, "retirer", p, id, time.Now(), "CCCCCCCCCCCCCCCCCCCCCC"), MobileApp)
 	if next(t, again) != "/pi-appliance/?appareil=retire" {
 		t.Fatalf("déjà retiré : vers %q", next(t, again))
+	}
+}
+
+// deviceJSON : demande JSON de l'application installée (Flutter).
+func deviceJSON(t *testing.T, values url.Values, code string) string {
+	t.Helper()
+	request := DeviceRequest{Code: code, Key: values.Get("cle"), Name: values.Get("appareil"), Message: values.Get("message"), Signature: values.Get("signature")}
+	data, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestDeviceJSON(t *testing.T) {
+	f, id := mobileFixture(t, "controltower.local")
+	cookie := f.admin(t)
+	if response := f.do(http.MethodPost, "/pi-appliance/api/device/code", "application/json", "{}", nil); response.Code != http.StatusUnauthorized {
+		t.Fatalf("code sans session : %d", response.Code)
+	}
+	given := decode[DeviceCode](t, f.do(http.MethodPost, "/pi-appliance/api/device/code", "application/json", "{}", cookie))
+	if given.Code == "" || given.PiID != id || time.Until(given.Expires) < 9*time.Minute {
+		t.Fatalf("code d'appairage : %+v", given)
+	}
+	p := newTestPhone(t)
+	form := pairForm(t, p, id, given.Code)
+
+	// Sans l'en-tête X-Pi-Appliance (formulaire d'un autre site) : refusé.
+	request := httptest.NewRequest(http.MethodPost, "/pi-appliance/api/device/pair", strings.NewReader(deviceJSON(t, form, given.Code)))
+	request.Header.Set("Content-Type", "application/json")
+	request.RemoteAddr = "192.168.1.20:5000"
+	recorder := httptest.NewRecorder()
+	f.handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusForbidden {
+		t.Fatalf("sans en-tête : code %d", recorder.Code)
+	}
+
+	paired := f.do(http.MethodPost, "/pi-appliance/api/device/pair", "application/json", deviceJSON(t, form, given.Code), nil)
+	if paired.Code != http.StatusOK {
+		t.Fatalf("appairage : code %d : %s", paired.Code, paired.Body.String())
+	}
+	if session := decode[SessionState](t, f.do(http.MethodGet, "/pi-appliance/api/session", "", "", sessionCookie(t, paired))); session.Account == nil || session.Account.Name != "marie" {
+		t.Fatalf("session après appairage : %+v", session)
+	}
+	again := f.do(http.MethodPost, "/pi-appliance/api/device/pair", "application/json", deviceJSON(t, pairForm(t, newTestPhone(t), id, given.Code), given.Code), nil)
+	if again.Code != http.StatusForbidden || decode[map[string]string](t, again)["error"] != "code" {
+		t.Fatalf("code réutilisé : %d", again.Code)
+	}
+
+	now := time.Now()
+	login := f.do(http.MethodPost, "/pi-appliance/api/device/login", "application/json", deviceJSON(t, loginForm(t, p, id, now, "AAAAAAAAAAAAAAAAAAAAAA"), ""), nil)
+	if login.Code != http.StatusOK {
+		t.Fatalf("connexion : code %d : %s", login.Code, login.Body.String())
+	}
+	sessionCookie(t, login)
+	if replay := f.do(http.MethodPost, "/pi-appliance/api/device/login", "application/json", deviceJSON(t, loginForm(t, p, id, now, "AAAAAAAAAAAAAAAAAAAAAA"), ""), nil); replay.Code != http.StatusForbidden || len(replay.Result().Cookies()) != 0 {
+		t.Fatalf("numéro rejoué : code %d", replay.Code)
+	}
+	if late := f.do(http.MethodPost, "/pi-appliance/api/device/login", "application/json", deviceJSON(t, loginForm(t, p, id, now.Add(-time.Hour), "BBBBBBBBBBBBBBBBBBBBBB"), ""), nil); decode[map[string]string](t, late)["error"] != "heure" {
+		t.Fatalf("heure : code %d", late.Code)
+	}
+
+	revoked := f.do(http.MethodPost, "/pi-appliance/api/device/revoke", "application/json", deviceJSON(t, signedForm(t, "retirer", p, id, now, "CCCCCCCCCCCCCCCCCCCCCC"), ""), nil)
+	if revoked.Code != http.StatusOK || len(f.accounts.Devices("marie")) != 0 {
+		t.Fatalf("retrait : code %d, %+v", revoked.Code, f.accounts.Devices("marie"))
 	}
 }

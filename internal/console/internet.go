@@ -272,6 +272,10 @@ var homeOnlyPaths = []string{
 	"POST " + BasePath + "/api/setup/restore",
 	"POST " + BasePath + "/api/setup/restore/disk",
 	"POST " + BasePath + "/api/reset",
+	// Appairage de l'application installée : à la maison seulement, comme le
+	// code QR (spécification 8.1, TODO-5.31).
+	"POST " + BasePath + "/api/device/code",
+	"POST " + BasePath + "/api/device/pair",
 }
 
 // confirmPaths : depuis internet, demandent en plus le mot de passe du compte

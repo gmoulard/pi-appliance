@@ -26,6 +26,7 @@ import (
 	"log"
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/gmoulard/pi-appliance/internal/auth"
 )
@@ -53,6 +54,88 @@ func (c *console) deviceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+BasePath+"/api/account/devices", c.ownAccount(c.listAccountDevices))
 	mux.HandleFunc("PUT "+BasePath+"/api/account/devices/{id}", c.ownAccount(c.renameAccountDevice))
 	mux.HandleFunc("DELETE "+BasePath+"/api/account/devices/{id}", c.ownAccount(c.removeAccountDevice))
+	// Application installée (Flutter, dossier mobile/, TODO-5.31) : mêmes
+	// opérations en JSON, protégées par l'en-tête X-Pi-Appliance (apiHeaderGuard)
+	// au lieu du contrôle d'origine, qu'une application n'a pas.
+	mux.HandleFunc("POST "+BasePath+"/api/device/code", c.ownAccount(c.deviceCode))
+	mux.HandleFunc("POST "+BasePath+"/api/device/pair", c.devicePairJSON)
+	mux.HandleFunc("POST "+BasePath+"/api/device/login", c.deviceLoginJSON)
+	mux.HandleFunc("POST "+BasePath+"/api/device/revoke", c.deviceRevokeJSON)
+}
+
+// DeviceRequest : demande de l'application installée ; Code et Key (JWK) pour
+// l'appairage, Key (empreinte) pour la connexion et le retrait.
+type DeviceRequest struct {
+	Code      string `json:"code,omitempty"`
+	Key       string `json:"key"`
+	Name      string `json:"name,omitempty"`
+	Message   string `json:"message"`
+	Signature string `json:"signature"`
+}
+
+// DeviceCode : code d'appairage donné à l'application installée qui vient
+// d'ouvrir une session (création du compte au premier démarrage, ou connexion
+// par le mot de passe) : il remplace le code QR.
+type DeviceCode struct {
+	Code    string    `json:"code"`
+	PiID    string    `json:"pi_id"`
+	Expires time.Time `json:"expires"`
+}
+
+func (c *console) deviceCode(w http.ResponseWriter, _ *http.Request, account auth.Account) {
+	id := DeviceID(c.DevicePublicKey)
+	if id == "" {
+		writeError(w, http.StatusServiceUnavailable, "La clé du Pi manque : l'appairage n'est pas possible.")
+		return
+	}
+	code, expires := c.Accounts.PairingCode(account.Name)
+	writeJSON(w, http.StatusOK, DeviceCode{Code: code, PiID: id, Expires: expires.UTC()})
+}
+
+// writeDeviceError : même raison que la page de passage (deviceReason), en JSON.
+func writeDeviceError(w http.ResponseWriter, err error) {
+	status, reason := deviceReason(err)
+	writeJSON(w, status, map[string]string{"error": reason})
+}
+
+func (c *console) devicePairJSON(w http.ResponseWriter, r *http.Request) {
+	var request DeviceRequest
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	token, account, err := c.Accounts.Pair(request.Code, request.Key, request.Name, request.Message, request.Signature, DeviceID(c.DevicePublicKey), clientIP(r))
+	if err != nil {
+		writeDeviceError(w, err)
+		return
+	}
+	openSession(w, r, token)
+	writeJSON(w, http.StatusOK, account.Public())
+}
+
+func (c *console) deviceLoginJSON(w http.ResponseWriter, r *http.Request) {
+	var request DeviceRequest
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	token, account, err := c.Accounts.DeviceLogin(request.Key, request.Message, request.Signature, DeviceID(c.DevicePublicKey), clientIP(r))
+	if err != nil {
+		writeDeviceError(w, err)
+		return
+	}
+	openSession(w, r, token)
+	writeJSON(w, http.StatusOK, account.Public())
+}
+
+func (c *console) deviceRevokeJSON(w http.ResponseWriter, r *http.Request) {
+	var request DeviceRequest
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	if err := c.Accounts.DeviceRevoke(request.Key, request.Message, request.Signature, DeviceID(c.DevicePublicKey), clientIP(r)); err != nil {
+		writeDeviceError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"revoked": true})
 }
 
 // deviceForm : champs du formulaire de l'application, refusé s'il ne vient pas
