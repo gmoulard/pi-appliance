@@ -15,7 +15,7 @@ Clés de l'API OVH à créer ou à refaire : [clefOVH.md](clefOVH.md).
 
 Étapes, à faire par l'utilisateur (les clés et la délégation ne sont pas dans le dépôt) :
 
-État au 2026-11-30 : étape 3 faite (serveurs de noms `dns17.ovh.net`, `ns17.ovh.net`, `www` en service), mais l'entrée **`app` manque** (`CNAME gmoulard.github.io.` à créer, TODO-3.19). Les lignes ci-dessus sur Route 53 ne sont plus à jour. Vérifier par DNS sur HTTPS (`https://dns.google/resolve?name=app.pi-appliance.com`) : la Livebox de la maison modifie les réponses DNS ordinaires.
+État au 2026-11-30 : étape 3 faite (serveurs de noms `dns17.ovh.net`, `ns17.ovh.net`, `www` en service), et `app` (`CNAME gmoulard.github.io.`, créée le 2026-11-30 ; certificat HTTPS de GitHub Pages en attente, TODO-3.19). Les lignes ci-dessus sur Route 53 ne sont plus à jour. Vérifier par DNS sur HTTPS (`https://dns.google/resolve?name=app.pi-appliance.com`) : la Livebox de la maison modifie les réponses DNS ordinaires.
 
 1. Recréer dans la zone OVH les enregistrements de Route 53 : ceux du site (ci-dessous), `app` (adresse du code QR de « Mon Pi » ; l'application web du dépôt pi-appliance-pwa est abandonnée depuis le 2026-11-30, TODO-5.31), `adresses` et `stats` (Pi du projet, quand ces services seront installés), ceux d'Amazon SES (trois `CNAME` DKIM, SPF s'il y en a un, `_dmarc`), les sous-domaines de machines encore utiles et les adresses `<nom>` déjà réservées (en `A` vers l'adresse IP de leur box, TODO-3.20).
 2. Vérifier les clés et la zone avec le workflow « OVH » (`.github/workflows/ovh.yml`, action « verifier ») ; il écrit aussi une entrée DynHost à la demande (action « dynhost »).
