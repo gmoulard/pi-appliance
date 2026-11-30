@@ -39,6 +39,12 @@ android {
                 storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("ANDROID_KEY_ALIAS")
                 keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                // Signatures v1 (JAR), v2 et v3, même clé : certains
+                // installateurs de fabricants refusent un APK en v2 seule
+                // (TODO-5.32). Contrôlées par le workflow (apksigner).
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }

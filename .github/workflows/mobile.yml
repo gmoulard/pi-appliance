@@ -151,8 +151,12 @@ jobs:
           apk=build/app/outputs/flutter-apk/app-release.apk
           outils=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           unzip -tq "$apk"
-          "$outils/apksigner" verify -v --print-certs "$apk" | tee signature.txt
-          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" signature.txt
+          # --min-sdk-version 21 : sans lui, apksigner ne contrôle pas la v1
+          # d'un APK fait pour Android 7.0 et plus (minSdk 24).
+          "$outils/apksigner" verify -v --print-certs --min-sdk-version 21 "$apk" | tee signature.txt
+          for schema in "v1 scheme (JAR signing)" "v2 scheme (APK Signature Scheme v2)" "v3 scheme (APK Signature Scheme v3)"; do
+            grep -qF "Verified using $schema: true" signature.txt || { echo "::error::APK sans signature $schema."; exit 1; }
+          done
           attendu=$(printf '%s' "$ANDROID_EMPREINTE" | tr -d ':' | tr 'A-F' 'a-f')
           obtenu=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt)
           if [ "$obtenu" != "$attendu" ]; then
@@ -168,7 +172,7 @@ jobs:
             echo "::error::minSdk $minsdk : la page /app/ annonce Android 7.0 (API 24)."
             exit 1
           fi
-          echo "APK signé contrôlé : clé de publication, signature v2, minSdk $minsdk." >> "$GITHUB_STEP_SUMMARY"
+          echo "APK signé contrôlé : clé de publication, signatures v1, v2 et v3, minSdk $minsdk." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Bibliothèques de Google (Play Services, Firebase, ML Kit)
         # Relevé, pas encore un refus : le lecteur de code QR (mobile_scanner)
