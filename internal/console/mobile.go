@@ -36,8 +36,14 @@ import (
 )
 
 const (
-	// MobileApp : adresse de l'application mobile (dépôt gmoulard/pi-appliance-pwa).
-	MobileApp = "https://app.pi-appliance.com"
+	// MobileApp : page de l'application mobile (application Flutter, dossier
+	// mobile/, TODO-5.31) sur le site, docs/app/ ; le lien d'ajout y mène
+	// quand l'application n'est pas installée.
+	MobileApp = "https://www.pi-appliance.com/app"
+	// webApp : adresse de l'ancienne application web (dépôt pi-appliance-pwa,
+	// abandonnée le 2026-11-30), encore admise pour ses formulaires et pour
+	// le CORS de api/hello jusqu'à leur retrait (TODO-5.31).
+	webApp = "https://app.pi-appliance.com"
 	// mobileAdd : début du lien qui ajoute ce Pi à l'application.
 	mobileAdd = MobileApp + "/#add?"
 )
@@ -161,7 +167,7 @@ func (c *console) hello() Hello {
 // adresse provisoire de GitHub Pages), sans cookie ; une autre origine reçoit
 // l'adresse définitive, que le navigateur refuse.
 func helloHeaders(w http.ResponseWriter, r *http.Request) {
-	origin := MobileApp
+	origin := webApp
 	if o := r.Header.Get("Origin"); slices.Contains(mobileOrigins, o) {
 		origin = o
 	}
@@ -185,7 +191,7 @@ func (c *console) helloPreflight(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// mobileLink : https://app.pi-appliance.com/#add?id=…&l=…&n=…&s=…&s=…&w=…
+// mobileLink : https://www.pi-appliance.com/app/#add?id=…&l=…&n=…&s=…&s=…&w=…
 // (spécification 5.2) ; un paramètre s par service, « <nom>,<adresse> ».
 func (c *console) mobileLink() string {
 	hello := c.hello()

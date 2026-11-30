@@ -31,6 +31,13 @@ void main() {
         ['cloud https://cloud-salon.local', 'www https://www-salon.local']);
   });
 
+  test('lien de la page du site (console 0.2.10 et suivantes)', () {
+    final link = AddLink.parse(
+        'https://www.pi-appliance.com/app/#add?c=K&id=f2b4ee79f5ba587b&l=https%3A%2F%2Fsalon.local%2Fpi-appliance&n=salon')!;
+    expect(link.code, 'K');
+    expect(link.pi.local, 'https://salon.local/pi-appliance');
+  });
+
   test('lien sans code ni service', () {
     final link = AddLink.parse(
         'https://app.pi-appliance.com/#add?id=f2b4ee79f5ba587b&l=https%3A%2F%2Fsalon.local%2Fpi-appliance&n=salon')!;

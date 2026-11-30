@@ -156,10 +156,10 @@ func TestDevicePairing(t *testing.T) {
 		origin string
 		reason string
 	}{
-		"numéro rejoué":   {loginForm(t, p, id, now, "AAAAAAAAAAAAAAAAAAAAAA"), MobileApp, "refus"},
-		"heure":           {loginForm(t, p, id, now.Add(-time.Hour), "BBBBBBBBBBBBBBBBBBBBBB"), MobileApp, "heure"},
-		"autre Pi":        {loginForm(t, p, "0000000000000000", now, "CCCCCCCCCCCCCCCCCCCCCC"), MobileApp, "refus"},
-		"inconnu":         {loginForm(t, newTestPhone(t), id, now, "DDDDDDDDDDDDDDDDDDDDDD"), MobileApp, "inconnu"},
+		"numéro rejoué":   {loginForm(t, p, id, now, "AAAAAAAAAAAAAAAAAAAAAA"), webApp, "refus"},
+		"heure":           {loginForm(t, p, id, now.Add(-time.Hour), "BBBBBBBBBBBBBBBBBBBBBB"), webApp, "heure"},
+		"autre Pi":        {loginForm(t, p, "0000000000000000", now, "CCCCCCCCCCCCCCCCCCCCCC"), webApp, "refus"},
+		"inconnu":         {loginForm(t, newTestPhone(t), id, now, "DDDDDDDDDDDDDDDDDDDDDD"), webApp, "inconnu"},
 		"sans origine":    {loginForm(t, p, id, now, "EEEEEEEEEEEEEEEEEEEEEE"), "", "refus"},
 		"origine voisine": {loginForm(t, p, id, now, "FFFFFFFFFFFFFFFFFFFFFF"), "https://app.pi-appliance.com.exemple.org", "refus"},
 	} {
@@ -184,7 +184,7 @@ func TestAccountDevices(t *testing.T) {
 	}
 	code, _ := f.accounts.PairingCode("marie")
 	p := newTestPhone(t)
-	if response := f.postForm("/pi-appliance/appareil/appairer", pairForm(t, p, id, code), MobileApp); response.Code != http.StatusOK {
+	if response := f.postForm("/pi-appliance/appareil/appairer", pairForm(t, p, id, code), webApp); response.Code != http.StatusOK {
 		t.Fatalf("appairage : code %d", response.Code)
 	}
 	got := decode[list](t, f.do(http.MethodGet, "/pi-appliance/api/account/devices", "", "", cookie))
@@ -204,7 +204,7 @@ func TestAccountDevices(t *testing.T) {
 	if response := f.do(http.MethodDelete, path, "", "", cookie); response.Code != http.StatusNotFound {
 		t.Fatalf("retirer deux fois : code %d", response.Code)
 	}
-	login := f.postForm("/pi-appliance/appareil/connexion", loginForm(t, p, id, time.Now(), "AAAAAAAAAAAAAAAAAAAAAA"), MobileApp)
+	login := f.postForm("/pi-appliance/appareil/connexion", loginForm(t, p, id, time.Now(), "AAAAAAAAAAAAAAAAAAAAAA"), webApp)
 	if next(t, login) != "/pi-appliance/?appareil=inconnu" {
 		t.Fatalf("appareil retiré : vers %q", next(t, login))
 	}
@@ -215,13 +215,13 @@ func TestDeviceRevokeFromPhone(t *testing.T) {
 	f.admin(t)
 	code, _ := f.accounts.PairingCode("marie")
 	p := newTestPhone(t)
-	if response := f.postForm("/pi-appliance/appareil/appairer", pairForm(t, p, id, code), MobileApp); response.Code != http.StatusOK {
+	if response := f.postForm("/pi-appliance/appareil/appairer", pairForm(t, p, id, code), webApp); response.Code != http.StatusOK {
 		t.Fatalf("appairage : code %d", response.Code)
 	}
 	if response := f.postForm("/pi-appliance/appareil/retirer", signedForm(t, "retirer", p, id, time.Now(), "AAAAAAAAAAAAAAAAAAAAAA"), "https://exemple.org"); next(t, response) != "/pi-appliance/?appareil=refus" {
 		t.Fatalf("autre site : vers %q", next(t, response))
 	}
-	response := f.postForm("/pi-appliance/appareil/retirer", signedForm(t, "retirer", p, id, time.Now(), "BBBBBBBBBBBBBBBBBBBBBB"), MobileApp)
+	response := f.postForm("/pi-appliance/appareil/retirer", signedForm(t, "retirer", p, id, time.Now(), "BBBBBBBBBBBBBBBBBBBBBB"), webApp)
 	if response.Code != http.StatusOK || len(response.Result().Cookies()) != 0 || next(t, response) != "/pi-appliance/?appareil=retire" {
 		t.Fatalf("retrait : code %d, %v, vers %q", response.Code, response.Result().Cookies(), next(t, response))
 	}
@@ -229,7 +229,7 @@ func TestDeviceRevokeFromPhone(t *testing.T) {
 		t.Fatalf("appareil gardé : %+v", got)
 	}
 	// Clé inconnue ou déjà retirée : même page.
-	again := f.postForm("/pi-appliance/appareil/retirer", signedForm(t, "retirer", p, id, time.Now(), "CCCCCCCCCCCCCCCCCCCCCC"), MobileApp)
+	again := f.postForm("/pi-appliance/appareil/retirer", signedForm(t, "retirer", p, id, time.Now(), "CCCCCCCCCCCCCCCCCCCCCC"), webApp)
 	if next(t, again) != "/pi-appliance/?appareil=retire" {
 		t.Fatalf("déjà retiré : vers %q", next(t, again))
 	}

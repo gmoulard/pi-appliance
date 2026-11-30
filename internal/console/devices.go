@@ -31,9 +31,10 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/auth"
 )
 
-// mobileOrigins : sites d'où viennent les formulaires de l'application mobile
-// (adresse définitive, et adresse provisoire de GitHub Pages).
-var mobileOrigins = []string{MobileApp, "https://gmoulard.github.io"}
+// mobileOrigins : sites d'où viennent les formulaires de l'ancienne
+// application web (adresse définitive, et adresse provisoire de GitHub Pages).
+// L'application installée passe par api/device/… (en-tête X-Pi-Appliance).
+var mobileOrigins = []string{webApp, "https://gmoulard.github.io"}
 
 // Raisons d'un refus, passées à la console (?appareil=…) qui les dit en
 // langage courant dans la langue choisie ; « appaire » : appairage réussi.

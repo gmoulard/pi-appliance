@@ -81,7 +81,7 @@ func TestHello(t *testing.T) {
 		t.Fatalf("installation : code %d : %s", response.Code, response.Body.String())
 	}
 	// Sans connexion.
-	response := f.do(http.MethodGet, "/pi-appliance/api/hello", "", "", nil, "Origin", MobileApp)
+	response := f.do(http.MethodGet, "/pi-appliance/api/hello", "", "", nil, "Origin", webApp)
 	if response.Code != http.StatusOK {
 		t.Fatalf("code %d : %s", response.Code, response.Body.String())
 	}
@@ -114,12 +114,12 @@ func TestHello(t *testing.T) {
 
 	// Demande préalable du navigateur (CORS, réseau privé de Chrome).
 	preflight := f.do(http.MethodOptions, "/pi-appliance/api/hello", "", "", nil,
-		"Origin", MobileApp, "Access-Control-Request-Method", "GET", "Access-Control-Request-Private-Network", "true")
+		"Origin", webApp, "Access-Control-Request-Method", "GET", "Access-Control-Request-Private-Network", "true")
 	if preflight.Code != http.StatusNoContent {
 		t.Fatalf("OPTIONS : code %d", preflight.Code)
 	}
 	for header, value := range map[string]string{
-		"Access-Control-Allow-Origin":          MobileApp,
+		"Access-Control-Allow-Origin":          webApp,
 		"Access-Control-Allow-Private-Network": "true",
 		"Access-Control-Allow-Methods":         "GET",
 	} {
@@ -135,9 +135,9 @@ func TestHelloOrigins(t *testing.T) {
 	f, _ := mobileFixture(t, "controltower.local")
 	for origin, want := range map[string]string{
 		"https://gmoulard.github.io": "https://gmoulard.github.io",
-		MobileApp:                    MobileApp,
-		"https://exemple.com":        MobileApp,
-		"":                           MobileApp,
+		webApp:                       webApp,
+		"https://exemple.com":        webApp,
+		"":                           webApp,
 	} {
 		for _, method := range []string{http.MethodGet, http.MethodOptions} {
 			response := f.do(method, "/pi-appliance/api/hello", "", "", nil, "Origin", origin)
@@ -206,7 +206,7 @@ func TestMobileLink(t *testing.T) {
 	if !strings.HasPrefix(link.QR, "data:image/png;base64,") {
 		t.Fatalf("code QR %.40q", link.QR)
 	}
-	raw, ok := strings.CutPrefix(link.Link, "https://app.pi-appliance.com/#add?")
+	raw, ok := strings.CutPrefix(link.Link, "https://www.pi-appliance.com/app/#add?")
 	if !ok {
 		t.Fatalf("lien %q", link.Link)
 	}
