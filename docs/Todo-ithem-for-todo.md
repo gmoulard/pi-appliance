@@ -1,0 +1,2 @@
+- le preparer un carte SD doit permettre de choisir sa version de carte SD en fonction des version disponible
+-  
