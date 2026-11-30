@@ -120,6 +120,15 @@ type pi struct {
 	client *tunnel.Client
 	mu     sync.Mutex
 	visits []tunnel.Visit
+	cancel context.CancelFunc
+	done   chan struct{}
+}
+
+// stop arrête la boucle du Pi et attend sa fin : sans cela, elle se
+// reconnecte (Retry) et reprend une place juste rendue.
+func (p *pi) stop() {
+	p.cancel()
+	<-p.done
 }
 
 func (p *pi) seen() []tunnel.Visit {
@@ -148,8 +157,12 @@ func startPi(t *testing.T, r *relay, k *addresses.Key) *pi {
 			return net.Dial("tcp", secure.Addr().String())
 		}}
 	ctx, cancel := context.WithCancel(context.Background())
+	p.cancel, p.done = cancel, make(chan struct{})
 	t.Cleanup(cancel)
-	go p.client.Run(ctx)
+	go func() {
+		defer close(p.done)
+		p.client.Run(ctx)
+	}()
 	return p
 }
 
@@ -222,7 +235,9 @@ func TestRelayHTTPAndHTTPS(t *testing.T) {
 	if code, _ := get(t, r.http, "autre."+zone); code != 503 {
 		t.Fatalf("nom non relayé : %d", code)
 	}
-	// Rendre la place : plus de visite.
+	// Rendre la place : plus de visite. Le Pi s'arrête d'abord, comme la
+	// console quand on coupe le relais.
+	p.stop()
 	if err := p.client.Release(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -248,6 +263,7 @@ func TestRelayWaitingListAndRefusal(t *testing.T) {
 		t.Fatalf("sans adresse : %+v", s)
 	}
 	// La première rend sa place : la suivante l'obtient.
+	a.stop()
 	if err := a.client.Release(context.Background()); err != nil {
 		t.Fatal(err)
 	}
