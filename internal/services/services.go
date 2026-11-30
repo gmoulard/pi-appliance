@@ -113,6 +113,9 @@ type Manager struct {
 	FollowName bool
 	Runner     Runner
 	MemoryMB   func() int
+	// StartupWatch : durée pendant laquelle les conteneurs sont regardés après
+	// un démarrage, avant de dire qu'il a réussi (watch.go) ; 0 : un seul relevé.
+	StartupWatch time.Duration
 	// Measure mesure la mémoire et le disque du Pi ; nil : inconnus.
 	Measure func(dir string) Resources
 	// Copier copie les données d'un service avant sa mise à jour ; nil : « cp -a ».
@@ -290,6 +293,12 @@ func (m *Manager) install(ctx context.Context, app marketplace.App, name string,
 	} {
 		m.setStep(name, step.name)
 		output, err := m.compose(ctx, name, step.args...)
+		if err == nil && step.name == StepCheck {
+			// « up --wait » ne voit pas un conteneur qui redémarre en boucle (watch.go).
+			if err = m.checkStarted(ctx, name); err != nil {
+				output = nil
+			}
+		}
 		if err == nil {
 			continue
 		}

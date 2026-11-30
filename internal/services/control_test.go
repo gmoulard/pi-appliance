@@ -37,10 +37,13 @@ func (p *psRunner) Run(ctx context.Context, dir string, args ...string) ([]byte,
 
 func installed(t *testing.T, runner Runner) *Manager {
 	t.Helper()
-	m := &Manager{Dir: t.TempDir(), Domain: "maison.example.org", Runner: runner}
+	// Installé avec un Docker sans conteneur listé : l'état donné par runner
+	// (un conteneur en boucle…) ne doit pas faire échouer l'installation.
+	m := &Manager{Dir: t.TempDir(), Domain: "maison.example.org", Runner: &fakeRunner{}}
 	if _, err := m.Install(context.Background(), nextcloud(t), "cloud", nil); err != nil {
 		t.Fatal(err)
 	}
+	m.Runner = runner
 	return m
 }
 

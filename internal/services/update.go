@@ -142,6 +142,8 @@ func (m *Manager) Update(ctx context.Context, app marketplace.App, name string) 
 		// restent, les données sont gardées.
 		if output, err := m.compose(ctx, name, "up", "--detach", "--wait", "--remove-orphans", "--force-recreate"); err != nil {
 			failure = "la nouvelle version n'a pas démarré : " + trimOutput(output, err)
+		} else if err := m.checkStarted(ctx, name); err != nil {
+			failure = "la nouvelle version n'a pas démarré : " + err.Error()
 		}
 	}
 	if failure == "" {

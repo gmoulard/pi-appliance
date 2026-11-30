@@ -164,6 +164,11 @@ func (m *Manager) restart(ctx context.Context, instance Instance, cleanup, dropE
 		if output, err := m.compose(ctx, name, step.args...); err != nil {
 			return trimOutput(output, err)
 		}
+		if step.name == StepCheck {
+			if err := m.checkStarted(ctx, name); err != nil {
+				return err.Error()
+			}
+		}
 	}
 	return ""
 }

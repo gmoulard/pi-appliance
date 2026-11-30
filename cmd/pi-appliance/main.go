@@ -155,7 +155,7 @@ func main() {
 	if *diagnosticScript != "" {
 		diag = &diagnostic.Client{Runner: network.Script(*diagnosticScript)}
 	}
-	manager := &services.Manager{Dir: *data, Domain: *domain, Runner: services.Docker{}, Images: services.DockerAPI{}, Measure: services.Measure, FollowName: true, LocalCertificate: filepath.Join(*tlsDir, "local.crt"), TraefikHomeFile: *traefikHome}
+	manager := &services.Manager{Dir: *data, Domain: *domain, Runner: services.Docker{}, StartupWatch: services.DefaultStartupWatch, Images: services.DockerAPI{}, Measure: services.Measure, FollowName: true, LocalCertificate: filepath.Join(*tlsDir, "local.crt"), TraefikHomeFile: *traefikHome}
 	flag.Visit(func(f *flag.Flag) {
 		if f.Name == "domain" {
 			manager.FollowName = false

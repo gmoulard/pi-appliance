@@ -48,9 +48,11 @@ const (
 
 // container reprend les champs utiles de « docker compose ps --format json ».
 type container struct {
-	Service string `json:"Service"`
-	State   string `json:"State"`
-	Health  string `json:"Health"`
+	Name     string `json:"Name"`
+	Service  string `json:"Service"`
+	State    string `json:"State"`
+	Health   string `json:"Health"`
+	ExitCode int    `json:"ExitCode"`
 }
 
 func (m *Manager) installed(name string) error {
@@ -84,6 +86,12 @@ func (m *Manager) Control(ctx context.Context, name string, action Action) error
 	}
 	if output, err := m.compose(ctx, name, args...); err != nil {
 		return fmt.Errorf("le service %s n'a pas pu être %s : %s", name, verb, trimOutput(output, err))
+	}
+	if action != Stop {
+		// Démarré n'est pas « en marche » : un conteneur peut repartir en boucle (watch.go).
+		if err := m.checkStarted(ctx, name); err != nil {
+			return fmt.Errorf("le service %s n'a pas pu être %s : %v", name, verb, err)
+		}
 	}
 	return nil
 }

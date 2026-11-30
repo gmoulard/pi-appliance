@@ -259,6 +259,12 @@ func (m *Manager) SetAdvanced(ctx context.Context, name string, settings Advance
 	}
 	output, err := m.compose(ctx, name, "up", "--detach", "--wait", "--remove-orphans")
 	if err == nil {
+		// Un conteneur qui redémarre en boucle compte comme un échec (watch.go).
+		if err = m.checkStarted(ctx, name); err != nil {
+			output = nil
+		}
+	}
+	if err == nil {
 		return risks, nil
 	}
 	failure := trimOutput(output, err)

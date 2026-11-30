@@ -159,6 +159,12 @@ func (m *Manager) SetEnvFile(ctx context.Context, name, text string) error {
 	}
 	output, err := m.compose(ctx, name, "up", "--detach", "--wait", "--remove-orphans")
 	if err == nil {
+		// Un conteneur qui redémarre en boucle compte comme un échec (watch.go).
+		if err = m.checkStarted(ctx, name); err != nil {
+			output = nil
+		}
+	}
+	if err == nil {
 		return nil
 	}
 	failure := trimOutput(output, err)
