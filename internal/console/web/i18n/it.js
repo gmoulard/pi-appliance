@@ -998,5 +998,17 @@ piTranslations("it", {
   "Fichier .env donné par l'administrateur :": "File .env indicato dall'amministratore:",
   "Contenu du fichier .env (facultatif)": "Contenuto del file .env (facoltativo)",
   "Fichier .env de l'ancienne installation de {0} repris : relisez-le avant d'installer.": "Il file .env della precedente installazione di {0} è stato ripreso: ricontrollalo prima di installare.",
-  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "Conservare il file .env di {0} (codici e impostazioni indicati dall'amministratore)?\n\nOK: conservarlo\nAnnulla: cancellarlo"
+  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "Conservare il file .env di {0} (codici e impostazioni indicati dall'amministratore)?\n\nOK: conservarlo\nAnnulla: cancellarlo",
+  "Remettre les données sur la carte SD": "Riportare i dati sulla scheda SD",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.": "Copia dei dati sulla scheda SD… I tuoi servizi sono fermi durante la copia, che può richiedere da qualche minuto a un'ora.",
+  "Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.": "Spostare i dati dei tuoi servizi su {0}?\n\nI tuoi servizi saranno fermati durante la copia. Dopo, {0} dovrà restare collegato; il disco precedente potrà essere scollegato, i suoi file non vengono cancellati.",
+  "Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés.": "Riportare i dati dei tuoi servizi sulla scheda SD?\n\nI tuoi servizi saranno fermati durante la copia, e la scheda SD deve avere abbastanza spazio libero. Dopo, il disco USB potrà essere scollegato: i suoi file non vengono cancellati.",
+  "Préparation de la copie des données sur le nouveau disque USB…": "Preparazione della copia dei dati sul nuovo disco USB…",
+  "Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie.": "Copia dei dati sul nuovo disco USB… I tuoi servizi sono fermi durante la copia.",
+  "Préparation de la copie des données sur la carte SD…": "Preparazione della copia dei dati sulla scheda SD…",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie.": "Copia dei dati sulla scheda SD… I tuoi servizi sono fermi durante la copia.",
+  "Pour changer de disque, choisissez-en un autre :": "Per cambiare disco, scegline un altro:",
+  "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "I dati dei tuoi servizi sono ora sul nuovo disco USB. I tuoi servizi sono ripartiti. Il disco precedente può essere scollegato: i suoi file non sono stati cancellati.",
+  "Le déplacement des données a échoué : elles restent sur le disque USB.": "Lo spostamento dei dati non è riuscito: restano sul disco USB.",
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "I dati dei tuoi servizi sono tornati sulla scheda SD. I tuoi servizi sono ripartiti. Il disco USB può essere scollegato: i suoi file non sono stati cancellati."
 });

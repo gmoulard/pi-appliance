@@ -998,5 +998,17 @@ piTranslations("tr", {
   "Fichier .env donné par l'administrateur :": "Yöneticinin verdiği .env dosyası:",
   "Contenu du fichier .env (facultatif)": ".env dosyasının içeriği (isteğe bağlı)",
   "Fichier .env de l'ancienne installation de {0} repris : relisez-le avant d'installer.": "{0} hizmetinin önceki kurulumundaki .env dosyası dolduruldu: kurmadan önce gözden geçirin.",
-  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "{0} için .env dosyası (yöneticinin verdiği kodlar ve ayarlar) saklansın mı?\n\nTamam: sakla\nİptal: sil"
+  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "{0} için .env dosyası (yöneticinin verdiği kodlar ve ayarlar) saklansın mı?\n\nTamam: sakla\nİptal: sil",
+  "Remettre les données sur la carte SD": "Verileri SD karta geri taşı",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.": "Veriler SD karta kopyalanıyor… Kopyalama sırasında hizmetleriniz durdurulur; bu birkaç dakikadan bir saate kadar sürebilir.",
+  "Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.": "Hizmetlerinizin verileri {0} diskine taşınsın mı?\n\nKopyalama sırasında hizmetleriniz durdurulur. Sonrasında {0} takılı kalmalıdır; eski disk çıkarılabilir, üzerindeki dosyalar silinmez.",
+  "Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés.": "Hizmetlerinizin verileri SD karta geri taşınsın mı?\n\nKopyalama sırasında hizmetleriniz durdurulur ve SD kartta yeterli boş alan olmalıdır. Sonrasında USB disk çıkarılabilir: üzerindeki dosyalar silinmez.",
+  "Préparation de la copie des données sur le nouveau disque USB…": "Verilerin yeni USB diske kopyalanması hazırlanıyor…",
+  "Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie.": "Veriler yeni USB diske kopyalanıyor… Kopyalama sırasında hizmetleriniz durdurulur.",
+  "Préparation de la copie des données sur la carte SD…": "Verilerin SD karta kopyalanması hazırlanıyor…",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie.": "Veriler SD karta kopyalanıyor… Kopyalama sırasında hizmetleriniz durdurulur.",
+  "Pour changer de disque, choisissez-en un autre :": "Disk değiştirmek için başka bir disk seçin:",
+  "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri artık yeni USB diskte. Hizmetleriniz yeniden başlatıldı. Eski disk çıkarılabilir: üzerindeki dosyalar silinmedi.",
+  "Le déplacement des données a échoué : elles restent sur le disque USB.": "Verilerin taşınması başarısız oldu: veriler USB diskte kalıyor.",
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri SD karta geri döndü. Hizmetleriniz yeniden başlatıldı. USB disk çıkarılabilir: üzerindeki dosyalar silinmedi."
 });

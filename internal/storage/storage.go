@@ -13,7 +13,8 @@
 
 // Package storage pilote le disque USB des données des services par le script
 // storage.sh de l'image (spécification 4) : disques branchés, déplacement des
-// données de Docker sur le disque, formatage en ext4.
+// données de Docker sur le disque, sur un autre disque ou de retour sur la
+// carte SD, formatage en ext4.
 package storage
 
 import (
@@ -70,9 +71,11 @@ type Data struct {
 }
 
 // Move : dernier déplacement des données ; State vaut starting, formatting,
-// copying, done ou failed.
+// copying, done ou failed ; Kind vaut use (carte SD vers disque USB), change
+// (d'un disque USB à un autre) ou sd (disque USB vers carte SD) ; vide : use.
 type Move struct {
 	State   string `json:"state"`
+	Kind    string `json:"kind,omitempty"`
 	Error   string `json:"error"`
 	Message string `json:"message"`
 	At      string `json:"at"`
@@ -129,8 +132,9 @@ func (c *Client) Status(ctx context.Context) (Status, error) {
 	return status, nil
 }
 
-// Use lance le déplacement des données sur une partition ext4 d'un disque USB ;
-// il se poursuit après la réponse et se suit dans Status.
+// Use lance le déplacement des données sur une partition ext4 d'un disque USB
+// (depuis la carte SD, ou depuis le disque USB des données : changement de
+// disque) ; il se poursuit après la réponse et se suit dans Status.
 func (c *Client) Use(ctx context.Context, partition string) error {
 	if !devicePattern.MatchString(partition) {
 		return fmt.Errorf("%w : partition inconnue", ErrInvalid)
@@ -146,5 +150,12 @@ func (c *Client) Format(ctx context.Context, disk string) error {
 		return fmt.Errorf("%w : disque inconnu", ErrInvalid)
 	}
 	_, err := c.run(ctx, "format", disk)
+	return err
+}
+
+// ToSD lance le retour des données du disque USB sur la carte SD ; le disque
+// n'est pas effacé. Il se poursuit après la réponse et se suit dans Status.
+func (c *Client) ToSD(ctx context.Context) error {
+	_, err := c.run(ctx, "sd")
 	return err
 }

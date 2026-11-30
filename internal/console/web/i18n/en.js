@@ -998,5 +998,17 @@ piTranslations("en", {
   "Fichier .env donné par l'administrateur :": ".env file given by the administrator:",
   "Contenu du fichier .env (facultatif)": "Contents of the .env file (optional)",
   "Fichier .env de l'ancienne installation de {0} repris : relisez-le avant d'installer.": "The .env file from the previous installation of {0} has been filled in: check it before installing.",
-  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "Keep the .env file of {0} (codes and settings given by the administrator)?\n\nOK: keep it\nCancel: erase it"
+  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "Keep the .env file of {0} (codes and settings given by the administrator)?\n\nOK: keep it\nCancel: erase it",
+  "Remettre les données sur la carte SD": "Move the data back to the SD card",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.": "Copying the data to the SD card… Your services are stopped during the copy, which can take from a few minutes to an hour.",
+  "Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.": "Move your services' data to {0}?\n\nYour services will be stopped during the copy. Afterwards, {0} must stay plugged in; the old drive can be unplugged, its files are not erased.",
+  "Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés.": "Move your services' data back to the SD card?\n\nYour services will be stopped during the copy, and the SD card needs enough free space. Afterwards, the USB drive can be unplugged: its files are not erased.",
+  "Préparation de la copie des données sur le nouveau disque USB…": "Preparing to copy the data to the new USB drive…",
+  "Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie.": "Copying the data to the new USB drive… Your services are stopped during the copy.",
+  "Préparation de la copie des données sur la carte SD…": "Preparing to copy the data to the SD card…",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie.": "Copying the data to the SD card… Your services are stopped during the copy.",
+  "Pour changer de disque, choisissez-en un autre :": "To change drives, choose another one:",
+  "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is now on the new USB drive. Your services have restarted. The old drive can be unplugged: its files have not been erased.",
+  "Le déplacement des données a échoué : elles restent sur le disque USB.": "Moving the data failed: it stays on the USB drive.",
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is back on the SD card. Your services have restarted. The USB drive can be unplugged: its files have not been erased."
 });

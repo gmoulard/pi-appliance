@@ -12,15 +12,27 @@
 #
 # See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-# Tests de la lecture des disques USB (storage.sh), sans Pi ni disque :
+# Tests de storage.sh, sans Pi ni disque : lecture des disques USB, puis
+# retour sur la carte SD et changement de disque avec de faux disques (des
+# dossiers), de faux montages et un faux systemctl :
 # sh system/tests/storage-test.sh
 
 # shellcheck source-path=SCRIPTDIR
+# shellcheck disable=SC2030,SC2031 # KIND, FREE, FAIL_START : réglés exprès dans un sous-shell par essai.
 set -eu
 
 LIB=$(dirname "$0")/../usr/local/lib/pi-appliance
 failures=0
 
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+PI_STATE=$TMP/state
+DATA_MOUNT=$TMP/mnt/data
+NEW_MOUNT=$TMP/mnt/data-new
+DOCKER_ROOT=$TMP/sd/var/lib/docker
+DAEMON_JSON=$TMP/etc/daemon.json
+DOCKER_DROPIN=$TMP/etc/docker.service.d/pi-appliance-data.conf
+FSTAB=$TMP/etc/fstab
 STORAGE_LIB_ONLY=1
 # shellcheck source=../usr/local/lib/pi-appliance/storage.sh
 . "$LIB/storage.sh"
@@ -52,6 +64,136 @@ expect "disque neuf" '.[2] | [.partitions, .partition, .fstype]' '[0,null,""]'
 
 lsblk='{"blockdevices": []}'
 expect "aucun disque" '.' '[]'
+
+# --- Déplacements, avec de faux disques : $TMP/disk/<partition> ---
+
+# Faux outils : un montage est un lien du point de montage vers le dossier du
+# disque (liste dans $TMP/mounts) ; systemctl note ce qu'on lui demande.
+mount() {
+	shift 2 # -o noatime
+	rm -rf "$2"
+	ln -s "$TMP/disk/${1#/dev/}" "$2"
+	echo "$2 $1" >>"$TMP/mounts"
+}
+umount() {
+	[ -L "$1" ] || return 1
+	rm "$1"
+	mkdir -p "$1"
+	grep -v "^$1 " "$TMP/mounts" >"$TMP/mounts.tmp" || true
+	mv "$TMP/mounts.tmp" "$TMP/mounts"
+}
+findmnt() {
+	point=
+	while [ $# -gt 0 ]; do
+		if [ "$1" = --mountpoint ]; then point=$2; fi
+		shift
+	done
+	line=$(grep "^$point " "$TMP/mounts" 2>/dev/null) || return 1
+	echo "${line#* }"
+}
+blkid() { eval "echo \"uuid-\${$##/dev/}\""; }
+lsblk() { echo ext4; }
+du() { printf '100\t%s\n' "$2"; }
+df() { printf 'Filesystem 1K-blocks Used Available\nfake 1000 0 %s\n' "${FREE:-1000}"; }
+systemctl() {
+	echo "$*" >>"$TMP/systemctl"
+	if [ "$1" = start ] && [ -n "${FAIL_START:-}" ]; then return 1; fi
+	return 0
+}
+usb_disks() {
+	printf '[{"device": "/dev/sda", "partition": "/dev/sda1"}, {"device": "/dev/sdb", "partition": "/dev/sdb1"}]'
+}
+
+# setup : données sur sda1 (avec un fichier), sdb1 avec un ancien dossier docker.
+setup() {
+	rm -rf "${TMP:?}/disk" "${TMP:?}/mnt" "${TMP:?}/sd" "${TMP:?}/etc" "${TMP:?}/state" "${TMP:?}/mounts" "${TMP:?}/systemctl"
+	mkdir -p "$TMP/disk/sda1/docker/volumes" "$TMP/disk/sdb1/docker" "$TMP/mnt" "$TMP/sd/var/lib" "$TMP/etc/docker.service.d" "$DATA_MOUNT"
+	echo données >"$TMP/disk/sda1/docker/volumes/fichier"
+	echo ancien >"$TMP/disk/sdb1/docker/ancien"
+	mount -o noatime /dev/sda1 "$DATA_MOUNT"
+	printf '{"log-driver": "local", "data-root": "%s/docker"}\n' "$DATA_MOUNT" >"$DAEMON_JSON"
+	printf '[Unit]\nRequiresMountsFor=%s\n' "$DATA_MOUNT" >"$DOCKER_DROPIN"
+	printf 'PARTUUID=1 / ext4 defaults 0 1\nUUID=uuid-sda1 %s ext4 defaults,noatime,nofail 0 2\n' "$DATA_MOUNT" >"$FSTAB"
+}
+
+# check <nom> <condition…> : la condition (commande test) doit être vraie.
+check() {
+	name=$1
+	shift
+	if ! "$@"; then
+		echo "ÉCHEC $name : $*"
+		failures=$((failures + 1))
+	fi
+}
+
+move_field() { jq -r ".$1" "$PI_STATE/storage-move.json"; }
+
+# Retour sur la carte SD réussi : copie sur la carte, Docker sans data-root ni
+# dépendance au disque, disque démonté et oublié, mais pas effacé.
+setup
+(KIND=sd; to_sd) >/dev/null || true
+check "sd : copie" [ "$(cat "$DOCKER_ROOT/volumes/fichier" 2>/dev/null)" = données ]
+check "sd : data-root" [ "$(jq -c . "$DAEMON_JSON")" = '{"log-driver":"local"}' ]
+check "sd : dépendance au disque" [ ! -e "$DOCKER_DROPIN" ]
+check "sd : fstab" [ "$(cat "$FSTAB")" = "PARTUUID=1 / ext4 defaults 0 1" ]
+check "sd : démonté" [ -z "$(findmnt -n -o SOURCE --mountpoint "$DATA_MOUNT" || true)" ]
+check "sd : disque gardé" [ "$(cat "$TMP/disk/sda1/docker/volumes/fichier")" = données ]
+check "sd : état" [ "$(move_field state) $(move_field kind)" = "done sd" ]
+
+# Docker ne démarre pas sur la carte SD : tout revient comme avant.
+setup
+(KIND=sd; FAIL_START=1; to_sd) >/dev/null 2>&1 || true
+check "sd échec : copie retirée" [ ! -e "$DOCKER_ROOT" ]
+check "sd échec : data-root" [ "$(jq -r '."data-root"' "$DAEMON_JSON")" = "$DATA_MOUNT/docker" ]
+check "sd échec : dépendance au disque" [ -s "$DOCKER_DROPIN" ]
+check "sd échec : fstab" grep -q "^UUID=uuid-sda1 $DATA_MOUNT " "$FSTAB"
+check "sd échec : remonté" [ "$(findmnt -n -o SOURCE --mountpoint "$DATA_MOUNT")" = /dev/sda1 ]
+check "sd échec : disque gardé" [ "$(cat "$TMP/disk/sda1/docker/volumes/fichier")" = données ]
+check "sd échec : état" [ "$(move_field state)" = failed ]
+check "sd échec : message" grep -q "restent sur le disque USB" "$PI_STATE/storage-move.json"
+
+# Carte SD trop petite : rien ne bouge, Docker n'est pas arrêté.
+setup
+(KIND=sd; FREE=50; to_sd) >/dev/null 2>&1 || true
+check "sd sans place : état" [ "$(move_field error)" = not-enough-space ]
+check "sd sans place : Docker pas arrêté" [ ! -e "$TMP/systemctl" ]
+check "sd sans place : data-root" [ "$(jq -r '."data-root"' "$DAEMON_JSON")" = "$DATA_MOUNT/docker" ]
+
+# Changement de disque réussi : sdb1 prend la place de sda1, l'ancien dossier
+# docker de sdb1 mis de côté, sda1 gardé tel quel.
+setup
+(KIND=change; change_partition /dev/sdb1) >/dev/null || true
+check "changement : monté" [ "$(findmnt -n -o SOURCE --mountpoint "$DATA_MOUNT")" = /dev/sdb1 ]
+check "changement : copie" [ "$(cat "$TMP/disk/sdb1/docker/volumes/fichier" 2>/dev/null)" = données ]
+check "changement : ancien dossier mis de côté" [ "$(cat "$TMP"/disk/sdb1/docker.old-*/ancien 2>/dev/null)" = ancien ]
+check "changement : fstab" [ "$(grep -c " $DATA_MOUNT " "$FSTAB")" = 1 ]
+check "changement : fstab du nouveau disque" grep -q "^UUID=uuid-sdb1 $DATA_MOUNT " "$FSTAB"
+check "changement : ancien disque gardé" [ "$(cat "$TMP/disk/sda1/docker/volumes/fichier")" = données ]
+check "changement : data-root" [ "$(jq -r '."data-root"' "$DAEMON_JSON")" = "$DATA_MOUNT/docker" ]
+check "changement : nouveau démonté à part" [ -z "$(findmnt -n -o SOURCE --mountpoint "$NEW_MOUNT" || true)" ]
+check "changement : état" [ "$(move_field state) $(move_field kind)" = "done change" ]
+
+# Docker ne démarre pas sur le nouveau disque : retour à l'ancien.
+setup
+(KIND=change; FAIL_START=1; change_partition /dev/sdb1) >/dev/null 2>&1 || true
+check "changement échec : remonté" [ "$(findmnt -n -o SOURCE --mountpoint "$DATA_MOUNT")" = /dev/sda1 ]
+check "changement échec : fstab" grep -q "^UUID=uuid-sda1 $DATA_MOUNT " "$FSTAB"
+check "changement échec : une seule ligne" [ "$(grep -c " $DATA_MOUNT " "$FSTAB")" = 1 ]
+check "changement échec : copie retirée" [ ! -e "$TMP/disk/sdb1/docker" ]
+check "changement échec : ancien dossier de sdb1 gardé" [ "$(cat "$TMP"/disk/sdb1/docker.old-*/ancien 2>/dev/null)" = ancien ]
+check "changement échec : nouveau démonté" [ -z "$(findmnt -n -o SOURCE --mountpoint "$NEW_MOUNT" || true)" ]
+check "changement échec : message" grep -q "restent sur l'ancien disque USB" "$PI_STATE/storage-move.json"
+
+# Choix du disque : le disque des données est refusé, un autre devient un
+# changement de disque ; « sd » sans disque des données est refusé.
+setup
+got=$( (check_device /dev/sda1 partition) 2>/dev/null || true)
+check "même disque refusé" [ "$(echo "$got" | jq -r .error)" = same ]
+got=$( (check_device /dev/sdb1 partition; echo "$KIND") 2>/dev/null || true)
+check "autre disque : changement" [ "$got" = change ]
+umount "$DATA_MOUNT"
+got=$( (check_sd) 2>/dev/null || true)
+check "sd déjà sur la carte" [ "$(echo "$got" | jq -r .error)" = already ]
 
 if [ "$failures" -gt 0 ]; then
 	echo "$failures échec(s)"

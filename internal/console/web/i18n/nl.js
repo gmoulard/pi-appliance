@@ -998,5 +998,17 @@ piTranslations("nl", {
   "Fichier .env donné par l'administrateur :": "Bestand .env opgegeven door de beheerder:",
   "Contenu du fichier .env (facultatif)": "Inhoud van het bestand .env (optioneel)",
   "Fichier .env de l'ancienne installation de {0} repris : relisez-le avant d'installer.": "Het bestand .env van de vorige installatie van {0} is overgenomen: controleer het voor het installeren.",
-  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "Het bestand .env van {0} (codes en instellingen opgegeven door de beheerder) bewaren?\n\nOK: bewaren\nAnnuleren: wissen"
+  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "Het bestand .env van {0} (codes en instellingen opgegeven door de beheerder) bewaren?\n\nOK: bewaren\nAnnuleren: wissen",
+  "Remettre les données sur la carte SD": "Gegevens terugzetten op de SD-kaart",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.": "De gegevens worden naar de SD-kaart gekopieerd… Uw diensten staan stil tijdens het kopiëren, dat enkele minuten tot een uur kan duren.",
+  "Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.": "De gegevens van uw diensten naar {0} verplaatsen?\n\nUw diensten worden tijdens het kopiëren gestopt. Daarna moet {0} aangesloten blijven; de oude schijf kan worden losgekoppeld, de bestanden erop worden niet gewist.",
+  "Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés.": "De gegevens van uw diensten terugzetten op de SD-kaart?\n\nUw diensten worden tijdens het kopiëren gestopt, en de SD-kaart heeft genoeg vrije ruimte nodig. Daarna kan de USB-schijf worden losgekoppeld: de bestanden erop worden niet gewist.",
+  "Préparation de la copie des données sur le nouveau disque USB…": "Kopiëren van de gegevens naar de nieuwe USB-schijf wordt voorbereid…",
+  "Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie.": "De gegevens worden naar de nieuwe USB-schijf gekopieerd… Uw diensten staan stil tijdens het kopiëren.",
+  "Préparation de la copie des données sur la carte SD…": "Kopiëren van de gegevens naar de SD-kaart wordt voorbereid…",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie.": "De gegevens worden naar de SD-kaart gekopieerd… Uw diensten staan stil tijdens het kopiëren.",
+  "Pour changer de disque, choisissez-en un autre :": "Kies een andere schijf om van schijf te wisselen:",
+  "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "De gegevens van uw diensten staan nu op de nieuwe USB-schijf. Uw diensten zijn opnieuw gestart. De oude schijf kan worden losgekoppeld: de bestanden erop zijn niet gewist.",
+  "Le déplacement des données a échoué : elles restent sur le disque USB.": "Het verplaatsen van de gegevens is mislukt: ze blijven op de USB-schijf.",
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "De gegevens van uw diensten staan weer op de SD-kaart. Uw diensten zijn opnieuw gestart. De USB-schijf kan worden losgekoppeld: de bestanden erop zijn niet gewist."
 });

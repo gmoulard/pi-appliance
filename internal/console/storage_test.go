@@ -68,7 +68,10 @@ func TestStorage(t *testing.T) {
 	if response := f.do(http.MethodPost, "/pi-appliance/api/storage/use", "application/json", `{"partition": "../etc"}`, cookie); response.Code != http.StatusBadRequest {
 		t.Fatalf("partition invalide : code %d", response.Code)
 	}
-	if got := strings.Join(fake.calls, ","); got != "status,use /dev/sda1,format /dev/sda" {
+	if response := f.do(http.MethodPost, "/pi-appliance/api/storage/sd", "", "", cookie); response.Code != http.StatusAccepted {
+		t.Fatalf("sd : code %d : %s", response.Code, response.Body.String())
+	}
+	if got := strings.Join(fake.calls, ","); got != "status,use /dev/sda1,format /dev/sda,sd" {
 		t.Fatalf("commandes %s", got)
 	}
 	fake.fail = true

@@ -998,5 +998,17 @@ piTranslations("ja", {
   "Fichier .env donné par l'administrateur :": "管理者が指定した .env ファイル:",
   "Contenu du fichier .env (facultatif)": ".env ファイルの内容(任意)",
   "Fichier .env de l'ancienne installation de {0} repris : relisez-le avant d'installer.": "{0} の前回のインストールの .env ファイルを入力しました。インストール前に確認してください。",
-  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "{0} の .env ファイル(管理者が指定したコードと設定)を残しますか?\n\nOK: 残す\nキャンセル: 消去する"
+  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "{0} の .env ファイル(管理者が指定したコードと設定)を残しますか?\n\nOK: 残す\nキャンセル: 消去する",
+  "Remettre les données sur la carte SD": "データを SD カードに戻す",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.": "データを SD カードにコピーしています… コピー中はサービスが停止します。数分から 1 時間ほどかかります。",
+  "Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.": "サービスのデータを {0} に移しますか？\n\nコピー中はサービスが停止します。その後、{0} はつないだままにしてください。以前のドライブは外せます。そのファイルは消去されません。",
+  "Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés.": "サービスのデータを SD カードに戻しますか？\n\nコピー中はサービスが停止します。SD カードに十分な空き容量が必要です。その後、USB ドライブは外せます。そのファイルは消去されません。",
+  "Préparation de la copie des données sur le nouveau disque USB…": "新しい USB ドライブへのデータのコピーを準備しています…",
+  "Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie.": "データを新しい USB ドライブにコピーしています… コピー中はサービスが停止します。",
+  "Préparation de la copie des données sur la carte SD…": "SD カードへのデータのコピーを準備しています…",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie.": "データを SD カードにコピーしています… コピー中はサービスが停止します。",
+  "Pour changer de disque, choisissez-en un autre :": "ドライブを替えるには、別のドライブを選んでください：",
+  "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは新しい USB ドライブに移りました。サービスは再起動しました。以前のドライブは外せます。そのファイルは消去されていません。",
+  "Le déplacement des données a échoué : elles restent sur le disque USB.": "データの移動に失敗しました。データは USB ドライブに残っています。",
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは SD カードに戻りました。サービスは再起動しました。USB ドライブは外せます。そのファイルは消去されていません。"
 });

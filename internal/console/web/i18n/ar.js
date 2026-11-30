@@ -998,5 +998,17 @@ piTranslations("ar", {
   "Fichier .env donné par l'administrateur :": "ملف .env الذي قدّمه المسؤول:",
   "Contenu du fichier .env (facultatif)": "محتوى ملف .env (اختياري)",
   "Fichier .env de l'ancienne installation de {0} repris : relisez-le avant d'installer.": "تمت تعبئة ملف .env من التثبيت السابق لـ {0}: راجعه قبل التثبيت.",
-  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "هل تريد الاحتفاظ بملف .env الخاص بـ {0} (الرموز والإعدادات التي قدّمها المسؤول)؟\n\nموافق: الاحتفاظ به\nإلغاء: حذفه"
+  "Garder le fichier .env de {0} (codes et réglages donnés par l'administrateur) ?\n\nOK : le garder\nAnnuler : l'effacer": "هل تريد الاحتفاظ بملف .env الخاص بـ {0} (الرموز والإعدادات التي قدّمها المسؤول)؟\n\nموافق: الاحتفاظ به\nإلغاء: حذفه",
+  "Remettre les données sur la carte SD": "إعادة البيانات إلى بطاقة SD",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.": "جارٍ نسخ البيانات إلى بطاقة SD… تتوقف خدماتك أثناء النسخ، الذي قد يستغرق من بضع دقائق إلى ساعة.",
+  "Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.": "نقل بيانات خدماتك إلى {0}؟\n\nستتوقف خدماتك أثناء النسخ. بعد ذلك يجب أن يبقى {0} موصولًا؛ ويمكن فصل القرص القديم، ولن تُحذف ملفاته.",
+  "Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés.": "إعادة بيانات خدماتك إلى بطاقة SD؟\n\nستتوقف خدماتك أثناء النسخ، ويجب أن تكون في بطاقة SD مساحة فارغة كافية. بعد ذلك يمكن فصل قرص USB: لن تُحذف ملفاته.",
+  "Préparation de la copie des données sur le nouveau disque USB…": "جارٍ التحضير لنسخ البيانات إلى قرص USB الجديد…",
+  "Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie.": "جارٍ نسخ البيانات إلى قرص USB الجديد… تتوقف خدماتك أثناء النسخ.",
+  "Préparation de la copie des données sur la carte SD…": "جارٍ التحضير لنسخ البيانات إلى بطاقة SD…",
+  "Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie.": "جارٍ نسخ البيانات إلى بطاقة SD… تتوقف خدماتك أثناء النسخ.",
+  "Pour changer de disque, choisissez-en un autre :": "لتغيير القرص، اختر قرصًا آخر:",
+  "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "بيانات خدماتك الآن على قرص USB الجديد. أُعيد تشغيل خدماتك. يمكن فصل القرص القديم: لم تُحذف ملفاته.",
+  "Le déplacement des données a échoué : elles restent sur le disque USB.": "فشل نقل البيانات: تبقى على قرص USB.",
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "عادت بيانات خدماتك إلى بطاقة SD. أُعيد تشغيل خدماتك. يمكن فصل قرص USB: لم تُحذف ملفاته."
 });

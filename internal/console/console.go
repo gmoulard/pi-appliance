@@ -338,6 +338,7 @@ func Handler(config Config) http.Handler {
 	mux.HandleFunc("GET "+BasePath+"/api/storage", c.adminOnly(c.storageStatus))
 	mux.HandleFunc("POST "+BasePath+"/api/storage/use", c.adminOnly(c.storageUse))
 	mux.HandleFunc("POST "+BasePath+"/api/storage/format", c.adminOnly(c.storageFormat))
+	mux.HandleFunc("POST "+BasePath+"/api/storage/sd", c.adminOnly(c.storageSD))
 	mux.HandleFunc("GET "+BasePath+"/api/sdcard", c.adminOnly(c.sdcardStatus))
 	mux.HandleFunc("POST "+BasePath+"/api/sdcard/write", c.adminOnly(c.sdcardWrite))
 	mux.HandleFunc("POST "+BasePath+"/api/sdcard/cancel", c.adminOnly(c.sdcardCancel))
@@ -1508,6 +1509,12 @@ func (c *console) storageFormat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c.storageStart(w, r, func(ctx context.Context) error { return c.Storage.Format(ctx, request.Disk) })
+}
+
+// storageSD remet les données des services sur la carte SD ; le disque USB
+// n'est pas effacé.
+func (c *console) storageSD(w http.ResponseWriter, r *http.Request) {
+	c.storageStart(w, r, func(ctx context.Context) error { return c.Storage.ToSD(ctx) })
 }
 
 // storageStart lance le déplacement, qui se poursuit après la réponse : Docker

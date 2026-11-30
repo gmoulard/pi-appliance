@@ -60,7 +60,10 @@ func TestUseFormat(t *testing.T) {
 	if err := c.Format(context.Background(), "/dev/sdb"); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(f.calls, ","); got != "use /dev/sda1,format /dev/sdb" {
+	if err := c.ToSD(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(f.calls, ","); got != "use /dev/sda1,format /dev/sdb,sd" {
 		t.Fatal(got)
 	}
 }

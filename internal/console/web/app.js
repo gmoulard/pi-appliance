@@ -2116,10 +2116,13 @@ async function uninstall(service, button) {
 }
 
 // Disque USB (spécification 4) : la console propose d'y placer les données des
-// services. La copie arrête les services, et l'accès à la console avec eux.
+// services, de changer de disque ou de les remettre sur la carte SD. La copie
+// arrête les services, et l'accès à la console avec eux. L'ancien disque n'est
+// jamais effacé.
 const storageBox = document.getElementById("storageBox");
 const storageState = document.getElementById("storageState");
 const storageDisks = document.getElementById("storageDisks");
+const storageSD = document.getElementById("storageSD");
 let storageTimer = null;
 
 function diskName(disk) {
@@ -2147,7 +2150,9 @@ async function startMove(path, body, disk) {
       body: JSON.stringify(body),
     });
     showMessage([
-      t("Copie des données sur {0}… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.", diskName(disk)),
+      disk
+        ? t("Copie des données sur {0}… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure.", diskName(disk))
+        : t("Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie, qui peut prendre de quelques minutes à une heure."),
       t("Cette page peut ne plus répondre pendant ce temps : revenez-y plus tard, elle se mettra à jour toute seule."),
     ], "info");
     watchStorage();
@@ -2164,6 +2169,21 @@ function useDisk(disk) {
   startMove("storage/use", { partition: disk.partition }, disk);
 }
 
+// changeDisk : les données sont sur un disque USB, elles passent sur un autre.
+function changeDisk(disk) {
+  if (!window.confirm(t("Déplacer les données de vos services sur {0} ?\n\nVos services seront arrêtés pendant la copie. Ensuite, {0} devra rester branché ; l'ancien disque pourra être débranché, ses fichiers ne sont pas effacés.", diskName(disk)))) {
+    return;
+  }
+  startMove("storage/use", { partition: disk.partition }, disk);
+}
+
+storageSD.addEventListener("click", () => {
+  if (!window.confirm(t("Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés."))) {
+    return;
+  }
+  startMove("storage/sd", {}, null);
+});
+
 function formatDisk(disk) {
   if (!window.confirm(t("Tout le contenu de {0} va être effacé, pour le préparer à recevoir les données de vos services. Continuer ?", diskName(disk)))) {
     return;
@@ -2174,11 +2194,40 @@ function formatDisk(disk) {
   startMove("storage/format", { disk: disk.device, erase: true }, disk);
 }
 
+// Textes de l'avancement, selon la sorte de déplacement (kind de storage.sh).
 const MOVE_STATES = {
-  starting: t("Préparation de la copie des données sur le disque USB…"),
-  formatting: t("Préparation du disque USB…"),
-  copying: t("Copie des données sur le disque USB… Vos services sont arrêtés pendant la copie."),
+  use: {
+    starting: t("Préparation de la copie des données sur le disque USB…"),
+    formatting: t("Préparation du disque USB…"),
+    copying: t("Copie des données sur le disque USB… Vos services sont arrêtés pendant la copie."),
+  },
+  change: {
+    starting: t("Préparation de la copie des données sur le nouveau disque USB…"),
+    formatting: t("Préparation du disque USB…"),
+    copying: t("Copie des données sur le nouveau disque USB… Vos services sont arrêtés pendant la copie."),
+  },
+  sd: {
+    starting: t("Préparation de la copie des données sur la carte SD…"),
+    copying: t("Copie des données sur la carte SD… Vos services sont arrêtés pendant la copie."),
+  },
 };
+
+function moveText(move) {
+  return move && (MOVE_STATES[move.kind] || MOVE_STATES.use)[move.state];
+}
+
+// diskButton : un disque USB de la liste, prêt (ext4) ou à préparer.
+function diskButton(disk, use) {
+  const item = element("li");
+  const button = element("button");
+  button.type = "button";
+  const ready = disk.fstype === "ext4" && disk.partition;
+  const detail = ready ? t("prêt") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
+  button.append(element("span", diskName(disk)), element("span", detail, "meta"));
+  button.addEventListener("click", () => (ready ? use(disk) : formatDisk(disk)));
+  item.append(button);
+  return item;
+}
 
 // loadStorage rend vrai quand un déplacement vient de se terminer.
 async function loadStorage() {
@@ -2191,19 +2240,38 @@ async function loadStorage() {
   }
   storageBox.hidden = false;
   storageDisks.replaceChildren();
+  storageSD.hidden = true;
   const move = status.move;
-  if (move && MOVE_STATES[move.state]) {
-    storageState.textContent = MOVE_STATES[move.state];
+  if (moveText(move)) {
+    storageState.textContent = moveText(move);
     watchStorage();
     return false;
   }
   if (status.data) {
     storageState.textContent = t("Les données de vos services sont sur le disque USB. Laissez-le branché : sans lui, les services ne démarrent pas.");
+    const others = status.disks.filter((disk) => disk.partition !== status.data.device);
+    if (others.length > 0) {
+      storageState.textContent += " " + t("Pour changer de disque, choisissez-en un autre :");
+      storageDisks.replaceChildren(...others.map((disk) => diskButton(disk, changeDisk)));
+    }
+    storageSD.hidden = false;
     if (move && move.state === "done" && storageTimer) {
-      showMessage([t("Les données de vos services sont maintenant sur le disque USB. Vos services ont redémarré.")], "success");
+      showMessage([move.kind === "change"
+        ? t("Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.")
+        : t("Les données de vos services sont maintenant sur le disque USB. Vos services ont redémarré.")], "success");
       return true;
     }
+    if (move && move.state === "failed" && storageTimer) {
+      showMessage([move.message || t("Le déplacement des données a échoué : elles restent sur le disque USB.")], "error");
+      clearInterval(storageTimer);
+      storageTimer = null;
+    }
     return false;
+  }
+  // finished : retour sur la carte SD qui vient de se terminer.
+  const finished = Boolean(move && move.state === "done" && move.kind === "sd" && storageTimer);
+  if (finished) {
+    showMessage([t("Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.")], "success");
   }
   if (move && move.state === "failed" && storageTimer) {
     showMessage([move.message || t("Le déplacement des données a échoué : elles restent sur la carte SD.")], "error");
@@ -2212,23 +2280,13 @@ async function loadStorage() {
   }
   if (status.disks.length === 0) {
     storageState.textContent = t("Les données de vos services sont sur la carte SD. Branchez un disque USB pour avoir plus de place : un disque dur ou un SSD est plus rapide et plus durable qu'une carte SD.");
-    return false;
+    return finished;
   }
   storageState.textContent = status.disks.length > 1
     ? t("Les données de vos services sont sur la carte SD. Vous pouvez les placer sur l'un de ces disques USB :")
     : t("Les données de vos services sont sur la carte SD. Vous pouvez les placer sur ce disque USB :");
-  storageDisks.replaceChildren(...status.disks.map((disk) => {
-    const item = element("li");
-    const button = element("button");
-    button.type = "button";
-    const ready = disk.fstype === "ext4" && disk.partition;
-    const detail = ready ? t("prêt") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
-    button.append(element("span", diskName(disk)), element("span", detail, "meta"));
-    button.addEventListener("click", () => (ready ? useDisk(disk) : formatDisk(disk)));
-    item.append(button);
-    return item;
-  }));
-  return false;
+  storageDisks.replaceChildren(...status.disks.map((disk) => diskButton(disk, useDisk)));
+  return finished;
 }
 
 const sdcardBox = document.getElementById("sdcardBox");
