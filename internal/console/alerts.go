@@ -17,6 +17,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"slices"
 
 	"github.com/gmoulard/pi-appliance/internal/alerts"
 	"github.com/gmoulard/pi-appliance/internal/auth"
@@ -75,9 +76,19 @@ func (c *console) notify(event alerts.Event) {
 	}
 }
 
-// InternetHosts : adresses internet du Pi (certificats surveillés par les alertes).
+// InternetHosts : adresses internet du Pi et adresses propres des services
+// sur internet (TODO-5.10) : certificats surveillés par les alertes.
 func InternetHosts(config Config) []string {
-	return (&console{Config: config}).internetHosts()
+	c := &console{Config: config}
+	hosts := c.internetHosts()
+	var subdomains []string
+	for _, publication := range c.publications() {
+		if publication.Subdomain != "" {
+			subdomains = append(subdomains, publication.Subdomain)
+		}
+	}
+	slices.Sort(subdomains)
+	return append(hosts, subdomains...)
 }
 
 func (c *console) alertsState(r *http.Request) AlertsStatus {

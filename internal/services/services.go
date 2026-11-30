@@ -111,8 +111,11 @@ type Manager struct {
 	// FollowName : l'adresse des services suit le nom du Pi, <nom>.local,
 	// quand l'administrateur le change (Renamed) ; faux si -domain est donné.
 	FollowName bool
-	Runner     Runner
-	MemoryMB   func() int
+	// PublicDomain : domaine des services sur internet, l'adresse
+	// <nom>.pi-appliance.com réservée (publicdomain.go) ; nil ou vide : aucun.
+	PublicDomain func() string
+	Runner       Runner
+	MemoryMB     func() int
 	// StartupWatch : durée pendant laquelle les conteneurs sont regardés après
 	// un démarrage, avant de dire qu'il a réussi (watch.go) ; 0 : un seul relevé.
 	StartupWatch time.Duration

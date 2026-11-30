@@ -195,6 +195,9 @@ func (c *console) serviceOf(host, uri string) string {
 		first, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
 		return first
 	}
+	if name, _, ok := c.subdomainService(host); ok {
+		return name
+	}
 	host = requestHostOf(host)
 	instances, err := c.Services.List()
 	if err != nil {

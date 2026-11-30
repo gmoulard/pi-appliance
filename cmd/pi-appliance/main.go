@@ -222,6 +222,10 @@ func main() {
 		}
 		address.URL = *addressesURL
 		address.Logf = log.Printf
+		// Adresse réservée : domaine des services sur internet,
+		// <service>.<nom>.pi-appliance.com (TODO-5.10), à côté de leur
+		// adresse à la maison (ou de celle de -domain).
+		manager.PublicDomain = func() string { return address.Status().Hostname }
 	}
 	// Sauvegardes chaque nuit sur le disque USB de sauvegarde (spécification 9.1).
 	host := backup.Hostname()

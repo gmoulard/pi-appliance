@@ -836,7 +836,10 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 			status = services.Status{Color: services.Orange, Message: "État inconnu."}
 		}
 		view := ServiceView{Instance: instance, Status: status, UsesDatabase: c.Services.UsesDatabase(instance.Name)}
-		view.InternetAddress, view.InternetReason = published[instance.Name].Address, published[instance.Name].Reason
+		view.InternetAddress, view.InternetReason = published[instance.Name].InternetAddress(), published[instance.Name].Reason
+		if published[instance.Name].Subdomain != "" {
+			view.InternetReason = ""
+		}
 		if app, ok := c.Catalog.Get(instance.App); ok {
 			view.UpdateAvailable = c.Services.UpdateAvailable(app, instance.Name)
 			view.Tags = app.Tags
@@ -1292,6 +1295,7 @@ func (c *console) addressReserve(w http.ResponseWriter, r *http.Request) {
 		addressError(w, err)
 		return
 	}
+	c.addressChanged()
 	writeJSON(w, http.StatusOK, AddressStatus{State: state, Service: true})
 }
 
@@ -1303,7 +1307,19 @@ func (c *console) addressRelease(w http.ResponseWriter, r *http.Request) {
 		addressError(w, err)
 		return
 	}
+	c.addressChanged()
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// addressChanged : adresse pi-appliance.com réservée ou libérée, donc domaine
+// des services sur internet changé (TODO-5.10) : routeurs Traefik réécrits
+// tout de suite (sinon à la vérification de chaque minute, RunInternet), et
+// adresse donnée à Nextcloud (trusted_domains).
+func (c *console) addressChanged() {
+	c.syncTraefikNow()
+	if c.Services != nil {
+		c.Services.WakeNextcloud()
+	}
 }
 
 // addressError traduit une erreur du service d'adresses en réponse, phrase en langage courant.

@@ -149,7 +149,7 @@ func (c *console) helloServices() []HelloService {
 		if instance.NoWebPage || instance.Address == "" {
 			continue
 		}
-		list = append(list, HelloService{Name: instance.Name, Address: "https://" + strings.ToLower(instance.Address), Internet: published[instance.Name].Address})
+		list = append(list, HelloService{Name: instance.Name, Address: "https://" + strings.ToLower(instance.Address), Internet: published[instance.Name].InternetAddress()})
 	}
 	slices.SortFunc(list, func(a, b HelloService) int { return strings.Compare(a.Name, b.Name) })
 	return list

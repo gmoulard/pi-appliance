@@ -122,6 +122,9 @@ func (m *Manager) LinkNextcloud(ctx context.Context) error {
 			if err := m.trustLocalCertificate(ctx, instance); err != nil {
 				errs = append(errs, fmt.Errorf("%s, certificat local du Pi : %w", instance.Name, err))
 			}
+			if err := m.trustPublicAddress(ctx, instance); err != nil {
+				errs = append(errs, fmt.Errorf("%s, adresse sur internet : %w", instance.Name, err))
+			}
 		}
 	}
 	return errors.Join(errs...)

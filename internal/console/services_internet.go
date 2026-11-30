@@ -25,6 +25,16 @@ package console
 //   - « Maison seulement » (home) et administrateurs (admins) : jamais.
 // Le service partage alors l'adresse (l'origine) de la console : risque
 // accepté par l'utilisateur, écrit dans la spécification (8.3).
+//
+// Avec une adresse <nom>.pi-appliance.com réservée (TODO-5.10), dont la zone a
+// aussi *.<nom>.pi-appliance.com, chaque service publié selon les mêmes règles
+// a en plus sa propre adresse, https://<service>.<nom>.pi-appliance.com/
+// (services.Manager.PublicAddress), sans chemin : elle marche aussi pour une
+// application qui ne se met pas sous un chemin, et ne partage pas l'origine
+// de la console. Certificat Let's Encrypt de ce nom par le défi HTTP de
+// Traefik (pas de certificat générique : il demanderait le défi DNS, donc les
+// clés OVH sur chaque Pi). Seulement pour pi-appliance.com : une adresse
+// personnelle n'a pas d'entrée *.<adresse> (choix du 2026-11-22).
 
 import (
 	"fmt"
@@ -54,6 +64,18 @@ type servicePublication struct {
 	KeepPath bool
 	// RedirectHosts : domaines renvoyés vers Address (TODO-3.18).
 	RedirectHosts []string
+	// Subdomain : adresse propre du service sur internet,
+	// <service>.<nom>.pi-appliance.com (TODO-5.10) ; vide sinon.
+	Subdomain string
+}
+
+// InternetAddress : adresse du service donnée par la console, sa propre
+// adresse sur internet d'abord, sinon le chemin sous l'adresse du Pi.
+func (p servicePublication) InternetAddress() string {
+	if p.Subdomain != "" {
+		return "https://" + p.Subdomain + "/"
+	}
+	return p.Address
 }
 
 // publications : pour chaque service installé avec une page web, son
@@ -87,6 +109,11 @@ func (c *console) publications() map[string]servicePublication {
 		if publication.Reason == "" {
 			publication.Address = "https://" + hosts[0] + "/" + instance.Name + "/"
 		}
+		// Même règle d'accès que sous un chemin, sans exiger l'application
+		// capable d'y marcher : sa propre adresse (TODO-5.10).
+		if publication.Reason != reasonHome && publication.Reason != reasonConsole {
+			publication.Subdomain = c.Services.PublicAddress(instance)
+		}
 		result[instance.Name] = publication
 	}
 	return result
@@ -107,11 +134,11 @@ func (c *console) publications() map[string]servicePublication {
 func traefikServices(hosts []string, published map[string]servicePublication) string {
 	names := make([]string, 0, len(published))
 	for name, publication := range published {
-		if publication.Address != "" && !slices.Contains(services.ReservedNames, name) && marketplace.ValidLabel(name) {
+		if (publication.Address != "" || publication.Subdomain != "") && !slices.Contains(services.ReservedNames, name) && marketplace.ValidLabel(name) {
 			names = append(names, name)
 		}
 	}
-	if len(hosts) == 0 || len(names) == 0 {
+	if len(names) == 0 {
 		return ""
 	}
 	slices.Sort(names)
@@ -123,6 +150,10 @@ func traefikServices(hosts []string, published map[string]servicePublication) st
 	var routers, middlewares strings.Builder
 	for _, name := range names {
 		publication := published[name]
+		writeSubdomain(&routers, name, publication)
+		if publication.Address == "" || len(hosts) == 0 {
+			continue
+		}
 		id := "pi-" + name + "-internet"
 		chain := []string{id + "-slash@file"}
 		chain = append(chain, services.RouterMiddlewares(publication.App, publication.Access)...)
@@ -145,14 +176,52 @@ func traefikServices(hosts []string, published map[string]servicePublication) st
 		}
 		writeRedirect(&routers, &middlewares, name, publication)
 	}
+	if routers.Len() == 0 {
+		return ""
+	}
 	var b strings.Builder
 	b.WriteString("# Écrit par la console pi-appliance (services sur internet, spécification 8.2).\n")
 	b.WriteString("# Ne pas modifier à la main : la console le réécrit à chaque changement.\n")
 	b.WriteString("http:\n  routers:\n")
 	b.WriteString(routers.String())
-	b.WriteString("  middlewares:\n")
-	b.WriteString(middlewares.String())
+	if middlewares.Len() > 0 {
+		b.WriteString("  middlewares:\n")
+		b.WriteString(middlewares.String())
+	}
 	return b.String()
+}
+
+// writeSubdomain : routeur de l'adresse propre d'un service sur internet
+// (TODO-5.10), mêmes middlewares que son routeur Docker (page d'erreur,
+// niveau d'accès), sans chemin à retirer ; Traefik demande à Let's Encrypt le
+// certificat de ce nom (défi HTTP sur le port 80, traefik.yml).
+func writeSubdomain(routers *strings.Builder, name string, publication servicePublication) {
+	if publication.Subdomain == "" || !validRedirectHost(publication.Subdomain) {
+		return
+	}
+	id := "pi-" + name + "-subdomain"
+	fmt.Fprintf(routers, "    %s:\n", id)
+	routers.WriteString("      entryPoints: [websecure]\n")
+	fmt.Fprintf(routers, "      rule: \"Host(`%s`)\"\n", publication.Subdomain)
+	routers.WriteString("      priority: 10\n")
+	fmt.Fprintf(routers, "      middlewares: [%s]\n", strings.Join(services.RouterMiddlewares(publication.App, publication.Access), ", "))
+	fmt.Fprintf(routers, "      service: pi-%s@docker\n", name)
+	routers.WriteString("      tls:\n        certResolver: letsencrypt\n")
+}
+
+// subdomainService : service dont host est l'adresse propre sur internet
+// (TODO-5.10), et sa publication ; faux sinon.
+func (c *console) subdomainService(host string) (string, servicePublication, bool) {
+	host = requestHostOf(host)
+	if host == "" || c.Services == nil {
+		return "", servicePublication{}, false
+	}
+	for name, publication := range c.publications() {
+		if publication.Subdomain != "" && publication.Subdomain == host {
+			return name, publication, true
+		}
+	}
+	return "", servicePublication{}, false
 }
 
 // forwardTarget : clé de la session déléguée d'une adresse demandée et chemin
