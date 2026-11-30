@@ -1,0 +1,47 @@
+# Application installée pi-appliance (Android, iPhone)
+
+Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle s'ajoute à l'application web du dépôt `gmoulard/pi-appliance-pwa` (TODO-5.16) et fait ce que la page web ne peut pas faire :
+
+- **installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi de configuration `pi-appliance-…`, sans passer par les réglages, puis ouvre l'assistant de la console (`https://10.42.0.1/pi-appliance/`) ;
+- **ajouter un Pi déjà installé** : code QR de la carte « Application mobile » de « Mon Pi » (le téléphone est aussi appairé), recherche sur le réseau de la maison (mDNS `_https._tcp`, `path=/pi-appliance/`), ou adresse tapée ;
+- **ouvrir la console sans mot de passe** une fois le téléphone appairé : clé P-256 gardée par le téléphone (Android Keystore, Secure Enclave de l'iPhone), messages signés envoyés à `api/device/login` ;
+- **« Appairer ce téléphone »** après une connexion par mot de passe dans la console (par exemple juste après la création du compte au premier démarrage) : code demandé à `api/device/code`, puis `api/device/pair`.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---------|------|
+| `lib/main.dart` | Liste des Pi (« Mes Pi ») |
+| `lib/ajout.dart` | Ajouter un Pi : code QR, recherche, adresse tapée |
+| `lib/nouveau.dart` | Installer un nouveau Pi par son Wi-Fi de configuration |
+| `lib/console.dart` | Console (ou service) dans une vue web, cookie de session posé, bouton « Appairer ce téléphone » |
+| `lib/actions.dart` | Ouvrir, appairer, désappairer, messages |
+| `lib/api.dart` | Demandes à la console (`api/hello`, `api/device/…`), en-tête `X-Pi-Appliance` |
+| `lib/decouverte.dart` | Recherche mDNS, adresse qui répond (maison, maison par IP, internet) |
+| `lib/pi.dart` | Pi gardés sur le téléphone, lien d'ajout `#add?…` |
+| `lib/natif.dart` | Contrat avec le code natif |
+| `android/app/src/main/kotlin/com/pi_appliance/pi_appliance/PiPlugin.kt` | Wi-Fi du Pi (`WifiNetworkSpecifier`), clé (Keystore), réseau |
+| `android/app/src/main/kotlin/com/pi_appliance/pi_appliance/SuiviService.kt` | Service au premier plan pendant l'installation |
+| `ios/Runner/AppDelegate.swift` | Classe `PiPlugin` : Wi-Fi du Pi (`NEHotspotConfiguration`), clé (Secure Enclave), réseau |
+| `ios/Runner/Runner.entitlements` | Capacités « Hotspot Configuration » et « Access Wi-Fi Information » |
+
+## Certificat du Pi
+
+À la maison, le Pi présente un certificat qu'il a fait lui-même (spécification 8.4). L'application l'accepte **pour les adresses de la maison seulement** (`isHomeHost` de `lib/api.dart` : `.local`, adresses privées et locales), dans ses demandes comme dans la vue web ; sur internet, le certificat est vérifié normalement.
+
+## Construire et tester sans installer Flutter
+
+Avec Docker (image `ghcr.io/cirruslabs/flutter:stable`, Flutter 3.44, Android SDK compris), depuis la racine du dépôt :
+
+```sh
+docker run --rm -v "$PWD/mobile:/app" -v pi-gradle:/root/.gradle -w /app ghcr.io/cirruslabs/flutter:stable \
+  sh -c 'flutter pub get && flutter analyze && flutter test && flutter build apk --debug'
+```
+
+Gradle limité à 3 Go si la machine manque de mémoire : ajouter `-Porg.gradle.jvmargs="-Xmx3G -XX:MaxMetaspaceSize=1G"` à `flutter build apk`. L'APK est dans `mobile/build/app/outputs/flutter-apk/app-debug.apk`. L'iPhone demande un Mac avec Xcode (`flutter build ios`).
+
+**Android Gradle 8.13** (`android/settings.gradle.kts`) au lieu du 9.0.1 du modèle de Flutter 3.44 : `flutter_inappwebview_android` 1.1.3, sa dernière version, est refusé par Android Gradle 9 (`proguard-android.txt`). Revenir au 9 quand une version du module le permet.
+
+## Reste à faire
+
+Voir TODO-5.31 dans [docs/TODO.md](../docs/TODO.md) : essai sur un vrai Pi avec un téléphone Android et un iPhone, langues de la console, identifiants de l'application (Android, App Store), ouverture du lien `https://app.pi-appliance.com/#add?…` par l'application.
