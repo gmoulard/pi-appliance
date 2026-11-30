@@ -1,6 +1,6 @@
 # Application installée pi-appliance (Android, iPhone)
 
-Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle s'ajoute à l'application web du dépôt `gmoulard/pi-appliance-pwa` (TODO-5.16) et fait ce que la page web ne peut pas faire :
+Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle **remplace** l'application web du dépôt `gmoulard/pi-appliance-pwa` (TODO-5.16, abandonnée le 2026-11-30), dont elle reprend les identifiants : `com.pi_appliance.app` sur Android (même clé de signature, variables `ANDROID_KEYSTORE_FICHIER`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` ; sans elles, clé de débogage) et `com.pi-appliance.app` sur iPhone. Elle fait ce que la page web ne pouvait pas faire :
 
 - **installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi de configuration `pi-appliance-…`, sans passer par les réglages, puis ouvre l'assistant de la console (`https://10.42.0.1/pi-appliance/`) ;
 - **ajouter un Pi déjà installé** : code QR de la carte « Application mobile » de « Mon Pi » (le téléphone est aussi appairé), recherche sur le réseau de la maison (mDNS `_https._tcp`, `path=/pi-appliance/`), ou adresse tapée ;
@@ -20,8 +20,8 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 | `lib/decouverte.dart` | Recherche mDNS, adresse qui répond (maison, maison par IP, internet) |
 | `lib/pi.dart` | Pi gardés sur le téléphone, lien d'ajout `#add?…` |
 | `lib/natif.dart` | Contrat avec le code natif |
-| `android/app/src/main/kotlin/com/pi_appliance/pi_appliance/PiPlugin.kt` | Wi-Fi du Pi (`WifiNetworkSpecifier`), clé (Keystore), réseau |
-| `android/app/src/main/kotlin/com/pi_appliance/pi_appliance/SuiviService.kt` | Service au premier plan pendant l'installation |
+| `android/app/src/main/kotlin/com/pi_appliance/app/PiPlugin.kt` | Wi-Fi du Pi (`WifiNetworkSpecifier`), clé (Keystore), réseau |
+| `android/app/src/main/kotlin/com/pi_appliance/app/SuiviService.kt` | Service au premier plan pendant l'installation |
 | `ios/Runner/AppDelegate.swift` | Classe `PiPlugin` : Wi-Fi du Pi (`NEHotspotConfiguration`), clé (Secure Enclave), réseau |
 | `ios/Runner/Runner.entitlements` | Capacités « Hotspot Configuration » et « Access Wi-Fi Information » |
 

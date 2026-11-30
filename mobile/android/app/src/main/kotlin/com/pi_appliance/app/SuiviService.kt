@@ -15,7 +15,7 @@
 // service au premier plan avec une notification permanente, pour que le
 // système garde l'application et sa demande du Wi-Fi du Pi.
 
-package com.pi_appliance.pi_appliance
+package com.pi_appliance.app
 
 import android.app.Notification
 import android.app.NotificationChannel

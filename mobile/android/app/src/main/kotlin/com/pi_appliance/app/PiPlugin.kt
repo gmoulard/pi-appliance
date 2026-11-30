@@ -16,7 +16,7 @@
 // « com.pi_appliance.app/reseau ». NE PAS changer un nom ici sans changer
 // lib/natif.dart et ios/Runner/AppDelegate.swift.
 
-package com.pi_appliance.pi_appliance
+package com.pi_appliance.app
 
 import android.content.Context
 import android.content.Intent

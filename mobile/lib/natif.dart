@@ -12,7 +12,7 @@
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
 // Contrat entre Dart et le code natif (Kotlin : android/app/src/main/kotlin/
-// com/pi_appliance/pi_appliance/PiPlugin.kt ; Swift : classe PiPlugin de
+// com/pi_appliance/app/PiPlugin.kt ; Swift : classe PiPlugin de
 // ios/Runner/AppDelegate.swift).
 // Canal de méthodes « com.pi_appliance.app/pi », canal d'événements
 // « com.pi_appliance.app/reseau ». NE PAS changer un nom ici sans changer les
