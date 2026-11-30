@@ -20,7 +20,41 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
+
+// FollowHostname prend le nom du système (name.sh) s'il n'est plus celui de
+// l'adresse des services : nom changé hors de la console, par « name.sh
+// check » au démarrage quand <nom>.local est déjà pris sur le réseau
+// (TODO-2.61). Rend vrai si le nom a changé ; Relocate déplace alors les
+// services. Sans effet si FollowName est faux (-domain donné).
+func (m *Manager) FollowHostname(host string) bool {
+	host = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(host), ".local"))
+	before := m.CurrentDomain()
+	if !m.FollowName || host == "" || host == "localhost" || host+".local" == before {
+		return false
+	}
+	m.Renamed(host)
+	return m.CurrentDomain() != before
+}
+
+// RunFollowHostname relit le nom du système toutes les every et déplace les
+// services quand il a changé sans passer par la console (FollowHostname).
+func (m *Manager) RunFollowHostname(ctx context.Context, every time.Duration, hostname func() (string, error), logf func(string, ...any)) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(every):
+		}
+		host, err := hostname()
+		if err != nil || !m.FollowHostname(host) {
+			continue
+		}
+		logf("nom du Pi changé sur le système : adresse des services en %s", m.CurrentDomain())
+		m.Relocate(ctx, logf)
+	}
+}
 
 // maxLabel : longueur maximale d'une partie d'un nom sur le réseau (RFC 1035).
 const maxLabel = 63

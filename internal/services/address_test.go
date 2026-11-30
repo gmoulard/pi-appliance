@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gmoulard/pi-appliance/marketplace"
 )
@@ -186,5 +187,58 @@ func TestRelocateRenamedAndFailure(t *testing.T) {
 	fixed.Relocate(context.Background(), func(string, ...any) {})
 	if len(runner.calls) != 0 {
 		t.Fatalf("vrai domaine : rien ne bouge, appels %v", runner.calls)
+	}
+}
+
+func TestFollowHostname(t *testing.T) {
+	m := &Manager{Domain: "maison.local", FollowName: true}
+	for _, host := range []string{"maison", "MAISON.local", "", "localhost"} {
+		if m.FollowHostname(host) {
+			t.Fatalf("%q : pas de changement attendu", host)
+		}
+	}
+	if !m.FollowHostname("maison-2") || m.CurrentDomain() != "maison-2.local" {
+		t.Fatalf("nom changé par name.sh check : %s", m.CurrentDomain())
+	}
+	if m.FollowHostname("maison-2") {
+		t.Fatal("même nom : pas de changement")
+	}
+	fixed := &Manager{Domain: "maison.pi-appliance.com"}
+	if fixed.FollowHostname("maison-2") || fixed.CurrentDomain() != "maison.pi-appliance.com" {
+		t.Fatalf("-domain donné : %s", fixed.CurrentDomain())
+	}
+}
+
+func TestRunFollowHostnameRelocates(t *testing.T) {
+	runner := &fakeRunner{}
+	m := &Manager{Dir: t.TempDir(), Domain: "maison.local", Runner: runner, FollowName: true}
+	if _, err := m.Install(context.Background(), app(t, "site-web"), "www", nil); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	calls := 0
+	hostname := func() (string, error) {
+		calls++
+		if calls == 2 {
+			cancel()
+		}
+		return "maison-2", nil
+	}
+	done := make(chan struct{})
+	go func() {
+		m.RunFollowHostname(ctx, time.Millisecond, hostname, func(string, ...any) {})
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("RunFollowHostname ne s'arrête pas")
+	}
+	instances, _ := m.List()
+	if len(instances) != 1 || instances[0].Address != "www-maison-2.local" {
+		t.Fatalf("service pas déplacé : %+v", instances)
+	}
+	if rule := labelsOf(t, m.serviceDir("www"))["traefik.http.routers.pi-www.rule"]; rule != "Host(`www-maison-2.local`)" {
+		t.Fatalf("règle Traefik : %s", rule)
 	}
 }

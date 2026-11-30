@@ -329,6 +329,9 @@ func main() {
 		go mailRelayServer.Run(ctx, manager.RelayAddress)
 	}
 	go manager.Relocate(ctx, log.Printf)
+	// Nom changé par « name.sh check » au démarrage (nom déjà pris sur le
+	// réseau) : vu sans redémarrer la console (TODO-2.61).
+	go manager.RunFollowHostname(ctx, 15*time.Second, os.Hostname, log.Printf)
 	go manager.RunNextcloud(ctx, 5*time.Minute, log.Printf)
 	go manager.RunHomeIPv6(ctx, time.Minute, log.Printf)
 	go checker.Run(ctx, 5*time.Minute)
