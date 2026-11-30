@@ -62,6 +62,7 @@ type Status struct {
 	ChangedBy   string      `json:"changed_by,omitempty"`
 	ChangedAt   time.Time   `json:"changed_at,omitzero"`
 	Gateway     string      `json:"gateway,omitempty"`
+	Protocol    string      `json:"protocol,omitempty"`
 	LocalIP     string      `json:"local_ip,omitempty"`
 	ExternalIP  string      `json:"external_ip,omitempty"`
 	Ports       []PortState `json:"ports"`
@@ -78,10 +79,13 @@ type Manager struct {
 	// comme WireGuard).
 	Ports func() []Mapping
 	// Find : recherche de la box ; nil : Discoverer{}.Discover.
-	Find  func(context.Context) (*Gateway, error)
-	Lease time.Duration
-	Now   func() time.Time
-	Logf  func(string, ...any)
+	Find func(context.Context) (*Gateway, error)
+	// Fallback : box qui ne répond pas en UPnP, cherchée par un autre
+	// protocole (NAT-PMP, PCP : natpmp.Client.Find) ; nil : UPnP seul.
+	Fallback func(context.Context) (*Gateway, error)
+	Lease    time.Duration
+	Now      func() time.Time
+	Logf     func(string, ...any)
 
 	mu       sync.Mutex
 	run      sync.Mutex
@@ -218,6 +222,10 @@ func (m *Manager) Sync(ctx context.Context) time.Duration {
 		return m.finish(settings, status, retryDelay)
 	}
 	status.Gateway = gateway.Name
+	status.Protocol = gateway.Protocol
+	if status.Protocol == "" {
+		status.Protocol = "UPnP"
+	}
 	status.LocalIP = gateway.LocalIP
 	if external, err := gateway.ExternalIP(ctx); err == nil {
 		status.ExternalIP = external
@@ -254,6 +262,13 @@ func (m *Manager) Sync(ctx context.Context) time.Duration {
 		status.Error = "La box n'a pas ouvert tous les ports : détails ci-dessous."
 	} else {
 		status.LastSuccess = now
+	}
+	// Box qui a accordé un bail plus court que celui demandé (NAT-PMP, PCP) :
+	// renouvelé à mi-parcours de ce bail-là.
+	if granter, ok := gateway.Mapper.(Granter); ok {
+		if granted := granter.Granted(); granted > 0 && granted/2 < next {
+			next = max(granted/2, time.Minute)
+		}
 	}
 	return m.finish(settings, status, next)
 }
@@ -321,11 +336,14 @@ func (c *Conflict) Error() string {
 func Explain(err error) string {
 	var conflict *Conflict
 	var refused *Error
+	var explained interface{ Explain() string }
 	switch {
+	case errors.As(err, &explained):
+		return explained.Explain()
 	case errors.As(err, &conflict):
 		return conflict.Error() + " Retirez cette redirection dans la page de la box, puis réessayez."
 	case errors.Is(err, ErrNoGateway):
-		return "La box ne répond pas à l'ouverture automatique (UPnP) : activez l'UPnP dans les réglages de la box, ou ouvrez les ports à la main en suivant le guide."
+		return "La box ne répond pas à l'ouverture automatique (UPnP, NAT-PMP ou PCP) : activez l'UPnP dans les réglages de la box, ou ouvrez les ports à la main en suivant le guide."
 	case errors.As(err, &refused) && refused.Code == CodeNotAuthorized:
 		return "La box refuse d'ouvrir des ports : activez l'UPnP dans ses réglages, ou ouvrez les ports à la main en suivant le guide."
 	case errors.As(err, &refused):
@@ -373,11 +391,27 @@ func (m *Manager) Run(ctx context.Context) {
 	}
 }
 
+// find cherche la box en UPnP, puis, si elle n'y répond pas, par le protocole
+// de repli (NAT-PMP, PCP).
 func (m *Manager) find(ctx context.Context) (*Gateway, error) {
+	var gateway *Gateway
+	var err error
 	if m.Find != nil {
-		return m.Find(ctx)
+		gateway, err = m.Find(ctx)
+	} else {
+		gateway, err = Discoverer{}.Discover(ctx)
 	}
-	return Discoverer{}.Discover(ctx)
+	if err == nil || m.Fallback == nil || !errors.Is(err, ErrNoGateway) {
+		return gateway, err
+	}
+	fallback, fallbackErr := m.Fallback(ctx)
+	if fallbackErr == nil {
+		return fallback, nil
+	}
+	if !errors.Is(fallbackErr, ErrNoGateway) {
+		m.logf("upnp : repli NAT-PMP/PCP : %v", fallbackErr)
+	}
+	return nil, err
 }
 
 func (m *Manager) lease() time.Duration {

@@ -89,6 +89,28 @@ type Gateway struct {
 	// LocalIP : adresse du Pi sur le réseau de la box, vers qui les ports sont ouverts.
 	LocalIP string       `json:"local_ip"`
 	Client  *http.Client `json:"-"`
+	// Protocol : protocole par lequel la box ouvre les ports (« UPnP »,
+	// « NAT-PMP » ou « PCP ») ; vide : UPnP.
+	Protocol string `json:"protocol,omitempty"`
+	// Mapper : box qui ouvre les ports par un autre protocole que l'UPnP
+	// (NAT-PMP, PCP : paquet internal/natpmp) ; nil : actions SOAP de l'UPnP.
+	Mapper PortMapper `json:"-"`
+}
+
+// PortMapper : ouverture des ports par un autre protocole que l'UPnP, avec les
+// mêmes règles (même port des deux côtés, vers le Pi ; port déjà donné à un
+// autre appareil : *Conflict).
+type PortMapper interface {
+	ExternalIP(ctx context.Context) (string, error)
+	Add(ctx context.Context, m Mapping, lease time.Duration, description string) error
+	Delete(ctx context.Context, m Mapping) error
+	Owner(ctx context.Context, m Mapping) (string, error)
+}
+
+// Granter : PortMapper dont la box peut accorder un bail plus court que celui
+// demandé ; le Pi renouvelle alors plus tôt.
+type Granter interface {
+	Granted() time.Duration
 }
 
 // Discoverer cherche la box. Address vide : multidiffusion SSDP ; les tests
@@ -281,6 +303,9 @@ func localIP(host string) (string, error) {
 
 // ExternalIP : adresse publique de la box, d'après elle.
 func (g *Gateway) ExternalIP(ctx context.Context) (string, error) {
+	if g.Mapper != nil {
+		return g.Mapper.ExternalIP(ctx)
+	}
 	values, err := g.call(ctx, "GetExternalIPAddress", nil, "NewExternalIPAddress")
 	if err != nil {
 		return "", err
@@ -290,6 +315,9 @@ func (g *Gateway) ExternalIP(ctx context.Context) (string, error) {
 
 // Add ouvre le port m de la box vers le Pi ; lease 0 : sans fin.
 func (g *Gateway) Add(ctx context.Context, m Mapping, lease time.Duration, description string) error {
+	if g.Mapper != nil {
+		return g.Mapper.Add(ctx, m, lease, description)
+	}
 	_, err := g.call(ctx, "AddPortMapping", [][2]string{
 		{"NewRemoteHost", ""},
 		{"NewExternalPort", strconv.Itoa(m.Port)},
@@ -305,6 +333,9 @@ func (g *Gateway) Add(ctx context.Context, m Mapping, lease time.Duration, descr
 
 // Delete referme le port m de la box.
 func (g *Gateway) Delete(ctx context.Context, m Mapping) error {
+	if g.Mapper != nil {
+		return g.Mapper.Delete(ctx, m)
+	}
 	_, err := g.call(ctx, "DeletePortMapping", [][2]string{
 		{"NewRemoteHost", ""},
 		{"NewExternalPort", strconv.Itoa(m.Port)},
@@ -316,6 +347,9 @@ func (g *Gateway) Delete(ctx context.Context, m Mapping) error {
 // Owner : adresse de l'appareil vers qui la box fait suivre le port m ; vide
 // si le port n'est pas ouvert.
 func (g *Gateway) Owner(ctx context.Context, m Mapping) (string, error) {
+	if g.Mapper != nil {
+		return g.Mapper.Owner(ctx, m)
+	}
 	values, err := g.call(ctx, "GetSpecificPortMappingEntry", [][2]string{
 		{"NewRemoteHost", ""},
 		{"NewExternalPort", strconv.Itoa(m.Port)},

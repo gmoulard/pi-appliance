@@ -41,6 +41,7 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/diagnostic"
 	"github.com/gmoulard/pi-appliance/internal/mail"
 	"github.com/gmoulard/pi-appliance/internal/metrics"
+	"github.com/gmoulard/pi-appliance/internal/natpmp"
 	"github.com/gmoulard/pi-appliance/internal/network"
 	"github.com/gmoulard/pi-appliance/internal/oidc"
 	"github.com/gmoulard/pi-appliance/internal/relay"
@@ -317,6 +318,8 @@ func main() {
 		}
 		portMapper.Ports = func() []upnp.Mapping { return console.DirectPorts(manager) }
 		portMapper.Logf = log.Printf
+		// Box sans UPnP : repli par NAT-PMP ou PCP (box Apple, certains routeurs).
+		portMapper.Fallback = (&natpmp.Client{NoncePath: filepath.Join(*data, "pcp-nonce")}).Find
 		go portMapper.Run(ctx)
 	}
 	go backups.Run(ctx)
