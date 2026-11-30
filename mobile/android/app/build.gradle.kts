@@ -25,11 +25,12 @@ android {
         versionName = flutter.versionName
     }
 
-    // Signature de la version publiée : même clé que l'ancienne application
-    // (dépôt pi-appliance-pwa, abandonné), que le Play Store exige pour mettre
-    // à jour com.pi_appliance.app. Mêmes variables que son workflow « Android »
-    // (secrets ANDROID_KEYSTORE…, le fichier .jks décodé dans
-    // ANDROID_KEYSTORE_FICHIER). Sans elles : clé de débogage.
+    // Signature de la version publiée : clé créée le 2026-11-30 (TODO-5.31 ;
+    // l'ancienne application de pi-appliance-pwa, 1.x, n'a eu que des APK
+    // d'essai signés par une clé de débogage : à désinstaller avant celle-ci).
+    // Secrets ANDROID_KEYSTORE… du workflow « Application mobile », le
+    // fichier .jks décodé dans ANDROID_KEYSTORE_FICHIER. Sans elles : clé de
+    // débogage, jamais publiée (le workflow échoue sur main et master).
     val keystore = System.getenv("ANDROID_KEYSTORE_FICHIER")
     signingConfigs {
         if (keystore != null) {

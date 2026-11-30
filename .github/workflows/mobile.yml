@@ -17,8 +17,9 @@
 # - tests : flutter analyze, flutter test ;
 # - Android : APK d'essai (clé de débogage) ; avec les secrets ANDROID_KEYSTORE
 #   (fichier .jks en base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS et
-#   ANDROID_KEY_PASSWORD, ceux de pi-appliance-pwa (même clé : le Play Store
-#   l'exige pour mettre à jour com.pi_appliance.app), APK et AAB signés ;
+#   ANDROID_KEY_PASSWORD (clé créée le 2026-11-30, empreinte ANDROID_EMPREINTE
+#   ci-dessous), APK et AAB signés, contrôlés par apksigner et aapt2 ; sur main
+#   ou master, pas de secret = échec (jamais d'APK de débogage publié) ;
 # - iPhone : construction sans signature (vérifie le code Swift), IPA non
 #   signée ; signature et envoi à App Store Connect : à faire ;
 # - publication (sur main ou master seulement) : APK et IPA joints à la
@@ -26,7 +27,8 @@
 #   https://www.pi-appliance.com/app/ (pas de Play Store ni d'App Store,
 #   décision de l'utilisateur du 2026-11-30). Préversion jamais « dernière
 #   version », étiquette non numérotée : les consoles ne la proposent pas en
-#   mise à jour (Allowed, parseVersion de internal/updates).
+#   mise à jour (Allowed, parseVersion de internal/updates). Fichiers
+#   relus après l'envoi et comparés à SHA256SUMS (envoi coupé = échec).
 # Numéro de build : MOBILE_NUMERO_DEPART (variable du dépôt, 1000 par défaut)
 # plus le numéro d'exécution, pour rester au-dessus des numéros déjà publiés
 # par l'ancienne application.
@@ -56,6 +58,9 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.44.0"
+  # Empreinte SHA-256 (publique) du certificat de la clé de publication
+  # Android, à changer avec la clé (TODO-5.31) ; aussi celle d'assetlinks.json.
+  ANDROID_EMPREINTE: "BD:AD:0A:9D:44:12:27:7F:A4:F8:42:6C:2C:76:A5:17:1C:8A:10:74:E7:BA:78:F4:B9:18:1E:19:55:FE:99:F2"
 
 jobs:
   tests:
@@ -100,11 +105,23 @@ jobs:
         id: cle
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PUBLICATION: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
         run: |
           set -euo pipefail
-          if [ -z "$ANDROID_KEYSTORE" ]; then
+          manque=""
+          for nom in ANDROID_KEYSTORE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!nom}" ] || manque="$manque $nom"
+          done
+          if [ -n "$manque" ]; then
+            if [ "$PUBLICATION" = true ]; then
+              echo "::error::Secrets manquants :$manque. L'APK publié doit être signé par la clé de publication : rien n'est publié (voir TODO-5.31)."
+              exit 1
+            fi
             echo "signee=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Pas de secret ANDROID_KEYSTORE : APK d'essai seulement."
+            echo "::notice::Secrets manquants :$manque. APK d'essai seulement."
             exit 0
           fi
           printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/cle.jks"
@@ -123,6 +140,35 @@ jobs:
             flutter build apk --release --build-number "$NUMERO"
             flutter build appbundle --release --build-number "$NUMERO"
           fi
+
+      - name: Contrôle de l'APK signé
+        # Un APK mal signé ou d'une autre clé est refusé par le téléphone
+        # (« problème lors de l'analyse du package », « conflit avec un
+        # package existant ») : le vérifier ici plutôt que sur le téléphone.
+        if: steps.cle.outputs.signee == 'true'
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          outils=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          unzip -tq "$apk"
+          "$outils/apksigner" verify -v --print-certs "$apk" | tee signature.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" signature.txt
+          attendu=$(printf '%s' "$ANDROID_EMPREINTE" | tr -d ':' | tr 'A-F' 'a-f')
+          obtenu=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt)
+          if [ "$obtenu" != "$attendu" ]; then
+            echo "::error::APK signé par une autre clé ($obtenu) que celle de publication ($attendu)."
+            exit 1
+          fi
+          "$outils/aapt2" dump badging "$apk" | tee badging.txt | grep -E "^package:|sdkVersion|native-code"
+          grep -q "^package: name='com.pi_appliance.app'" badging.txt
+          minsdk=$(sed -n "s/^minSdkVersion:'\([0-9]*\)'.*/\1/p" badging.txt)
+          # Android 7.0 (API 24) au moins : première version qui lit la
+          # signature v2 seule (pas de v1), et celle dite sur la page /app/.
+          if [ "$minsdk" -gt 24 ]; then
+            echo "::error::minSdk $minsdk : la page /app/ annonce Android 7.0 (API 24)."
+            exit 1
+          fi
+          echo "APK signé contrôlé : clé de publication, signature v2, minSdk $minsdk." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Bibliothèques de Google (Play Services, Firebase, ML Kit)
         # Relevé, pas encore un refus : le lecteur de code QR (mobile_scanner)
@@ -226,20 +272,20 @@ jobs:
           set -euo pipefail
           numero=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))
           mkdir publie
-          # Nom fixe pour les liens de la page : APK signé s'il existe, sinon
-          # celui de la clé de débogage.
-          if [ -f artefacts/pi-appliance.apk ]; then
-            cp artefacts/pi-appliance.apk publie/pi-appliance.apk
-            signature="signée"
-          else
-            cp artefacts/pi-appliance-essai.apk publie/pi-appliance.apk
-            signature="d'essai (clé de débogage)"
+          # Nom fixe pour les liens de la page : l'APK signé seulement. Celui
+          # de la clé de débogage (clé propre à chaque machine) ne s'installe
+          # pas par-dessus un autre : jamais publié.
+          if [ ! -f artefacts/pi-appliance.apk ]; then
+            echo "::error::Pas d'APK signé (secrets ANDROID_KEYSTORE…) : rien n'est publié."
+            exit 1
           fi
+          cp artefacts/pi-appliance.apk publie/pi-appliance.apk
+          signature="signée"
           cp artefacts/pi-appliance-non-signe.ipa publie/pi-appliance-non-signe.ipa
           (cd publie && sha256sum * > SHA256SUMS)
           notes="Application mobile pi-appliance, build $numero (commit ${GITHUB_SHA::7}). Page : https://www.pi-appliance.com/app/
 
-          - pi-appliance.apk : Android, version $signature.
+          - pi-appliance.apk : Android 7.0 ou plus, version $signature. Une version d'essai 1.x (ancienne application) déjà installée est à désinstaller d'abord : autre clé de signature.
           - pi-appliance-non-signe.ipa : iPhone (iOS 16 ou plus), non signée : à signer soi-même (AltStore, Sideloadly…).
 
           Mise à jour à chaque changement de l'application : ce n'est pas une version du Pi."
@@ -251,4 +297,9 @@ jobs:
             gh release create "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Application mobile" --prerelease --latest=false --notes "$notes" publie/*
           fi
+          # Relecture : un envoi coupé laisserait un APK tronqué, que le
+          # téléphone refuse (« problème lors de l'analyse du package »).
+          mkdir relu
+          gh release download "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --dir relu
+          (cd relu && sha256sum -c ../publie/SHA256SUMS)
           echo "Publié : https://github.com/$GITHUB_REPOSITORY/releases/tag/$ETIQUETTE (build $numero, APK $signature)." >> "$GITHUB_STEP_SUMMARY"

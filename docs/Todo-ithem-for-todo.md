@@ -1,1 +1,0 @@
-- APK 2.0.0 impossible de l'installé sur android. "Un probleme est survenue avec le fichier"
