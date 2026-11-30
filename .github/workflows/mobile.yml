@@ -20,7 +20,13 @@
 #   ANDROID_KEY_PASSWORD, ceux de pi-appliance-pwa (même clé : le Play Store
 #   l'exige pour mettre à jour com.pi_appliance.app), APK et AAB signés ;
 # - iPhone : construction sans signature (vérifie le code Swift), IPA non
-#   signée ; signature et envoi à App Store Connect : à faire.
+#   signée ; signature et envoi à App Store Connect : à faire ;
+# - publication (sur main ou master seulement) : APK et IPA joints à la
+#   version GitHub « application-mobile », liens fixes de la page
+#   https://www.pi-appliance.com/app/ (pas de Play Store ni d'App Store,
+#   décision de l'utilisateur du 2026-11-30). Préversion jamais « dernière
+#   version », étiquette non numérotée : les consoles ne la proposent pas en
+#   mise à jour (Allowed, parseVersion de internal/updates).
 # Numéro de build : MOBILE_NUMERO_DEPART (variable du dépôt, 1000 par défaut)
 # plus le numéro d'exécution, pour rester au-dessus des numéros déjà publiés
 # par l'ancienne application.
@@ -198,3 +204,50 @@ jobs:
           name: pi-appliance-iphone-${{ env.NUMERO }}
           path: mobile/livraison/
           if-no-files-found: error
+
+  publication:
+    needs: [android, iphone]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: pi-appliance-*
+          path: artefacts
+          merge-multiple: true
+
+      - name: Version GitHub « application-mobile »
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETTE: application-mobile
+        run: |
+          set -euo pipefail
+          numero=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))
+          mkdir publie
+          # Nom fixe pour les liens de la page : APK signé s'il existe, sinon
+          # celui de la clé de débogage.
+          if [ -f artefacts/pi-appliance.apk ]; then
+            cp artefacts/pi-appliance.apk publie/pi-appliance.apk
+            signature="signée"
+          else
+            cp artefacts/pi-appliance-essai.apk publie/pi-appliance.apk
+            signature="d'essai (clé de débogage)"
+          fi
+          cp artefacts/pi-appliance-non-signe.ipa publie/pi-appliance-non-signe.ipa
+          (cd publie && sha256sum * > SHA256SUMS)
+          notes="Application mobile pi-appliance, build $numero (commit ${GITHUB_SHA::7}). Page : https://www.pi-appliance.com/app/
+
+          - pi-appliance.apk : Android, version $signature.
+          - pi-appliance-non-signe.ipa : iPhone (iOS 16 ou plus), non signée : à signer soi-même (AltStore, Sideloadly…).
+
+          Mise à jour à chaque changement de l'application : ce n'est pas une version du Pi."          if gh release view "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$ETIQUETTE" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release edit "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --notes "$notes"
+            gh release upload "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --clobber publie/*
+          else
+            gh release create "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Application mobile" --prerelease --latest=false --notes "$notes" publie/*
+          fi
+          echo "Publié : https://github.com/$GITHUB_REPOSITORY/releases/tag/$ETIQUETTE (build $numero, APK $signature)." >> "$GITHUB_STEP_SUMMARY"

@@ -33,6 +33,8 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 
 `.github/workflows/mobile.yml`, à chaque changement de `mobile/` et à la demande : tests, APK d'essai (artefact `pi-appliance-android-<numéro>`), APK et AAB signés si les secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` sont posés (les mêmes que dans pi-appliance-pwa), IPA non signée faite sur macOS (iOS 16 au moins, comme l'ancienne application : `NEHotspotNetwork.fetchCurrent` demande iOS 14) (artefact `pi-appliance-iphone-<numéro>`). Numéro de build : variable `MOBILE_NUMERO_DEPART` du dépôt (1000 par défaut) plus le numéro d'exécution, au-dessus de ceux de l'ancienne application.
 
+**Publication** (sur `main` ou `master` seulement) : `pi-appliance.apk` (signé s'il y a la clé, sinon celui de la clé de débogage), `pi-appliance-non-signe.ipa` et `SHA256SUMS` joints à la version GitHub `application-mobile`, remplacés à chaque exécution ; la page <https://www.pi-appliance.com/app/> (`docs/app/index.md`) y renvoie par des liens fixes (`releases/download/application-mobile/…`). Pas de Play Store ni d'App Store (décision de l'utilisateur du 2026-11-30). Cette version est une préversion jamais marquée « dernière version », d'étiquette non numérotée : les consoles ne la proposent pas en mise à jour.
+
 ## Construire et tester sans installer Flutter
 
 Avec Docker (image `ghcr.io/cirruslabs/flutter:stable`, Flutter 3.44, Android SDK compris), depuis la racine du dépôt :
@@ -48,4 +50,4 @@ Gradle limité à 3 Go si la machine manque de mémoire : ajouter `-Porg.gradle.
 
 ## Reste à faire
 
-Voir TODO-5.31 dans [docs/TODO.md](../docs/TODO.md) : essai sur un vrai Pi avec un téléphone Android et un iPhone, langues de la console, identifiants de l'application (Android, App Store), ouverture du lien `https://app.pi-appliance.com/#add?…` par l'application.
+Voir TODO-5.31 dans [docs/TODO.md](../docs/TODO.md) : essai sur un vrai Pi avec un téléphone Android et un iPhone, langues de la console, ouverture du lien `https://www.pi-appliance.com/app/#add?…` par l'application.

@@ -13,8 +13,10 @@ L'application pi-appliance, pour Android et iPhone, installe un Pi qui vient d'�
 
 ## L'installer
 
-- **Android** : bientôt sur le Play Store. En attendant, une version d'essai est construite à chaque changement par le workflow [« Application mobile »](https://github.com/gmoulard/pi-appliance/actions/workflows/mobile.yml) (fichier `pi-appliance-essai.apk`, téléchargement avec un compte GitHub).
-- **iPhone** : bientôt sur l'App Store (iOS 16 ou plus récent).
+L'application se télécharge ici, sans passer par le Play Store ni l'App Store. Elle est reconstruite à chaque changement ; toutes les versions sont sur la page [« Application mobile »](https://github.com/gmoulard/pi-appliance/releases/tag/application-mobile) du dépôt (avec les empreintes `SHA256SUMS`).
+
+- **Android** : [télécharger `pi-appliance.apk`](https://github.com/gmoulard/pi-appliance/releases/download/application-mobile/pi-appliance.apk), ouvrez le fichier sur le téléphone puis acceptez l'installation d'« applications de sources inconnues » quand le téléphone la demande. Pour la mettre à jour, téléchargez et ouvrez de nouveau le fichier.
+- **iPhone** (iOS 16 ou plus récent) : [télécharger `pi-appliance-non-signe.ipa`](https://github.com/gmoulard/pi-appliance/releases/download/application-mobile/pi-appliance-non-signe.ipa). L'iPhone n'installe que des applications signées : ce fichier se signe et s'installe avec un outil comme AltStore ou Sideloadly, depuis un ordinateur.
 
 L'application est sous la même licence que pi-appliance, et son code est dans le dossier [`mobile/`](https://github.com/gmoulard/pi-appliance/tree/main/mobile) du dépôt. Elle remplace l'application web proposée jusqu'au 30 novembre 2026.
 
