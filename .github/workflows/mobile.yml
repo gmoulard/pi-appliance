@@ -42,6 +42,12 @@ on:
 permissions:
   contents: read
 
+# Un même commit poussé sur main, master et la branche de travail : une
+# seule exécution (la dernière).
+concurrency:
+  group: mobile-${{ github.sha }}
+  cancel-in-progress: true
+
 env:
   FLUTTER_VERSION: "3.44.0"
 

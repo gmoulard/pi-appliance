@@ -31,7 +31,7 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 
 ## Workflow « Application mobile »
 
-`.github/workflows/mobile.yml`, à chaque changement de `mobile/` et à la demande : tests, APK d'essai (artefact `pi-appliance-android-<numéro>`), APK et AAB signés si les secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` sont posés (les mêmes que dans pi-appliance-pwa), IPA non signée faite sur macOS (artefact `pi-appliance-iphone-<numéro>`). Numéro de build : variable `MOBILE_NUMERO_DEPART` du dépôt (1000 par défaut) plus le numéro d'exécution, au-dessus de ceux de l'ancienne application.
+`.github/workflows/mobile.yml`, à chaque changement de `mobile/` et à la demande : tests, APK d'essai (artefact `pi-appliance-android-<numéro>`), APK et AAB signés si les secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` sont posés (les mêmes que dans pi-appliance-pwa), IPA non signée faite sur macOS (iOS 16 au moins, comme l'ancienne application : `NEHotspotNetwork.fetchCurrent` demande iOS 14) (artefact `pi-appliance-iphone-<numéro>`). Numéro de build : variable `MOBILE_NUMERO_DEPART` du dépôt (1000 par défaut) plus le numéro d'exécution, au-dessus de ceux de l'ancienne application.
 
 ## Construire et tester sans installer Flutter
 
