@@ -12,7 +12,7 @@
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
 // Pied de page (docs/_includes/version.html) : dates dans la langue de la
-// page (attribut lang de <html>, TODO-5.11) à l'heure de Paris, date exacte du commit et dernière étiquette de version lues dans
+// page (attribut lang de <html>, TODO-5.11) à l'heure de Paris, date exacte du commit et dernière version publiée (ou étiquette) lues dans
 // l'API GitHub. Sans réseau, le texte construit par GitHub Pages reste.
 (() => {
   const box = document.getElementById("build-info");
@@ -64,18 +64,27 @@
     commitDate(sha).then((iso) => show(field("commit-date"), iso, true)).catch(() => {});
   }
 
-  // Pas de version publiée (GitHub Release) : dernière étiquette v… du dépôt.
-  if (field("version-date")?.tagName !== "TIME") {
-    get("/tags?per_page=100").then(async (tags) => {
-      const tag = tags.find((t) => /^v\d/.test(t.name));
-      if (!tag) return;
-      const iso = await commitDate(tag.commit.sha);
-      const version = field("version");
-      version.textContent = tag.name;
-      const time = document.createElement("time");
+  const showVersion = (name, iso) => {
+    field("version").textContent = name;
+    let time = field("version-date");
+    if (time?.tagName !== "TIME") {
+      time = document.createElement("time");
       time.dataset.field = "version-date";
       field("version-date").replaceWith(du, time);
-      show(time, iso, false);
-    }).catch(() => {});
-  }
+    }
+    show(time, iso, false);
+  };
+
+  // GitHub Pages fige la version publiée au moment de la construction :
+  // une version sortie juste après le dernier commit du site n'y figure
+  // pas. On relit donc toujours la dernière version publiée, et à défaut
+  // (aucune GitHub Release) la dernière étiquette v… du dépôt.
+  get("/releases/latest")
+    .then((release) => showVersion(release.tag_name, release.published_at))
+    .catch(() => get("/tags?per_page=100").then(async (tags) => {
+      const tag = tags.find((t) => /^v\d/.test(t.name));
+      if (!tag) return;
+      showVersion(tag.name, await commitDate(tag.commit.sha));
+    }))
+    .catch(() => {});
 })();
