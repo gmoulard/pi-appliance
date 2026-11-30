@@ -242,7 +242,8 @@ jobs:
           - pi-appliance.apk : Android, version $signature.
           - pi-appliance-non-signe.ipa : iPhone (iOS 16 ou plus), non signée : à signer soi-même (AltStore, Sideloadly…).
 
-          Mise à jour à chaque changement de l'application : ce n'est pas une version du Pi."          if gh release view "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          Mise à jour à chaque changement de l'application : ce n'est pas une version du Pi."
+          if gh release view "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$ETIQUETTE" -f sha="$GITHUB_SHA" -F force=true > /dev/null
             gh release edit "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --notes "$notes"
             gh release upload "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --clobber publie/*
