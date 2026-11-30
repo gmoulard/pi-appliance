@@ -158,7 +158,10 @@ jobs:
             grep -qF "Verified using $schema: true" signature.txt || { echo "::error::APK sans signature $schema."; exit 1; }
           done
           attendu=$(printf '%s' "$ANDROID_EMPREINTE" | tr -d ':' | tr 'A-F' 'a-f')
-          obtenu=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt)
+          # « Signer #1 certificate SHA-256 digest: » (v1, v2) ou
+          # « V3.0 Signer: certificate SHA-256 digest: » (v3) selon les
+          # schémas : chaque empreinte lue doit être celle de publication.
+          obtenu=$(sed -nE 's/^(Signer #[0-9]+|V[0-9.]+ Signer):? certificate SHA-256 digest: //p' signature.txt | sort -u | paste -sd ' ' -)
           if [ "$obtenu" != "$attendu" ]; then
             echo "::error::APK signé par une autre clé ($obtenu) que celle de publication ($attendu)."
             exit 1
