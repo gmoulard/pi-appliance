@@ -1,0 +1,4 @@
+- dans l'apk les 8 etapes de connexiton d'un pi doivent etre derroulé une par une avec un ecran par etapes, puis passage au suivante.
+- pour le wifi, le pi peut prendre le nom et le mots de passe que l'appli utilisais avant l'appérage.
+- une fois l'etape associer au reseau de la mainson passé, l'appli perd le pi. le reseau pi-applicance-xxxx j'existe plus.
+-  
