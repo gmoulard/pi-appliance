@@ -47,6 +47,7 @@ Ne jamais versionner de secret (mot de passe Wi-Fi, clé SSH, jeton DNS, mot de 
 - **`release`** :
   - fichier de version : `VERSION` à la racine, `x.y.z` sans `v` (extraction : `cat VERSION`) ; étiquette `vX.Y.Z` ;
   - historique : `CHANGELOG.md` à la racine, en français, une ligne `- **X.Y.Z** — AAAA-MM-JJ — auteur — résumé` ajoutée en bas ;
+  - tableau « Versions » du `README.md` (logiciel du Pi, image de carte SD, application mobile : version et modifications majeures) : à mettre à jour dans le même changement que la version publiée, une nouvelle image ou une nouvelle version de l'application mobile (`mobile/pubspec.yaml`) ;
   - auteur des commits de version : l'identité git locale, sans `--author` ;
   - branche principale : `main` (au lieu de `master`, 2026-11-26, TODO-0.9 ; `master` reste poussée au même point jusqu'à ce que l'utilisateur la supprime) ; tests : ceux de la ligne « Tests » ci-dessus ;
   - choix de l'utilisateur (2026-11-23) : un travail terminé et testé est poussé sur `main` (et `master` tant qu'elle existe) sans redemander (branche de travail gardée au même point) ; **sortir une version** (`VERSION`, `CHANGELOG.md`, workflow « Tag ») se fait seulement après son accord ;

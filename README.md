@@ -81,6 +81,16 @@ Options : `-addr` (adresse d'écoute, `:8080`), `-data` (dossier des services in
 
 Pour tout le monde : aucune connaissance technique n'est nécessaire. Tout se fait depuis la console, dans un navigateur, sans ligne de commande.
 
+## Versions
+
+| Composant | Version | Modifications majeures |
+|-----------|---------|------------------------|
+| Logiciel du Pi (console, socle ; mise à jour proposée aux Pi installés) | [0.2.10](https://github.com/gmoulard/pi-appliance/releases/tag/v0.2.10) | Appairage, connexion et retrait du téléphone pour l'application mobile ; lien et code QR de « Mon Pi » vers la page de l'application |
+| Image de carte SD | [0.2.4](https://github.com/gmoulard/pi-appliance/releases/tag/v0.2.4) | Depuis internet, tout ce qu'un compte fait à la maison, confirmé par mot de passe et double authentification ; le Pi se met ensuite à jour tout seul vers la dernière version du logiciel |
+| Application mobile (Android, iPhone) | [2.0.0](https://www.pi-appliance.com/app/) | Application Flutter qui remplace l'application web : installe un nouveau Pi par son Wi-Fi, ajoute un Pi par le code QR de « Mon Pi », ouvre la console sans mot de passe ; téléchargement sur le site seulement (APK signé, IPA à signer soi-même) |
+
+Détail : [`CHANGELOG.md`](CHANGELOG.md) pour le logiciel du Pi, [`mobile/README.md`](mobile/README.md) pour l'application.
+
 ## Licence
 
 Version : [`VERSION`](VERSION), historique : [`CHANGELOG.md`](CHANGELOG.md).
