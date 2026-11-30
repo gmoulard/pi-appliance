@@ -22,8 +22,10 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'actions.dart';
 import 'api.dart';
+import 'charte.dart';
 import 'console.dart';
 import 'decouverte.dart';
+import 'miseajour.dart';
 import 'pi.dart';
 
 class Ajout extends StatelessWidget {
@@ -76,31 +78,70 @@ class Ajout extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Ajouter un Pi')),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: [
-          ListTile(
-            leading: const Icon(Icons.qr_code_scanner),
-            title: const Text('Scanner le code QR'),
-            subtitle: const Text('Dans la console, « Mon Pi », carte « Application mobile ». Le téléphone est aussi appairé.'),
-            onTap: () => _scan(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.wifi_find),
-            title: const Text('Chercher sur le réseau de la maison'),
-            subtitle: const Text('Le téléphone doit être sur le même Wi-Fi que le Pi.'),
-            onTap: () => _search(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.keyboard),
-            title: const Text('Taper son adresse'),
-            subtitle: const Text('Par exemple salon.local'),
-            onTap: () => _type(context),
-          ),
-        ],
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            _Choix(
+              icon: Icons.qr_code_scanner,
+              teinte: teintes[0],
+              titre: 'Scanner le code QR',
+              texte: 'Dans la console, « Mon Pi », carte « Application mobile ». Le téléphone est aussi appairé.',
+              onTap: () => _scan(context),
+            ),
+            const SizedBox(height: 12),
+            _Choix(
+              icon: Icons.wifi_find,
+              teinte: teintes[2],
+              titre: 'Chercher sur le réseau de la maison',
+              texte: 'Le téléphone doit être sur le même Wi-Fi que le Pi.',
+              onTap: () => _search(context),
+            ),
+            const SizedBox(height: 12),
+            _Choix(
+              icon: Icons.keyboard,
+              teinte: teintes[3],
+              titre: 'Taper son adresse',
+              texte: 'Par exemple salon.local',
+              onTap: () => _type(context),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _Choix extends StatelessWidget {
+  const _Choix({required this.icon, required this.teinte, required this.titre, required this.texte, required this.onTap});
+  final IconData icon;
+  final (Color, Color) teinte;
+  final String titre;
+  final String texte;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Carte(
+        fond: teinte.$2,
+        onTap: onTap,
+        child: Row(
+          children: [
+            Tuile(icon: icon, couleur: teinte.$1),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titre, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(texte, style: const TextStyle(fontSize: 15, height: 1.4)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: aubergine),
+          ],
+        ),
+      );
 }
 
 /// Adresse de la console d'après ce que la personne a tapé : `salon`,
@@ -143,6 +184,10 @@ Future<void> addPi(BuildContext context, Pi pi, {String? code}) async {
   if (opened == null || !context.mounted) return;
   final (found, base, token) = opened;
   showInfo(context, found.paired ? 'Téléphone appairé à « ${found.name} ».' : '« ${found.name} » ajouté.');
+  if (token != null) {
+    await stepUpdate(context, found, base, token);
+    if (!context.mounted) return;
+  }
   await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
     builder: (_) => Console(pi: found, base: base, token: token),
   ));
@@ -222,18 +267,29 @@ class _RechercheState extends State<Recherche> {
             ]))
           : found.isEmpty
               ? const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Aucun Pi trouvé. Vérifiez que le téléphone est sur le Wi-Fi de la maison, '
-                      'que le Pi est allumé et relié à la box, puis cherchez de nouveau.'),
+                  padding: EdgeInsets.all(20),
+                  child: Carte(child: Text('Aucun Pi trouvé. Vérifiez que le téléphone est sur le Wi-Fi de la maison, '
+                      'que le Pi est allumé et relié à la box, puis cherchez de nouveau.')),
                 )
-              : ListView(children: [
-                  for (final f in found)
-                    ListTile(
-                      leading: const Icon(Icons.dns_outlined),
-                      title: Text(f.host.isEmpty ? f.addresses.first : f.host.replaceAll('.local', '')),
-                      subtitle: Text(f.host),
+              : ListView(padding: const EdgeInsets.all(16), children: [
+                  for (final f in found) ...[
+                    Carte(
                       onTap: () => Navigator.pop(context, f.addresses.first),
+                      child: Row(children: [
+                        Tuile(icon: Icons.home_outlined, couleur: teinte(f.host).$1),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(f.host.isEmpty ? f.addresses.first : f.host.replaceAll('.local', ''),
+                                style: Theme.of(context).textTheme.titleMedium),
+                            Adresse(f.host),
+                          ]),
+                        ),
+                        const Icon(Icons.chevron_right, color: aubergine),
+                      ]),
                     ),
+                    const SizedBox(height: 12),
+                  ],
                 ]),
     );
   }

@@ -20,6 +20,7 @@
 import 'package:flutter/material.dart';
 
 import 'actions.dart';
+import 'charte.dart';
 import 'console.dart';
 import 'natif.dart';
 import 'pi.dart';
@@ -49,30 +50,52 @@ class Nouveau extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Installer un nouveau Pi')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text('1. Branchez le Pi', style: text.titleMedium),
-          const Text('Carte SD pi-appliance dans le Pi, puis le câble d\'alimentation. '
-              'Attendez 2 à 3 minutes : le Pi ouvre un Wi-Fi à son nom, « pi-appliance-… ».'),
-          const SizedBox(height: 16),
-          Text('2. Reliez le téléphone au Pi', style: text.titleMedium),
-          const Text('Le téléphone vous demande d\'accepter le Wi-Fi du Pi. '
-              'Il n\'a pas internet : c\'est normal, le téléphone revient à son Wi-Fi à la fin.'),
-          const SizedBox(height: 16),
-          Text('3. Suivez l\'assistant', style: text.titleMedium),
-          const Text('Choisissez le réseau de la maison et créez votre compte, '
-              'puis touchez « Appairer ce téléphone » : la console s\'ouvrira ensuite sans mot de passe.'),
-          const SizedBox(height: 32),
-          FilledButton.icon(
-            onPressed: () => _join(context),
-            icon: const Icon(Icons.wifi),
-            label: const Text('Rejoindre le Wi-Fi du Pi'),
-          ),
-        ],
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            const Bandeau(
+              titre: 'Moins de 15 minutes',
+              texte: 'De la carte SD à un Pi prêt à l\'emploi : le téléphone vous guide à chaque étape.',
+              icone: Symbole(size: 44),
+            ),
+            const SizedBox(height: 20),
+            const Etape(
+              numero: 1,
+              titre: 'Branchez le Pi',
+              texte: 'Carte SD pi-appliance dans le Pi, puis le câble d\'alimentation. '
+                  'Attendez 2 à 3 minutes : le Pi ouvre un Wi-Fi à son nom, « pi-appliance-… ».',
+            ),
+            const SizedBox(height: 12),
+            const Etape(
+              numero: 2,
+              titre: 'Reliez le téléphone au Pi',
+              texte: 'Le téléphone vous demande d\'accepter le Wi-Fi du Pi. '
+                  'Il n\'a pas internet : c\'est normal, le téléphone revient à son Wi-Fi à la fin.',
+            ),
+            const SizedBox(height: 12),
+            const Etape(
+              numero: 3,
+              titre: 'Suivez l\'assistant',
+              texte: 'Choisissez le réseau de la maison et créez votre compte, '
+                  'puis touchez « Appairer ce téléphone » : la console s\'ouvrira ensuite sans mot de passe.',
+            ),
+            const SizedBox(height: 12),
+            const Etape(
+              numero: 4,
+              titre: 'Mettez le Pi à jour',
+              texte: 'Dernière étape de l\'appairage : le Pi prend la dernière version de pi-appliance, en quelques minutes.',
+            ),
+            const SizedBox(height: 28),
+            BoutonPrincipal(
+              onPressed: () => _join(context),
+              icon: Icons.wifi,
+              label: 'Rejoindre le Wi-Fi du Pi',
+            ),
+          ],
+        ),
       ),
     );
   }

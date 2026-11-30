@@ -19,15 +19,13 @@ import 'package:flutter/material.dart';
 
 import 'actions.dart';
 import 'ajout.dart';
+import 'charte.dart';
 import 'nouveau.dart';
 import 'pi.dart';
 
 void main() {
   runApp(const PiApplianceApp());
 }
-
-/// Couleur principale de la charte (docs/charte-graphique.md).
-const framboise = Color(0xFFC71F5D);
 
 class PiApplianceApp extends StatelessWidget {
   const PiApplianceApp({super.key});
@@ -37,8 +35,8 @@ class PiApplianceApp extends StatelessWidget {
     return MaterialApp(
       title: 'pi-appliance',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: framboise)),
-      darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: framboise, brightness: Brightness.dark)),
+      theme: theme(),
+      themeMode: ThemeMode.light,
       home: const Accueil(),
     );
   }
@@ -102,7 +100,7 @@ class _AccueilState extends State<Accueil> {
   Widget build(BuildContext context) {
     final pis = _pis;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes Pi')),
+      appBar: AppBar(toolbarHeight: 64, title: const Logo()),
       body: pis == null
           ? const Center(child: CircularProgressIndicator())
           : pis.isEmpty
@@ -110,37 +108,86 @@ class _AccueilState extends State<Accueil> {
               : RefreshIndicator(
                   onRefresh: _reload,
                   child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
                     children: [
-                      for (final pi in pis)
-                        ListTile(
-                          leading: Icon(pi.paired ? Icons.verified_user : Icons.dns_outlined),
-                          title: Text(pi.name.isEmpty ? pi.local : pi.name),
-                          subtitle: Text(pi.paired
-                              ? 'Téléphone appairé${pi.account != null ? ' · compte ${pi.account}' : ''}'
-                              : 'Connexion par mot de passe'),
+                      Bandeau(
+                        titre: 'Mes Pi',
+                        texte: pis.length == 1 ? 'Un Pi sur ce téléphone. Touchez-le pour ouvrir sa console.' : '${pis.length} Pi sur ce téléphone. Touchez-en un pour ouvrir sa console.',
+                      ),
+                      const SizedBox(height: 20),
+                      for (final pi in pis) ...[
+                        _CartePi(
+                          pi: pi,
                           onTap: () async {
                             await openPi(context, pi);
                             await _reload();
                           },
-                          trailing: PopupMenuButton<String>(
-                            onSelected: (choice) => _menu(pi, choice),
-                            itemBuilder: (_) => [
-                              if (pi.services.isNotEmpty) const PopupMenuItem(value: 'services', child: Text('Services')),
-                              if (pi.paired) const PopupMenuItem(value: 'desappairer', child: Text('Désappairer')),
-                              const PopupMenuItem(value: 'retirer', child: Text('Retirer de la liste')),
-                            ],
-                          ),
+                          onMenu: (choice) => _menu(pi, choice),
                         ),
+                        const SizedBox(height: 12),
+                      ],
+                      const SizedBox(height: 8),
+                      BoutonSecondaire(label: 'Installer un nouveau Pi', icon: Icons.power, onPressed: () => _push(const Nouveau())),
                     ],
                   ),
                 ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: pis == null || pis.isEmpty
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () => _push(const Ajout()),
-              icon: const Icon(Icons.add),
-              label: const Text('Ajouter un Pi'),
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: BoutonPrincipal(label: 'Ajouter un Pi', icon: Icons.add, onPressed: () => _push(const Ajout())),
             ),
+    );
+  }
+}
+
+class _CartePi extends StatelessWidget {
+  const _CartePi({required this.pi, required this.onTap, required this.onMenu});
+  final Pi pi;
+  final VoidCallback onTap;
+  final ValueChanged<String> onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final (couleur, _) = teinte(pi.key);
+    final host = Uri.tryParse(pi.local)?.host ?? pi.local;
+    return Carte(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 14, 4, 14),
+      child: Row(
+        children: [
+          Tuile(icon: Icons.home_outlined, couleur: couleur),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(pi.name.isEmpty ? host : pi.name, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 2),
+                Adresse(host),
+                const SizedBox(height: 6),
+                Etat(
+                  texte: pi.paired
+                      ? 'Téléphone appairé${pi.account != null ? ' · compte ${pi.account}' : ''}'
+                      : 'Connexion par mot de passe',
+                  couleur: pi.paired ? vert : const Color(0xFFB57F00),
+                ),
+              ],
+            ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Plus',
+            icon: const Icon(Icons.more_vert, color: aubergine),
+            onSelected: onMenu,
+            itemBuilder: (_) => [
+              if (pi.services.isNotEmpty) const PopupMenuItem(value: 'services', child: Text('Services')),
+              if (pi.paired) const PopupMenuItem(value: 'desappairer', child: Text('Désappairer')),
+              const PopupMenuItem(value: 'retirer', child: Text('Retirer de la liste')),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -154,22 +201,35 @@ class _Vide extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.developer_board, size: 64, color: Theme.of(context).colorScheme.primary),
+            Text.rich(
+              const TextSpan(children: [
+                TextSpan(text: 'Votre serveur, '),
+                TextSpan(text: 'à la maison.', style: TextStyle(color: framboise)),
+              ]),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 32),
+            ),
             const SizedBox(height: 16),
-            Text('Aucun Pi pour l\'instant', style: Theme.of(context).textTheme.titleLarge),
+            const Bandeau(
+              titre: 'Vos Pi dans la poche',
+              texte: 'Cette application installe vos Raspberry Pi et ouvre leur console sans mot de passe, à la maison comme sur internet.',
+              icone: Symbole(size: 44),
+            ),
+            const SizedBox(height: 28),
+            Text('Aucun Pi pour l\'instant', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             const Text(
               'Installez un Pi qui vient d\'être branché, ou ajoutez un Pi déjà installé avec le code QR de « Mon Pi ».',
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            FilledButton.icon(onPressed: onNew, icon: const Icon(Icons.power), label: const Text('Installer un nouveau Pi')),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: const Text('Ajouter un Pi déjà installé')),
+            const SizedBox(height: 28),
+            BoutonPrincipal(onPressed: onNew, icon: Icons.power, label: 'Installer un nouveau Pi', sombre: true),
+            const SizedBox(height: 14),
+            BoutonSecondaire(onPressed: onAdd, icon: Icons.add, label: 'Ajouter un Pi déjà installé'),
           ],
         ),
       ),

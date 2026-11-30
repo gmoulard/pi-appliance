@@ -105,7 +105,68 @@ class DeviceCode {
   final DateTime expires;
 }
 
-/// Empreinte RFC 7638 de la clé du téléphone (identifiant de l'appareil).
+class Updates {
+  const Updates({
+    required this.current,
+    this.latest = '',
+    this.available = false,
+    this.installable = false,
+    this.checking = false,
+    this.error = '',
+    this.download,
+    this.downloadMessage = '',
+    this.downloadVersion = '',
+    this.upgrade,
+    this.upgradeVersion = '',
+    this.rolledBack = false,
+  });
+
+  final String current;
+  final String latest;
+  final bool available;
+
+  final bool installable;
+  final bool checking;
+
+  final String error;
+
+  final String? download;
+  final String downloadMessage;
+  final String downloadVersion;
+
+  final String? upgrade;
+  final String upgradeVersion;
+  final bool rolledBack;
+
+  bool get busy => download == 'downloading' || upgrade == 'starting' || upgrade == 'running';
+
+  String get target => download == 'downloading' ? downloadVersion : upgradeVersion;
+
+  static Updates fromJson(Map<String, Object?> m) {
+    final appliance = (m['appliance'] as Map?)?.cast<String, Object?>() ?? const {};
+    final download = (appliance['download'] as Map?)?.cast<String, Object?>();
+    final system = (m['system'] as Map?)?.cast<String, Object?>();
+    final upgrade = (system?['upgrade'] as Map?)?.cast<String, Object?>();
+    return Updates(
+      current: appliance['current'] as String? ?? '',
+      latest: appliance['latest'] as String? ?? '',
+      available: appliance['available'] as bool? ?? false,
+      installable: appliance['installable'] as bool? ?? false,
+      checking: m['checking'] as bool? ?? false,
+      error: appliance['error'] as String? ?? '',
+      download: download?['state'] as String?,
+      downloadMessage: download?['message'] as String? ?? '',
+      downloadVersion: download?['version'] as String? ?? '',
+      upgrade: upgrade?['state'] as String?,
+      upgradeVersion: upgrade?['version'] as String? ?? '',
+      rolledBack: upgrade?['rolled_back'] as bool? ?? false,
+    );
+  }
+}
+
+bool sameVersion(String a, String b) =>
+    a.isNotEmpty && b.isNotEmpty && (a.startsWith('v') ? a.substring(1) : a) == (b.startsWith('v') ? b.substring(1) : b);
+
 String thumbprint(ClePublique key) {
   final canonical = '{"crv":"P-256","kty":"EC","x":"${key.x}","y":"${key.y}"}';
   return base64UrlNoPad(sha256.convert(utf8.encode(canonical)).bytes);
@@ -185,6 +246,8 @@ class PiApi {
     if (error is String && const {'code', 'inconnu', 'heure', 'essais', 'refus'}.contains(error)) {
       return ApiError(error, status);
     }
+    // NE PAS tester 403 avant les codes ci-dessus : l'appairage refuse aussi en 403 (devices.go).
+    if (status == 403) return ApiError('admin', status, error is String ? error : '');
     return ApiError('autre', status, error is String ? error : 'Réponse inattendue du Pi ($status).');
   }
 
@@ -237,5 +300,29 @@ class PiApi {
   Future<void> revoke(String piId) async {
     final (status, json, _) = await _request('POST', '/api/device/revoke', body: await _signed('retirer', piId));
     if (status != 200) throw _error(status, json);
+  }
+
+  Future<String> health({Duration timeout = const Duration(seconds: 5)}) async {
+    final (status, json, _) = await _request('GET', '/api/health', timeout: timeout);
+    final version = json['version'];
+    if (status != 200 || version is! String) throw ApiError('reseau', status, 'Pas une console pi-appliance.');
+    return version;
+  }
+
+  Future<Updates> updates(String token) async {
+    final (status, json, _) = await _request('GET', '/api/updates', session: token, timeout: const Duration(seconds: 30));
+    if (status != 200) throw _error(status, json);
+    return Updates.fromJson(json);
+  }
+
+  Future<void> checkUpdates(String token) async {
+    final (status, json, _) = await _request('POST', '/api/updates/check', body: const {}, session: token);
+    if (status != 202 && status != 200) throw _error(status, json);
+  }
+
+  Future<String> installAppliance(String token) async {
+    final (status, json, _) = await _request('POST', '/api/updates/appliance', body: const {}, session: token);
+    if (status != 202 && status != 200) throw _error(status, json);
+    return json['version'] as String? ?? '';
   }
 }

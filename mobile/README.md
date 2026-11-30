@@ -5,7 +5,12 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 - **installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi de configuration `pi-appliance-…`, sans passer par les réglages, puis ouvre l'assistant de la console (`https://10.42.0.1/pi-appliance/`) ;
 - **ajouter un Pi déjà installé** : code QR de la carte « Application mobile » de « Mon Pi » (le téléphone est aussi appairé), recherche sur le réseau de la maison (mDNS `_https._tcp`, `path=/pi-appliance/`), ou adresse tapée ;
 - **ouvrir la console sans mot de passe** une fois le téléphone appairé : clé P-256 gardée par le téléphone (Android Keystore, Secure Enclave de l'iPhone), messages signés envoyés à `api/device/login` ;
-- **« Appairer ce téléphone »** après une connexion par mot de passe dans la console (par exemple juste après la création du compte au premier démarrage) : code demandé à `api/device/code`, puis `api/device/pair`.
+- **« Appairer ce téléphone »** après une connexion par mot de passe dans la console (par exemple juste après la création du compte au premier démarrage) : code demandé à `api/device/code`, puis `api/device/pair` ;
+- **mettre le Pi à jour**, dernière étape de chaque appairage (bouton « Appairer ce téléphone » ou code QR) : le Pi cherche tout de suite la dernière version de pi-appliance sur son canal (`api/updates/check`, puis `api/updates` jusqu'à la fin de la recherche) ; s'il y en a une plus récente qu'il sait installer, « Mettre à jour vers vX.Y.Z » la lance (`api/updates/appliance`) et l'écran suit le téléchargement, l'installation et le redémarrage de la console jusqu'à ce qu'`api/health` rende la nouvelle version (comme l'assistant de la console) ; une installation déjà en cours (assistant du premier démarrage) est suivie au lieu d'être relancée ; « Plus tard », compte qui n'est pas administrateur, pas d'internet, version à flasher : l'étape se passe, la mise à jour reste dans « Mon Pi ».
+
+## Charte graphique
+
+Celle du site et de la console ([docs/charte-graphique.md](../docs/charte-graphique.md)), dans `lib/charte.dart` : couleurs (framboise, aubergine, rose pâle…), symbole « La maison » dessiné par l'application (pas de bibliothèque SVG) suivi du nom « **pi**-appliance », bandeaux framboise, cartes blanches à ombre pleine, boutons en pilule (principal framboise à ombre pleine qui s'enfonce, secondaire rose clair), teinte de chaque Pi tirée de son identifiant comme `tint` de la console, étapes numérotées comme le site. Pas de thème sombre. Icône : le symbole sur fond rose pâle (Android : icônes `mipmap-*` et icône adaptative `mipmap-anydpi-v26`, premier plan `drawable-*/ic_launcher_foreground.png` ; iPhone : `AppIcon.appiconset`), faite depuis `docs/logo/framboise/favicon.svg` avec `rsvg-convert` ; écran de lancement Android rose pâle avec le symbole.
 
 ## Fichiers
 
@@ -15,8 +20,10 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 | `lib/ajout.dart` | Ajouter un Pi : code QR, recherche, adresse tapée |
 | `lib/nouveau.dart` | Installer un nouveau Pi par son Wi-Fi de configuration |
 | `lib/console.dart` | Console (ou service) dans une vue web, cookie de session posé, bouton « Appairer ce téléphone » |
+| `lib/miseajour.dart` | Dernière étape de l'appairage : mise à jour de pi-appliance sur le Pi |
+| `lib/charte.dart` | Charte graphique : couleurs, thème, symbole, boutons, cartes, bandeaux |
 | `lib/actions.dart` | Ouvrir, appairer, désappairer, messages |
-| `lib/api.dart` | Demandes à la console (`api/hello`, `api/device/…`), en-tête `X-Pi-Appliance` |
+| `lib/api.dart` | Demandes à la console (`api/hello`, `api/device/…`, `api/health`, `api/updates…`), en-tête `X-Pi-Appliance` |
 | `lib/decouverte.dart` | Recherche mDNS, adresse qui répond (maison, maison par IP, internet) |
 | `lib/pi.dart` | Pi gardés sur le téléphone, lien d'ajout `#add?…` |
 | `lib/natif.dart` | Contrat avec le code natif |

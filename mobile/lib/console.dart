@@ -22,6 +22,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'actions.dart';
 import 'api.dart';
+import 'charte.dart';
+import 'miseajour.dart';
 import 'natif.dart';
 import 'pi.dart';
 
@@ -126,7 +128,10 @@ class _ConsoleState extends State<Console> {
     if (session == null || !mounted) return;
     await _putCookie(session.token);
     setState(() {});
-    if (mounted) showInfo(context, 'Téléphone appairé : la console s\'ouvrira désormais sans mot de passe.');
+    if (!mounted) return;
+    showInfo(context, 'Téléphone appairé : la console s\'ouvrira désormais sans mot de passe.');
+    await stepUpdate(context, widget.pi, widget.base, session.token);
+    if (mounted) await _web?.reload();
   }
 
   @override
@@ -145,7 +150,12 @@ class _ConsoleState extends State<Console> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(widget.title ?? widget.pi.name),
+          titleSpacing: 0,
+          title: Row(children: [
+            const Symbole(size: 28),
+            const SizedBox(width: 10),
+            Expanded(child: Text(widget.title ?? widget.pi.name, overflow: TextOverflow.ellipsis)),
+          ]),
           actions: [
             IconButton(tooltip: 'Recharger', icon: const Icon(Icons.refresh), onPressed: () => _web?.reload()),
             if (console && widget.pi.services.isNotEmpty)
@@ -184,11 +194,11 @@ class _ConsoleState extends State<Console> {
         bottomNavigationBar: console && !widget.pi.paired
             ? SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: FilledButton.icon(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                  child: BoutonPrincipal(
                     onPressed: _pair,
-                    icon: const Icon(Icons.phonelink_lock),
-                    label: const Text('Appairer ce téléphone'),
+                    icon: Icons.phonelink_lock,
+                    label: 'Appairer ce téléphone',
                   ),
                 ),
               )

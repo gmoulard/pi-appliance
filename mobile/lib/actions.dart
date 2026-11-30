@@ -17,6 +17,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'charte.dart';
 import 'console.dart';
 import 'decouverte.dart';
 import 'natif.dart';
@@ -182,12 +183,13 @@ Future<void> showServices(BuildContext context, Pi pi) async {
       child: ListView(
         shrinkWrap: true,
         children: [
-          ListTile(title: Text('Services de « ${pi.name} »', style: Theme.of(sheet).textTheme.titleMedium)),
+          const SizedBox(height: 8),
+          ListTile(title: Text('Services de « ${pi.name} »', style: Theme.of(sheet).textTheme.titleLarge)),
           for (final s in pi.services)
             ListTile(
-              leading: const Icon(Icons.open_in_new),
-              title: Text(s.name),
-              subtitle: Text(s.address),
+              leading: Tuile(icon: Icons.open_in_new, couleur: teinte(s.name).$1, size: 44),
+              title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Adresse(s.address),
               onTap: () {
                 Navigator.pop(sheet);
                 Navigator.of(context).push(MaterialPageRoute<void>(

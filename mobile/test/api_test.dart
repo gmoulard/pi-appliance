@@ -126,6 +126,56 @@ void main() {
       await expectLater(api().deviceCode('vieux'), throwsA(isA<ApiError>().having((e) => e.reason, 'reason', 'session')));
     });
 
+    test('mises à jour de pi-appliance', () async {
+      reply = {
+        'checking': false,
+        'appliance': {
+          'current': 'v0.2.9',
+          'latest': 'v0.2.10',
+          'available': true,
+          'installable': true,
+          'download': {'state': 'downloading', 'version': 'v0.2.10'},
+        },
+        'system': {
+          'upgrade': {'state': 'failed', 'version': 'v0.2.8', 'rolled_back': true},
+        },
+      };
+      final u = await api().updates('jeton');
+      expect(u.current, 'v0.2.9');
+      expect(u.latest, 'v0.2.10');
+      expect(u.available && u.installable, isTrue);
+      expect(u.busy, isTrue);
+      expect(u.target, 'v0.2.10');
+      expect(u.rolledBack, isTrue);
+      expect(seen.single.$1, '/pi-appliance/api/updates');
+
+      status = 202;
+      reply = {'checking': true};
+      await api().checkUpdates('jeton');
+      expect(seen.last.$1, '/pi-appliance/api/updates/check');
+      expect(seen.last.$2, isNotEmpty);
+      reply = {'version': 'v0.2.10'};
+      expect(await api().installAppliance('jeton'), 'v0.2.10');
+      expect(seen.last.$1, '/pi-appliance/api/updates/appliance');
+      expect(seen.last.$2, isNotEmpty);
+
+      status = 200;
+      reply = {'status': 'ok', 'version': '0.2.10'};
+      expect(await api().health(), '0.2.10');
+      expect(sameVersion('0.2.10', 'v0.2.10'), isTrue);
+      expect(sameVersion('0.2.9', 'v0.2.10'), isFalse);
+    });
+
+    test("mise à jour refusée à un compte qui n'est pas administrateur", () async {
+      status = 403;
+      reply = {'error': 'Seul un administrateur peut faire cela.'};
+      await expectLater(api().updates('jeton'),
+          throwsA(isA<ApiError>().having((e) => e.reason, 'reason', 'admin').having((e) => e.text, 'text', contains('administrateur'))));
+      reply = {'error': 'pi-appliance est à jour.', 'code': 'nothing'};
+      status = 409;
+      await expectLater(api().installAppliance('jeton'), throwsA(isA<ApiError>().having((e) => e.text, 'text', 'pi-appliance est à jour.')));
+    });
+
     test('Pi injoignable', () async {
       final port = server.port;
       await server.close(force: true);

@@ -25,6 +25,8 @@ Le nom « pi-appliance » est converti en tracés (dessiné avec Inter, licence 
 | `symbole.svg` | Maison en tête de la console, en 40 px, suivie du nom « **pi**-appliance » en texte (classe `wordmark`) |
 | `favicon.svg` | Icône de l'onglet de la console, le même symbole recadré |
 
+**Application mobile** (`mobile/`, TODO-5.31) : même symbole, dessiné par l'application (`mobile/lib/charte.dart`), suivi du nom « **pi**-appliance » en texte ; sur un bandeau framboise, le symbole est posé sur une pastille blanche pour que le toit reste visible. Icône de l'application : le symbole sur fond rose pâle (Android, icône adaptative comprise, et iPhone). Couleurs, formes et composants ci-dessous, sans changement.
+
 Le logo photo (une main tenant des framboises, [`docs/logo/photo/`](logo/photo/)) n'est plus utilisé : jugé hors charte au premier essai sur un vrai Pi (2026-11-20). Le reste de la charte (couleurs, polices, formes) s'applique à la console sans changement.
 
 ## Couleurs
