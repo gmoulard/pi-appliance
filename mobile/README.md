@@ -29,6 +29,10 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 
 À la maison, le Pi présente un certificat qu'il a fait lui-même (spécification 8.4). L'application l'accepte **pour les adresses de la maison seulement** (`isHomeHost` de `lib/api.dart` : `.local`, adresses privées et locales), dans ses demandes comme dans la vue web ; sur internet, le certificat est vérifié normalement.
 
+## Workflow « Application mobile »
+
+`.github/workflows/mobile.yml`, à chaque changement de `mobile/` et à la demande : tests, APK d'essai (artefact `pi-appliance-android-<numéro>`), APK et AAB signés si les secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` sont posés (les mêmes que dans pi-appliance-pwa), IPA non signée faite sur macOS (artefact `pi-appliance-iphone-<numéro>`). Numéro de build : variable `MOBILE_NUMERO_DEPART` du dépôt (1000 par défaut) plus le numéro d'exécution, au-dessus de ceux de l'ancienne application.
+
 ## Construire et tester sans installer Flutter
 
 Avec Docker (image `ghcr.io/cirruslabs/flutter:stable`, Flutter 3.44, Android SDK compris), depuis la racine du dépôt :

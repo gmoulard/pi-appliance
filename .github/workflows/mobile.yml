@@ -1,0 +1,194 @@
+# This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+# Copyright (c) 2026 Guillaume Moulard.
+#
+# Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+# 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+# of the LICENSE file at the root of the project: this file may be shared and
+# integrated into another project unmodified, keeping this notice and a link to
+# the project; modified versions may only be published to propose them to the
+# official repository. Commercial use requires a separate licence from the
+# author: guillaume@moulard.org.
+#
+# See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+
+# Application installée (Flutter, dossier mobile/, TODO-5.31), qui remplace
+# celle du dépôt pi-appliance-pwa (abandonné le 2026-11-30). À chaque
+# changement de mobile/ et à la demande :
+# - tests : flutter analyze, flutter test ;
+# - Android : APK d'essai (clé de débogage) ; avec les secrets ANDROID_KEYSTORE
+#   (fichier .jks en base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS et
+#   ANDROID_KEY_PASSWORD, ceux de pi-appliance-pwa (même clé : le Play Store
+#   l'exige pour mettre à jour com.pi_appliance.app), APK et AAB signés ;
+# - iPhone : construction sans signature (vérifie le code Swift), IPA non
+#   signée ; signature et envoi à App Store Connect : à faire.
+# Numéro de build : MOBILE_NUMERO_DEPART (variable du dépôt, 1000 par défaut)
+# plus le numéro d'exécution, pour rester au-dessus des numéros déjà publiés
+# par l'ancienne application.
+
+---
+name: Application mobile
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.44.0"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    needs: tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      - name: Numéro de build
+        run: echo "NUMERO=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
+
+      - name: Clé de signature
+        id: cle
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "signee=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Pas de secret ANDROID_KEYSTORE : APK d'essai seulement."
+            exit 0
+          fi
+          printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/cle.jks"
+          echo "ANDROID_KEYSTORE_FICHIER=$RUNNER_TEMP/cle.jks" >> "$GITHUB_ENV"
+          echo "signee=true" >> "$GITHUB_OUTPUT"
+
+      - name: Construction
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          flutter build apk --debug --build-number "$NUMERO"
+          if [ "${{ steps.cle.outputs.signee }}" = true ]; then
+            flutter build apk --release --build-number "$NUMERO"
+            flutter build appbundle --release --build-number "$NUMERO"
+          fi
+
+      - name: Bibliothèques de Google (Play Services, Firebase, ML Kit)
+        # Relevé, pas encore un refus : le lecteur de code QR (mobile_scanner)
+        # s'appuie sur ML Kit de Google sous Android (TODO-5.31).
+        run: |
+          set -euo pipefail
+          ./android/gradlew -p android --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > dependances.txt
+          if grep -nE 'com\.google\.android\.gms|com\.google\.firebase|com\.google\.mlkit|com\.android\.billingclient' dependances.txt \
+              | sed 's/^[ |+\\-]*//' | sort -u > google.txt && [ -s google.txt ]; then
+            echo "::warning::Bibliothèques de Google dans l'application : voir le résumé de l'exécution."
+            { echo "### Bibliothèques de Google dans l’application Android"; echo '```'; cat google.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Empreinte du certificat (pour assetlinks.json)
+        if: steps.cle.outputs.signee == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          empreinte=$(keytool -list -v -keystore "$ANDROID_KEYSTORE_FICHIER" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            | sed -n 's/^[[:space:]]*SHA256: //p')
+          test -n "$empreinte"
+          echo "Empreinte SHA-256 de la clé d'envoi : \`$empreinte\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fichiers construits
+        run: |
+          set -euo pipefail
+          sortie=build/app/outputs
+          mkdir -p livraison
+          cp "$sortie/flutter-apk/app-debug.apk" livraison/pi-appliance-essai.apk
+          if [ "${{ steps.cle.outputs.signee }}" = true ]; then
+            cp "$sortie/flutter-apk/app-release.apk" livraison/pi-appliance.apk
+            cp "$sortie/bundle/release/app-release.aab" livraison/pi-appliance.aab
+          fi
+          ls -l livraison
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cle.jks"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pi-appliance-android-${{ env.NUMERO }}
+          path: mobile/livraison/
+          if-no-files-found: error
+
+  iphone:
+    needs: tests
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      - name: Numéro de build
+        run: echo "NUMERO=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
+
+      - name: Construction sans signature
+        run: flutter build ios --release --no-codesign --build-number "$NUMERO"
+
+      - name: IPA non signée
+        run: |
+          set -euo pipefail
+          mkdir -p livraison/Payload
+          cp -R build/ios/iphoneos/Runner.app livraison/Payload/
+          (cd livraison && zip -qry pi-appliance-non-signe.ipa Payload && rm -rf Payload)
+          ls -l livraison
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pi-appliance-iphone-${{ env.NUMERO }}
+          path: mobile/livraison/
+          if-no-files-found: error
