@@ -1011,10 +1011,15 @@ piTranslations("en", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is now on the new USB drive. Your services have restarted. The old drive can be unplugged: its files have not been erased.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Moving the data failed: it stays on the USB drive.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is back on the SD card. Your services have restarted. The USB drive can be unplugged: its files have not been erased.",
-  "Mots de passe": "Passwords",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Passwords chosen by the console when {0} was installed. They are used to sign in to the application itself, not to the console. Only show them to people you trust.",
-  "Aucun mot de passe enregistré pour ce service.": "No password saved for this service.",
   "Copier": "Copy",
   "Mot de passe copié.": "Password copied.",
-  "Identifiant copié.": "Username copied."
+  "Identifiant copié.": "Username copied.",
+  "Compte de l'application": "Application account",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "Username and password to sign in to the application itself, not to the console. Only show them to people you trust.",
+  "Tapez d'abord le nouveau mot de passe.": "First type the new password.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "Changing the password of {0}… The service is restarting.",
+  "Le mot de passe de {0} est changé et le service relancé.": "The password of {0} has been changed and the service restarted.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "At least 12 characters. The service restarts to use it.",
+  "Changer le mot de passe": "Change the password",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "The application only uses this password when it is installed: to change it, do so in the application itself."
 });

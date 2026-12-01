@@ -1011,10 +1011,15 @@ piTranslations("fa", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "داده‌های سرویس‌هایتان اکنون روی دیسک USB جدید است. سرویس‌هایتان دوباره راه‌اندازی شدند. دیسک قبلی را می‌توان جدا کرد: فایل‌هایش پاک نشده‌اند.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "انتقال داده‌ها ناموفق بود: داده‌ها روی دیسک USB می‌مانند.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "داده‌های سرویس‌هایتان به کارت SD برگشت. سرویس‌هایتان دوباره راه‌اندازی شدند. دیسک USB را می‌توان جدا کرد: فایل‌هایش پاک نشده‌اند.",
-  "Mots de passe": "گذرواژه‌ها",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "گذرواژه‌هایی که کنسول هنگام نصب {0} انتخاب کرد. برای ورود به خود برنامه به کار می‌روند، نه به کنسول. آن‌ها را فقط به افراد مورد اعتماد نشان دهید.",
-  "Aucun mot de passe enregistré pour ce service.": "هیچ گذرواژه‌ای برای این سرویس ذخیره نشده است.",
   "Copier": "کپی",
   "Mot de passe copié.": "گذرواژه کپی شد.",
-  "Identifiant copié.": "نام کاربری کپی شد."
+  "Identifiant copié.": "نام کاربری کپی شد.",
+  "Compte de l'application": "حساب برنامه",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "نام کاربری و گذرواژه برای ورود به خود برنامه، نه به کنسول. آن‌ها را فقط به افراد مورد اعتماد نشان دهید.",
+  "Tapez d'abord le nouveau mot de passe.": "ابتدا گذرواژهٔ جدید را بنویسید.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "در حال تغییر گذرواژهٔ {0}… سرویس دوباره راه‌اندازی می‌شود.",
+  "Le mot de passe de {0} est changé et le service relancé.": "گذرواژهٔ {0} تغییر کرد و سرویس دوباره راه‌اندازی شد.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "دست‌کم ۱۲ نویسه. سرویس برای به‌کارگیری آن دوباره راه‌اندازی می‌شود.",
+  "Changer le mot de passe": "تغییر گذرواژه",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "برنامه این گذرواژه را فقط هنگام نصب به کار می‌برد: برای تغییر آن، در خود برنامه اقدام کنید."
 });

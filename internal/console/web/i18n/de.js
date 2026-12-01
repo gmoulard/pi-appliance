@@ -1011,10 +1011,15 @@ piTranslations("de", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Die Daten Ihrer Dienste liegen jetzt auf dem neuen USB-Laufwerk. Ihre Dienste wurden neu gestartet. Das alte Laufwerk kann abgezogen werden: Seine Dateien wurden nicht gelöscht.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Das Verschieben der Daten ist fehlgeschlagen: Sie bleiben auf dem USB-Laufwerk.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Die Daten Ihrer Dienste liegen wieder auf der SD-Karte. Ihre Dienste wurden neu gestartet. Das USB-Laufwerk kann abgezogen werden: Seine Dateien wurden nicht gelöscht.",
-  "Mots de passe": "Passwörter",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Passwörter, die die Konsole bei der Installation von {0} gewählt hat. Sie dienen zur Anmeldung in der Anwendung selbst, nicht in der Konsole. Zeigen Sie sie nur Personen Ihres Vertrauens.",
-  "Aucun mot de passe enregistré pour ce service.": "Für diesen Dienst ist kein Passwort gespeichert.",
   "Copier": "Kopieren",
   "Mot de passe copié.": "Passwort kopiert.",
-  "Identifiant copié.": "Benutzername kopiert."
+  "Identifiant copié.": "Benutzername kopiert.",
+  "Compte de l'application": "Konto der Anwendung",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "Benutzername und Passwort für die Anmeldung in der Anwendung selbst, nicht in der Konsole. Zeigen Sie sie nur Personen Ihres Vertrauens.",
+  "Tapez d'abord le nouveau mot de passe.": "Geben Sie zuerst das neue Passwort ein.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "Passwort von {0} wird geändert… Der Dienst startet neu.",
+  "Le mot de passe de {0} est changé et le service relancé.": "Das Passwort von {0} wurde geändert und der Dienst neu gestartet.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "Mindestens 12 Zeichen. Der Dienst startet neu, um es zu übernehmen.",
+  "Changer le mot de passe": "Passwort ändern",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "Die Anwendung übernimmt dieses Passwort nur bei der Installation: Ändern Sie es in der Anwendung selbst."
 });

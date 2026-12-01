@@ -1011,10 +1011,15 @@ piTranslations("pt", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Os dados dos seus serviços estão agora no novo disco USB. Os seus serviços foram reiniciados. O disco anterior pode ser desligado: os seus ficheiros não foram apagados.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "A transferência dos dados falhou: continuam no disco USB.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Os dados dos seus serviços voltaram ao cartão SD. Os seus serviços foram reiniciados. O disco USB pode ser desligado: os seus ficheiros não foram apagados.",
-  "Mots de passe": "Palavras-passe",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Palavras-passe escolhidas pela consola ao instalar {0}. Servem para iniciar sessão na própria aplicação, não na consola. Mostre-as apenas a pessoas de confiança.",
-  "Aucun mot de passe enregistré pour ce service.": "Nenhuma palavra-passe guardada para este serviço.",
   "Copier": "Copiar",
   "Mot de passe copié.": "Palavra-passe copiada.",
-  "Identifiant copié.": "Nome de utilizador copiado."
+  "Identifiant copié.": "Nome de utilizador copiado.",
+  "Compte de l'application": "Conta da aplicação",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "Nome de utilizador e palavra-passe para iniciar sessão na própria aplicação, não na consola. Mostre-os apenas a pessoas de confiança.",
+  "Tapez d'abord le nouveau mot de passe.": "Escreva primeiro a nova palavra-passe.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "A alterar a palavra-passe de {0}… O serviço está a reiniciar.",
+  "Le mot de passe de {0} est changé et le service relancé.": "A palavra-passe de {0} foi alterada e o serviço reiniciado.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "Pelo menos 12 caracteres. O serviço reinicia para a usar.",
+  "Changer le mot de passe": "Alterar a palavra-passe",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "A aplicação só usa esta palavra-passe na instalação: para a alterar, faça-o na própria aplicação."
 });

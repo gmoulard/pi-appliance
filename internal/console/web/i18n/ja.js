@@ -1011,10 +1011,15 @@ piTranslations("ja", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは新しい USB ドライブに移りました。サービスは再起動しました。以前のドライブは外せます。そのファイルは消去されていません。",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "データの移動に失敗しました。データは USB ドライブに残っています。",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは SD カードに戻りました。サービスは再起動しました。USB ドライブは外せます。そのファイルは消去されていません。",
-  "Mots de passe": "パスワード",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "{0} のインストール時にコンソールが選んだパスワードです。コンソールではなく、アプリケーション自体へのログインに使います。信頼できる人にだけ見せてください。",
-  "Aucun mot de passe enregistré pour ce service.": "このサービスに保存されたパスワードはありません。",
   "Copier": "コピー",
   "Mot de passe copié.": "パスワードをコピーしました。",
-  "Identifiant copié.": "ユーザー名をコピーしました。"
+  "Identifiant copié.": "ユーザー名をコピーしました。",
+  "Compte de l'application": "アプリケーションのアカウント",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "コンソールではなく、アプリケーション自体にログインするためのユーザー名とパスワードです。信頼できる人にだけ見せてください。",
+  "Tapez d'abord le nouveau mot de passe.": "まず新しいパスワードを入力してください。",
+  "Changement du mot de passe de {0}… Le service redémarre.": "{0} のパスワードを変更しています… サービスを再起動します。",
+  "Le mot de passe de {0} est changé et le service relancé.": "{0} のパスワードを変更し、サービスを再起動しました。",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "12 文字以上。反映のためサービスが再起動します。",
+  "Changer le mot de passe": "パスワードを変更",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "アプリケーションはこのパスワードをインストール時にしか使いません。変更はアプリケーション自体で行ってください。"
 });

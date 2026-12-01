@@ -77,3 +77,58 @@ func TestPasswords(t *testing.T) {
 		t.Fatal("Site web n'a pas de mot de passe tiré au hasard")
 	}
 }
+
+// Changer un mot de passe que l'application reprend à chaque démarrage :
+// .env réécrit et service relancé ; refusé pour les autres, et remis si le
+// service ne redémarre pas.
+func TestSetPassword(t *testing.T) {
+	catalog, err := marketplace.Builtin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner := &fakeRunner{}
+	m := manager(t, runner)
+	files, _ := catalog.Get("filebrowser")
+	if _, err := m.Install(context.Background(), files, "fichiers", nil); err != nil {
+		t.Fatal(err)
+	}
+	if passwords, _ := m.Passwords("fichiers"); len(passwords) != 1 || !passwords[0].Changeable || passwords[0].Name != "FILEBROWSER_ADMIN_PASSWORD" {
+		t.Fatalf("FileBrowser : %+v", passwords)
+	}
+	runner.calls = nil
+	if err := m.SetPassword(context.Background(), "fichiers", "FILEBROWSER_ADMIN_PASSWORD", "un-nouveau-mot-2026"); err != nil {
+		t.Fatal(err)
+	}
+	if passwords, _ := m.Passwords("fichiers"); passwords[0].Value != "un-nouveau-mot-2026" {
+		t.Fatalf("mot de passe pas changé : %+v", passwords)
+	}
+	if !runner.called("up --detach --wait --remove-orphans") {
+		t.Fatal("service pas relancé")
+	}
+	for _, bad := range []string{"court", "avec'apostrophe-longue", "retour\nà-la-ligne-long"} {
+		if err := m.SetPassword(context.Background(), "fichiers", "FILEBROWSER_ADMIN_PASSWORD", bad); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("%q accepté : %v", bad, err)
+		}
+	}
+	if err := m.SetPassword(context.Background(), "fichiers", "PI_INSTANCE", "un-nouveau-mot-2026"); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("variable de la console changée : %v", err)
+	}
+	runner.fail = map[string]bool{"up --detach --wait --remove-orphans": true}
+	if err := m.SetPassword(context.Background(), "fichiers", "FILEBROWSER_ADMIN_PASSWORD", "encore-un-autre-2026"); err == nil {
+		t.Fatal("échec du redémarrage non dit")
+	}
+	if passwords, _ := m.Passwords("fichiers"); passwords[0].Value != "un-nouveau-mot-2026" {
+		t.Fatalf("ancien mot de passe pas remis : %+v", passwords)
+	}
+	runner.fail = nil
+	press, _ := catalog.Get("wordpress")
+	if _, err := m.Install(context.Background(), press, "blog", nil); err != nil {
+		t.Fatal(err)
+	}
+	if passwords, _ := m.Passwords("blog"); len(passwords) != 1 || passwords[0].Changeable || passwords[0].Username != "admin" {
+		t.Fatalf("WordPress : %+v", passwords)
+	}
+	if err := m.SetPassword(context.Background(), "blog", "WORDPRESS_ADMIN_PASSWORD", "un-nouveau-mot-2026"); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("mot de passe de WordPress changé : %v", err)
+	}
+}

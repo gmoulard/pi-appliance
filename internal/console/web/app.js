@@ -283,16 +283,11 @@ async function loadServices() {
       actions.append(shares.button, shares.panel);
     }
     let devices = null;
-    let passwords = null;
     if (currentAccount && currentAccount.role === "admin") {
       const buttons = element("div", undefined, "controls");
       if (service.app === WIREGUARD_APP) {
         devices = devicesButton(service);
         buttons.append(devices.button);
-      }
-      if (service.passwords) {
-        passwords = passwordsButton(service);
-        buttons.append(passwords.button);
       }
       // Un Compose libre ne se met pas à jour depuis la marketplace.
       for (const control of CONTROLS.filter((c) => c.when(service.status.color) && !(c.action === "update" && service.app === CUSTOM_APP))) {
@@ -321,9 +316,6 @@ async function loadServices() {
       }
       if (devices) {
         actions.append(devices.panel);
-      }
-      if (passwords) {
-        actions.append(passwords.panel);
       }
     }
     const state = element("p", undefined, "state");
@@ -1482,6 +1474,16 @@ async function advancedPanel(service, panel) {
     }
   });
   panel.replaceChildren(form);
+  if (service.passwords) {
+    // Depuis internet, la console demande d'abord le mot de passe du compte :
+    // annulé, les autres réglages restent.
+    try {
+      const accounts = await passwordsSection(service);
+      if (accounts) panel.prepend(accounts);
+    } catch (error) {
+      showMessage([error.message], "error");
+    }
+  }
   if (service.app === CUSTOM_APP) panel.append(await envPanel(service));
 }
 
@@ -1704,65 +1706,72 @@ async function devicesPanel(service, panel, created) {
   panel.replaceChildren(...nodes);
 }
 
-// Mots de passe tirés au hasard à l'installation (identifiant admin de
-// FileBrowser, WordPress, Portainer…), montrés de nouveau à l'administrateur
-// (TODO-2.86) : masqués, avec « Afficher » et « Copier ».
-function passwordsButton(service) {
-  const button = element("button", t("Mots de passe"), "secondary");
-  button.setAttribute("aria-expanded", "false");
-  const panel = element("div", undefined, "devices");
-  panel.hidden = true;
-  button.addEventListener("click", async () => {
-    const open = panel.hidden;
-    button.setAttribute("aria-expanded", String(open));
-    if (!open) {
-      panel.hidden = true;
-      panel.replaceChildren();
-      return;
-    }
-    try {
-      await passwordsPanel(service, panel);
-      panel.hidden = false;
-    } catch (error) {
-      button.setAttribute("aria-expanded", "false");
-      showMessage([error.message], "error");
-    }
-  });
-  return { button, panel };
-}
-
-async function passwordsPanel(service, panel) {
-  const { passwords } = await api(`services/${encodeURIComponent(service.name)}/passwords`);
-  const nodes = [element("p", t("Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.", service.name), "note")];
-  if (passwords.length === 0) {
-    nodes.push(element("p", t("Aucun mot de passe enregistré pour ce service."), "meta"));
-  }
-  const form = element("form");
-  form.addEventListener("submit", (event) => event.preventDefault());
+// Comptes de l'application (TODO-2.86), en tête des réglages avancés :
+// identifiant et mot de passe tirés au hasard à l'installation (admin de
+// FileBrowser, WordPress, Portainer…). Le mot de passe se change ici quand
+// l'application le reprend à chaque démarrage (FileBrowser, n8n, Etherpad).
+async function passwordsSection(service) {
+  const path = `services/${encodeURIComponent(service.name)}/passwords`;
+  const { passwords } = await api(path);
+  if (passwords.length === 0) return null;
+  const form = element("form", undefined, "advanced");
+  form.append(element("h4", t("Compte de l'application")),
+    element("p", t("Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance."), "note"));
   for (const password of passwords) {
-    // Un compte : son libellé, puis l'identifiant et le mot de passe, chacun à copier.
     const account = element("fieldset", undefined, "account-password");
     account.append(element("legend", password.label));
     if (password.username) {
-      account.append(copyField(t("Identifiant"), password.username, false));
+      account.append(copyField(t("Identifiant"), password.username, false, false));
     }
-    account.append(copyField(t("Mot de passe"), password.value, true));
+    const field = copyField(t("Mot de passe"), password.value, true, password.changeable);
+    account.append(field);
+    if (password.changeable) {
+      const input = field.querySelector("input");
+      input.minLength = 12;
+      input.maxLength = 128;
+      const save = element("button", t("Changer le mot de passe"));
+      save.type = "button";
+      save.addEventListener("click", async () => {
+        if (!input.reportValidity()) return;
+        if (input.value === password.value) {
+          showMessage([t("Tapez d'abord le nouveau mot de passe.")], "info");
+          return;
+        }
+        save.disabled = true;
+        showMessage([t("Changement du mot de passe de {0}… Le service redémarre.", service.name)], "info");
+        try {
+          await api(path, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: password.name, value: input.value }),
+          });
+          password.value = input.value;
+          showMessage([t("Le mot de passe de {0} est changé et le service relancé.", service.name)], "success");
+        } catch (error) {
+          showMessage([error.message], "error");
+        } finally {
+          save.disabled = false;
+        }
+      });
+      account.append(element("span", t("Au moins 12 caractères. Le service redémarre pour le prendre."), "meta"), save);
+    } else {
+      account.append(element("span", t("L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même."), "meta"));
+    }
     form.append(account);
   }
-  if (passwords.length > 0) nodes.push(form);
-  panel.replaceChildren(...nodes);
+  return form;
 }
 
-// copyField : champ en lecture seule avec « Copier » ; un mot de passe est
-// masqué, avec « Afficher ».
-function copyField(text, value, secret) {
+// copyField : champ avec « Copier » (en lecture seule sauf editable) ; un mot
+// de passe est masqué, avec « Afficher ».
+function copyField(text, value, secret, editable) {
   const label = element("label", text);
   const input = element("input");
   input.type = secret ? "password" : "text";
-  input.readOnly = true;
+  input.readOnly = !editable;
   input.value = value;
   input.dir = "ltr";
-  input.autocomplete = "off";
+  input.autocomplete = editable ? "new-password" : "off";
   label.append(input);
   if (secret) {
     addRevealButton(input);
@@ -1775,7 +1784,7 @@ function copyField(text, value, secret) {
   copy.type = "button";
   copy.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(input.value);
       showMessage([secret ? t("Mot de passe copié.") : t("Identifiant copié.")], "success");
     } catch {
       input.type = "text";

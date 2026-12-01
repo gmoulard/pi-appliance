@@ -300,6 +300,7 @@ func Handler(config Config) http.Handler {
 	mux.HandleFunc("GET "+BasePath+"/api/services/{name}/source", c.adminOnly(c.composeSource))
 	mux.HandleFunc("GET "+BasePath+"/api/services/{name}/env", c.adminOnly(c.envFile))
 	mux.HandleFunc("GET "+BasePath+"/api/services/{name}/passwords", c.adminOnly(c.servicePasswords))
+	mux.HandleFunc("PUT "+BasePath+"/api/services/{name}/passwords", c.adminOnly(c.setServicePassword))
 	mux.HandleFunc("PUT "+BasePath+"/api/services/{name}/env", c.adminOnly(c.setEnvFile))
 	mux.HandleFunc("GET "+BasePath+"/api/compose/env", c.adminOnly(c.keptEnvFile))
 	mux.HandleFunc("PUT "+BasePath+"/api/services/{name}/access", c.adminOnly(c.setAccess))
@@ -1086,6 +1087,26 @@ func (c *console) servicePasswords(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]any{"passwords": passwords})
+}
+
+// setServicePassword : nouveau mot de passe d'un compte d'application qui le
+// reprend à chaque démarrage (FileBrowser, n8n, Etherpad ; TODO-2.86).
+func (c *console) setServicePassword(w http.ResponseWriter, r *http.Request) {
+	var request struct {
+		Name  string `json:"name"`
+		Value string `json:"value"`
+	}
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	if !c.confirmMailFromInternet(w, r, MailConfirm{}) {
+		return
+	}
+	if err := c.Services.SetPassword(r.Context(), r.PathValue("name"), request.Name, request.Value); err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (c *console) setEnvFile(w http.ResponseWriter, r *http.Request) {

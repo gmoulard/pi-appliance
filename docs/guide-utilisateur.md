@@ -22,7 +22,7 @@ pi-appliance, ce sont trois parties qui portent le même nom :
 5. [Administrer le Pi depuis internet](#console-sur-internet)
    - [Ouvrir les ports de la box](#ouvrir-les-ports)
 6. [Ligne de commande du Pi (SSH)](#ligne-de-commande)
-7. [Mot de passe oublié : le lien par e-mail](#mot-de-passe-oublie), ou [le fichier reset](#fichier-reset) ; [mot de passe d'une application](#mots-de-passe-des-applications)
+7. [Mot de passe oublié : le lien par e-mail](#mot-de-passe-oublie), ou [le fichier reset](#fichier-reset) ; [mot de passe d'une application](#mots-de-passe-des-applications), à retrouver ou changer
 8. [Remettre le Pi à zéro](#remise-a-zero)
 9. [Diagnostic du Pi sans écran](#diagnostic)
 10. [Faire dépanner son Pi par Claude](#depannage-par-claude)
@@ -178,9 +178,11 @@ Sur la fiche du service (« Mes services »), la ligne « Depuis internet » don
 
 **À savoir :** sous internet, le service partage l'adresse de la console. Une page de ce service pourrait donc agir dans la console au nom d'une personne connectée. N'ouvrez sur internet que des services de confiance, dont vous connaissez le contenu.
 
-## Retrouver le mot de passe d'une application {#mots-de-passe-des-applications}
+## Retrouver ou changer le mot de passe d'une application {#mots-de-passe-des-applications}
 
-Plusieurs applications de la Marketplace (FileBrowser Quantum, WordPress, Portainer, DokuWiki, Nextcloud, n8n, Etherpad, Caméra et timelapse, PostgreSQL) ont leur propre compte administrateur, différent de votre compte de la console : par exemple, FileBrowser Quantum demande l'identifiant `admin`, pas votre identifiant du Pi. La console choisit son mot de passe au hasard à l'installation. Pour le retrouver, administrateur : dans « Mes services », sur la fiche de l'application, touchez **Mots de passe**. Chaque compte est dans un cadre : l'**identifiant** à taper dans l'application (par exemple `admin`), puis le **mot de passe**, masqué. Touchez **Afficher** pour le lire, ou **Copier** à côté de l'identifiant puis du mot de passe pour les coller dans la page de connexion de l'application. Depuis internet, la console vous demande d'abord le mot de passe de votre compte. Ne montrez ces mots de passe qu'à des personnes de confiance.
+Plusieurs applications de la Marketplace (FileBrowser Quantum, WordPress, Portainer, DokuWiki, Nextcloud, n8n, Etherpad, Caméra et timelapse, PostgreSQL) ont leur propre compte administrateur, différent de votre compte de la console : par exemple, FileBrowser Quantum demande l'identifiant `admin`, pas votre identifiant du Pi. La console choisit son mot de passe au hasard à l'installation. Pour le retrouver, administrateur : dans « Mes services », sur la fiche de l'application, touchez **Réglages avancés**. En haut, la partie **Compte de l'application** donne l'**identifiant** à taper dans l'application (par exemple `admin`), puis le **mot de passe**, masqué. Touchez **Afficher** pour le lire, ou **Copier** à côté de l'identifiant puis du mot de passe pour les coller dans la page de connexion de l'application.
+
+Pour FileBrowser Quantum, n8n et Etherpad, vous pouvez aussi **changer le mot de passe** : tapez le nouveau (au moins 12 caractères) à la place de l'ancien, puis touchez **Changer le mot de passe**. L'application redémarre quelques secondes pour le prendre. Pour les autres applications, la console n'a servi qu'à créer le compte : changez le mot de passe dans l'application elle-même (elle ne relit pas celui de la console), la console continuera d'afficher l'ancien. Depuis internet, la console vous demande d'abord le mot de passe de votre compte. Ne montrez ces mots de passe qu'à des personnes de confiance.
 
 ## Installer une application hors du catalogue : le Docker Compose libre {#docker-compose-libre}
 

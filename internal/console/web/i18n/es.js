@@ -1011,10 +1011,15 @@ piTranslations("es", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Los datos de sus servicios están ahora en el nuevo disco USB. Sus servicios se han reiniciado. El disco anterior puede desconectarse: sus archivos no se han borrado.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "El traslado de los datos ha fallado: siguen en el disco USB.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Los datos de sus servicios han vuelto a la tarjeta SD. Sus servicios se han reiniciado. El disco USB puede desconectarse: sus archivos no se han borrado.",
-  "Mots de passe": "Contraseñas",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Contraseñas elegidas por la consola al instalar {0}. Sirven para iniciar sesión en la propia aplicación, no en la consola. Muéstrelas solo a personas de confianza.",
-  "Aucun mot de passe enregistré pour ce service.": "No hay ninguna contraseña guardada para este servicio.",
   "Copier": "Copiar",
   "Mot de passe copié.": "Contraseña copiada.",
-  "Identifiant copié.": "Usuario copiado."
+  "Identifiant copié.": "Usuario copiado.",
+  "Compte de l'application": "Cuenta de la aplicación",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "Usuario y contraseña para iniciar sesión en la propia aplicación, no en la consola. Muéstrelos solo a personas de confianza.",
+  "Tapez d'abord le nouveau mot de passe.": "Escriba primero la nueva contraseña.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "Cambiando la contraseña de {0}… El servicio se reinicia.",
+  "Le mot de passe de {0} est changé et le service relancé.": "La contraseña de {0} se ha cambiado y el servicio se ha reiniciado.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "Al menos 12 caracteres. El servicio se reinicia para usarla.",
+  "Changer le mot de passe": "Cambiar la contraseña",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "La aplicación solo usa esta contraseña al instalarse: para cambiarla, hágalo en la propia aplicación."
 });

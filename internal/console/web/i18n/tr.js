@@ -1011,10 +1011,15 @@ piTranslations("tr", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri artık yeni USB diskte. Hizmetleriniz yeniden başlatıldı. Eski disk çıkarılabilir: üzerindeki dosyalar silinmedi.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Verilerin taşınması başarısız oldu: veriler USB diskte kalıyor.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri SD karta geri döndü. Hizmetleriniz yeniden başlatıldı. USB disk çıkarılabilir: üzerindeki dosyalar silinmedi.",
-  "Mots de passe": "Parolalar",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "{0} kurulurken konsolun seçtiği parolalar. Konsola değil, uygulamanın kendisine giriş yapmak için kullanılırlar. Yalnızca güvendiğiniz kişilere gösterin.",
-  "Aucun mot de passe enregistré pour ce service.": "Bu hizmet için kayıtlı parola yok.",
   "Copier": "Kopyala",
   "Mot de passe copié.": "Parola kopyalandı.",
-  "Identifiant copié.": "Kullanıcı adı kopyalandı."
+  "Identifiant copié.": "Kullanıcı adı kopyalandı.",
+  "Compte de l'application": "Uygulama hesabı",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "Konsola değil, uygulamanın kendisine giriş için kullanıcı adı ve parola. Yalnızca güvendiğiniz kişilere gösterin.",
+  "Tapez d'abord le nouveau mot de passe.": "Önce yeni parolayı yazın.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "{0} parolası değiştiriliyor… Hizmet yeniden başlıyor.",
+  "Le mot de passe de {0} est changé et le service relancé.": "{0} parolası değiştirildi ve hizmet yeniden başlatıldı.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "En az 12 karakter. Hizmet bunu kullanmak için yeniden başlar.",
+  "Changer le mot de passe": "Parolayı değiştir",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "Uygulama bu parolayı yalnızca kurulumda kullanır: değiştirmek için uygulamanın kendisinde yapın."
 });

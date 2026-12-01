@@ -1011,10 +1011,15 @@ piTranslations("ar", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "بيانات خدماتك الآن على قرص USB الجديد. أُعيد تشغيل خدماتك. يمكن فصل القرص القديم: لم تُحذف ملفاته.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "فشل نقل البيانات: تبقى على قرص USB.",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "عادت بيانات خدماتك إلى بطاقة SD. أُعيد تشغيل خدماتك. يمكن فصل قرص USB: لم تُحذف ملفاته.",
-  "Mots de passe": "كلمات المرور",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "كلمات مرور اختارتها وحدة التحكم عند تثبيت {0}. تُستخدم لتسجيل الدخول إلى التطبيق نفسه، لا إلى وحدة التحكم. لا تُظهرها إلا لأشخاص تثق بهم.",
-  "Aucun mot de passe enregistré pour ce service.": "لا توجد كلمة مرور محفوظة لهذه الخدمة.",
   "Copier": "نسخ",
   "Mot de passe copié.": "تم نسخ كلمة المرور.",
-  "Identifiant copié.": "تم نسخ اسم المستخدم."
+  "Identifiant copié.": "تم نسخ اسم المستخدم.",
+  "Compte de l'application": "حساب التطبيق",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "اسم المستخدم وكلمة المرور لتسجيل الدخول إلى التطبيق نفسه، لا إلى وحدة التحكم. لا تُظهرهما إلا لأشخاص تثق بهم.",
+  "Tapez d'abord le nouveau mot de passe.": "اكتب كلمة المرور الجديدة أولاً.",
+  "Changement du mot de passe de {0}… Le service redémarre.": "جارٍ تغيير كلمة مرور {0}… يُعاد تشغيل الخدمة.",
+  "Le mot de passe de {0} est changé et le service relancé.": "تم تغيير كلمة مرور {0} وإعادة تشغيل الخدمة.",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "12 حرفًا على الأقل. يُعاد تشغيل الخدمة لاعتمادها.",
+  "Changer le mot de passe": "تغيير كلمة المرور",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "لا يستخدم التطبيق كلمة المرور هذه إلا عند تثبيته: لتغييرها، افعل ذلك في التطبيق نفسه."
 });

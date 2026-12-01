@@ -1011,10 +1011,15 @@ piTranslations("zh", {
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "服务的数据现在在新的 USB 硬盘上。服务已重新启动。旧硬盘可以拔下：其中的文件没有被删除。",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "移动数据失败：数据仍在 USB 硬盘上。",
   "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "服务的数据已回到 SD 卡。服务已重新启动。USB 硬盘可以拔下：其中的文件没有被删除。",
-  "Mots de passe": "密码",
-  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "控制台在安装 {0} 时选择的密码。它们用于登录应用程序本身，而不是控制台。只给信任的人看。",
-  "Aucun mot de passe enregistré pour ce service.": "此服务没有保存的密码。",
   "Copier": "复制",
   "Mot de passe copié.": "密码已复制。",
-  "Identifiant copié.": "用户名已复制。"
+  "Identifiant copié.": "用户名已复制。",
+  "Compte de l'application": "应用程序账户",
+  "Identifiant et mot de passe pour se connecter dans l'application elle-même, pas dans la console. Ne les montrez qu'à des personnes de confiance.": "用于登录应用程序本身（而非控制台）的用户名和密码。只给信任的人看。",
+  "Tapez d'abord le nouveau mot de passe.": "请先输入新密码。",
+  "Changement du mot de passe de {0}… Le service redémarre.": "正在更改 {0} 的密码… 服务正在重启。",
+  "Le mot de passe de {0} est changé et le service relancé.": "{0} 的密码已更改，服务已重启。",
+  "Au moins 12 caractères. Le service redémarre pour le prendre.": "至少 12 个字符。服务会重启以使用新密码。",
+  "Changer le mot de passe": "更改密码",
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "应用程序只在安装时使用此密码：要更改，请在应用程序本身中操作。"
 });
