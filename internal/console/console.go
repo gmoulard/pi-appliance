@@ -1249,6 +1249,8 @@ func writeServiceError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusConflict, "Avec ce fichier .env, le service ne démarre pas : l'ancien fichier .env est remis. "+strings.TrimPrefix(err.Error(), services.ErrEnvRestored.Error()+" : "))
 	case errors.Is(err, services.ErrSettingsRestored):
 		writeError(w, http.StatusConflict, "Avec ces réglages, le service ne démarre pas : les réglages d'avant sont remis. "+strings.TrimPrefix(err.Error(), services.ErrSettingsRestored.Error()+" : "))
+	case errors.Is(err, services.ErrPasswordKept):
+		writeError(w, http.StatusConflict, "Le mot de passe n'a pas pu être changé : l'ancien reste. "+strings.TrimPrefix(err.Error(), services.ErrPasswordKept.Error()+" : "))
 	case errors.Is(err, services.ErrNoSpace):
 		writeError(w, http.StatusConflict, strings.TrimPrefix(err.Error(), services.ErrNoSpace.Error()+" : ")+".")
 	case errors.Is(err, services.ErrRolledBack):
