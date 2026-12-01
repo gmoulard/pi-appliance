@@ -283,11 +283,16 @@ async function loadServices() {
       actions.append(shares.button, shares.panel);
     }
     let devices = null;
+    let passwords = null;
     if (currentAccount && currentAccount.role === "admin") {
       const buttons = element("div", undefined, "controls");
       if (service.app === WIREGUARD_APP) {
         devices = devicesButton(service);
         buttons.append(devices.button);
+      }
+      if (service.passwords) {
+        passwords = passwordsButton(service);
+        buttons.append(passwords.button);
       }
       // Un Compose libre ne se met pas à jour depuis la marketplace.
       for (const control of CONTROLS.filter((c) => c.when(service.status.color) && !(c.action === "update" && service.app === CUSTOM_APP))) {
@@ -316,6 +321,9 @@ async function loadServices() {
       }
       if (devices) {
         actions.append(devices.panel);
+      }
+      if (passwords) {
+        actions.append(passwords.panel);
       }
     }
     const state = element("p", undefined, "state");
@@ -1693,6 +1701,69 @@ async function devicesPanel(service, panel, created) {
     }
   });
   nodes.push(form);
+  panel.replaceChildren(...nodes);
+}
+
+// Mots de passe tirés au hasard à l'installation (identifiant admin de
+// FileBrowser, WordPress, Portainer…), montrés de nouveau à l'administrateur
+// (TODO-2.86) : masqués, avec « Afficher » et « Copier ».
+function passwordsButton(service) {
+  const button = element("button", t("Mots de passe"), "secondary");
+  button.setAttribute("aria-expanded", "false");
+  const panel = element("div", undefined, "devices");
+  panel.hidden = true;
+  button.addEventListener("click", async () => {
+    const open = panel.hidden;
+    button.setAttribute("aria-expanded", String(open));
+    if (!open) {
+      panel.hidden = true;
+      panel.replaceChildren();
+      return;
+    }
+    try {
+      await passwordsPanel(service, panel);
+      panel.hidden = false;
+    } catch (error) {
+      button.setAttribute("aria-expanded", "false");
+      showMessage([error.message], "error");
+    }
+  });
+  return { button, panel };
+}
+
+async function passwordsPanel(service, panel) {
+  const { passwords } = await api(`services/${encodeURIComponent(service.name)}/passwords`);
+  const nodes = [element("p", t("Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.", service.name), "note")];
+  if (passwords.length === 0) {
+    nodes.push(element("p", t("Aucun mot de passe enregistré pour ce service."), "meta"));
+  }
+  const form = element("form");
+  form.addEventListener("submit", (event) => event.preventDefault());
+  for (const password of passwords) {
+    const label = element("label", password.label);
+    const input = element("input");
+    input.type = "password";
+    input.readOnly = true;
+    input.value = password.value;
+    input.dir = "ltr";
+    input.autocomplete = "off";
+    label.append(input);
+    form.append(label);
+    addRevealButton(input);
+    const copy = element("button", t("Copier"), "secondary");
+    copy.type = "button";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(password.value);
+        showMessage([t("Mot de passe copié.")], "success");
+      } catch {
+        input.type = "text";
+        input.select();
+      }
+    });
+    input.parentElement.append(copy);
+  }
+  if (passwords.length > 0) nodes.push(form);
   panel.replaceChildren(...nodes);
 }
 

@@ -1010,5 +1010,10 @@ piTranslations("tr", {
   "Pour changer de disque, choisissez-en un autre :": "Disk değiştirmek için başka bir disk seçin:",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri artık yeni USB diskte. Hizmetleriniz yeniden başlatıldı. Eski disk çıkarılabilir: üzerindeki dosyalar silinmedi.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Verilerin taşınması başarısız oldu: veriler USB diskte kalıyor.",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri SD karta geri döndü. Hizmetleriniz yeniden başlatıldı. USB disk çıkarılabilir: üzerindeki dosyalar silinmedi."
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Hizmetlerinizin verileri SD karta geri döndü. Hizmetleriniz yeniden başlatıldı. USB disk çıkarılabilir: üzerindeki dosyalar silinmedi.",
+  "Mots de passe": "Parolalar",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "{0} kurulurken konsolun seçtiği parolalar. Konsola değil, uygulamanın kendisine giriş yapmak için kullanılırlar. Yalnızca güvendiğiniz kişilere gösterin.",
+  "Aucun mot de passe enregistré pour ce service.": "Bu hizmet için kayıtlı parola yok.",
+  "Copier": "Kopyala",
+  "Mot de passe copié.": "Parola kopyalandı."
 });

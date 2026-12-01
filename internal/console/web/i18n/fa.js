@@ -1010,5 +1010,10 @@ piTranslations("fa", {
   "Pour changer de disque, choisissez-en un autre :": "برای عوض کردن دیسک، دیسک دیگری را انتخاب کنید:",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "داده‌های سرویس‌هایتان اکنون روی دیسک USB جدید است. سرویس‌هایتان دوباره راه‌اندازی شدند. دیسک قبلی را می‌توان جدا کرد: فایل‌هایش پاک نشده‌اند.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "انتقال داده‌ها ناموفق بود: داده‌ها روی دیسک USB می‌مانند.",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "داده‌های سرویس‌هایتان به کارت SD برگشت. سرویس‌هایتان دوباره راه‌اندازی شدند. دیسک USB را می‌توان جدا کرد: فایل‌هایش پاک نشده‌اند."
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "داده‌های سرویس‌هایتان به کارت SD برگشت. سرویس‌هایتان دوباره راه‌اندازی شدند. دیسک USB را می‌توان جدا کرد: فایل‌هایش پاک نشده‌اند.",
+  "Mots de passe": "گذرواژه‌ها",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "گذرواژه‌هایی که کنسول هنگام نصب {0} انتخاب کرد. برای ورود به خود برنامه به کار می‌روند، نه به کنسول. آن‌ها را فقط به افراد مورد اعتماد نشان دهید.",
+  "Aucun mot de passe enregistré pour ce service.": "هیچ گذرواژه‌ای برای این سرویس ذخیره نشده است.",
+  "Copier": "کپی",
+  "Mot de passe copié.": "گذرواژه کپی شد."
 });

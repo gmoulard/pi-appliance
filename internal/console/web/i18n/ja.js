@@ -1010,5 +1010,10 @@ piTranslations("ja", {
   "Pour changer de disque, choisissez-en un autre :": "ドライブを替えるには、別のドライブを選んでください：",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは新しい USB ドライブに移りました。サービスは再起動しました。以前のドライブは外せます。そのファイルは消去されていません。",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "データの移動に失敗しました。データは USB ドライブに残っています。",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは SD カードに戻りました。サービスは再起動しました。USB ドライブは外せます。そのファイルは消去されていません。"
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "サービスのデータは SD カードに戻りました。サービスは再起動しました。USB ドライブは外せます。そのファイルは消去されていません。",
+  "Mots de passe": "パスワード",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "{0} のインストール時にコンソールが選んだパスワードです。コンソールではなく、アプリケーション自体へのログインに使います。信頼できる人にだけ見せてください。",
+  "Aucun mot de passe enregistré pour ce service.": "このサービスに保存されたパスワードはありません。",
+  "Copier": "コピー",
+  "Mot de passe copié.": "パスワードをコピーしました。"
 });

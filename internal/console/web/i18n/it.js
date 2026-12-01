@@ -1010,5 +1010,10 @@ piTranslations("it", {
   "Pour changer de disque, choisissez-en un autre :": "Per cambiare disco, scegline un altro:",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "I dati dei tuoi servizi sono ora sul nuovo disco USB. I tuoi servizi sono ripartiti. Il disco precedente può essere scollegato: i suoi file non sono stati cancellati.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Lo spostamento dei dati non è riuscito: restano sul disco USB.",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "I dati dei tuoi servizi sono tornati sulla scheda SD. I tuoi servizi sono ripartiti. Il disco USB può essere scollegato: i suoi file non sono stati cancellati."
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "I dati dei tuoi servizi sono tornati sulla scheda SD. I tuoi servizi sono ripartiti. Il disco USB può essere scollegato: i suoi file non sono stati cancellati.",
+  "Mots de passe": "Password",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Password scelte dalla console all'installazione di {0}. Servono per accedere all'applicazione stessa, non alla console. Mostratele solo a persone di fiducia.",
+  "Aucun mot de passe enregistré pour ce service.": "Nessuna password salvata per questo servizio.",
+  "Copier": "Copia",
+  "Mot de passe copié.": "Password copiata."
 });

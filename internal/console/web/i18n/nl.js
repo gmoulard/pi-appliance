@@ -1010,5 +1010,10 @@ piTranslations("nl", {
   "Pour changer de disque, choisissez-en un autre :": "Kies een andere schijf om van schijf te wisselen:",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "De gegevens van uw diensten staan nu op de nieuwe USB-schijf. Uw diensten zijn opnieuw gestart. De oude schijf kan worden losgekoppeld: de bestanden erop zijn niet gewist.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Het verplaatsen van de gegevens is mislukt: ze blijven op de USB-schijf.",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "De gegevens van uw diensten staan weer op de SD-kaart. Uw diensten zijn opnieuw gestart. De USB-schijf kan worden losgekoppeld: de bestanden erop zijn niet gewist."
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "De gegevens van uw diensten staan weer op de SD-kaart. Uw diensten zijn opnieuw gestart. De USB-schijf kan worden losgekoppeld: de bestanden erop zijn niet gewist.",
+  "Mots de passe": "Wachtwoorden",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Wachtwoorden die de console koos bij de installatie van {0}. Ze dienen om in te loggen in de applicatie zelf, niet in de console. Toon ze alleen aan mensen die u vertrouwt.",
+  "Aucun mot de passe enregistré pour ce service.": "Geen wachtwoord opgeslagen voor deze dienst.",
+  "Copier": "Kopiëren",
+  "Mot de passe copié.": "Wachtwoord gekopieerd."
 });

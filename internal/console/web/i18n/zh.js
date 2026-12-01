@@ -1010,5 +1010,10 @@ piTranslations("zh", {
   "Pour changer de disque, choisissez-en un autre :": "要更换硬盘，请选择另一个：",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "服务的数据现在在新的 USB 硬盘上。服务已重新启动。旧硬盘可以拔下：其中的文件没有被删除。",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "移动数据失败：数据仍在 USB 硬盘上。",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "服务的数据已回到 SD 卡。服务已重新启动。USB 硬盘可以拔下：其中的文件没有被删除。"
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "服务的数据已回到 SD 卡。服务已重新启动。USB 硬盘可以拔下：其中的文件没有被删除。",
+  "Mots de passe": "密码",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "控制台在安装 {0} 时选择的密码。它们用于登录应用程序本身，而不是控制台。只给信任的人看。",
+  "Aucun mot de passe enregistré pour ce service.": "此服务没有保存的密码。",
+  "Copier": "复制",
+  "Mot de passe copié.": "密码已复制。"
 });

@@ -1010,5 +1010,10 @@ piTranslations("de", {
   "Pour changer de disque, choisissez-en un autre :": "Um das Laufwerk zu wechseln, wählen Sie ein anderes:",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Die Daten Ihrer Dienste liegen jetzt auf dem neuen USB-Laufwerk. Ihre Dienste wurden neu gestartet. Das alte Laufwerk kann abgezogen werden: Seine Dateien wurden nicht gelöscht.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Das Verschieben der Daten ist fehlgeschlagen: Sie bleiben auf dem USB-Laufwerk.",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Die Daten Ihrer Dienste liegen wieder auf der SD-Karte. Ihre Dienste wurden neu gestartet. Das USB-Laufwerk kann abgezogen werden: Seine Dateien wurden nicht gelöscht."
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Die Daten Ihrer Dienste liegen wieder auf der SD-Karte. Ihre Dienste wurden neu gestartet. Das USB-Laufwerk kann abgezogen werden: Seine Dateien wurden nicht gelöscht.",
+  "Mots de passe": "Passwörter",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Passwörter, die die Konsole bei der Installation von {0} gewählt hat. Sie dienen zur Anmeldung in der Anwendung selbst, nicht in der Konsole. Zeigen Sie sie nur Personen Ihres Vertrauens.",
+  "Aucun mot de passe enregistré pour ce service.": "Für diesen Dienst ist kein Passwort gespeichert.",
+  "Copier": "Kopieren",
+  "Mot de passe copié.": "Passwort kopiert."
 });

@@ -1,0 +1,56 @@
+// This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+// Copyright (c) 2026 Guillaume Moulard.
+//
+// Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+// 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+// of the LICENSE file at the root of the project: this file may be shared and
+// integrated into another project unmodified, keeping this notice and a link to
+// the project; modified versions may only be published to propose them to the
+// official repository. Commercial use requires a separate licence from the
+// author: guillaume@moulard.org.
+//
+// See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+
+package services
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/gmoulard/pi-appliance/marketplace"
+)
+
+// Mots de passe tirés au hasard montrés de nouveau sur la fiche (TODO-2.86) :
+// les mêmes que ceux affichés une fois à l'installation, et gardés à la mise à jour.
+func TestPasswords(t *testing.T) {
+	catalog, err := marketplace.Builtin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	app, ok := catalog.Get("filebrowser")
+	if !ok || !HasPasswords(app) {
+		t.Fatal("FileBrowser absent du catalogue ou sans mot de passe tiré au hasard")
+	}
+	m := manager(t, &fakeRunner{})
+	result, err := m.Install(context.Background(), app, "fichiers", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	passwords, err := m.Passwords("fichiers")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(passwords) != 1 || passwords[0].Value == "" || result.Secrets[passwords[0].Label] != passwords[0].Value {
+		t.Fatalf("mots de passe : %+v, affichés à l'installation : %v", passwords, result.Secrets)
+	}
+	if _, err := m.Passwords("absent"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("service absent : %v", err)
+	}
+	if _, err := m.Passwords("../fichiers"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("nom invalide : %v", err)
+	}
+	if app, ok := catalog.Get("site-web"); ok && HasPasswords(app) {
+		t.Fatal("Site web n'a pas de mot de passe tiré au hasard")
+	}
+}

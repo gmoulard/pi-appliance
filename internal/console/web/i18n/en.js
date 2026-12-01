@@ -1010,5 +1010,10 @@ piTranslations("en", {
   "Pour changer de disque, choisissez-en un autre :": "To change drives, choose another one:",
   "Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is now on the new USB drive. Your services have restarted. The old drive can be unplugged: its files have not been erased.",
   "Le déplacement des données a échoué : elles restent sur le disque USB.": "Moving the data failed: it stays on the USB drive.",
-  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is back on the SD card. Your services have restarted. The USB drive can be unplugged: its files have not been erased."
+  "Les données de vos services sont de retour sur la carte SD. Vos services ont redémarré. Le disque USB peut être débranché : ses fichiers n'ont pas été effacés.": "Your services' data is back on the SD card. Your services have restarted. The USB drive can be unplugged: its files have not been erased.",
+  "Mots de passe": "Passwords",
+  "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Passwords chosen by the console when {0} was installed. They are used to sign in to the application itself, not to the console. Only show them to people you trust.",
+  "Aucun mot de passe enregistré pour ce service.": "No password saved for this service.",
+  "Copier": "Copy",
+  "Mot de passe copié.": "Password copied."
 });

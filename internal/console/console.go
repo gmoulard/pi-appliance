@@ -299,6 +299,7 @@ func Handler(config Config) http.Handler {
 	mux.HandleFunc("PUT "+BasePath+"/api/services/{name}/advanced", c.adminOnly(c.setAdvanced))
 	mux.HandleFunc("GET "+BasePath+"/api/services/{name}/source", c.adminOnly(c.composeSource))
 	mux.HandleFunc("GET "+BasePath+"/api/services/{name}/env", c.adminOnly(c.envFile))
+	mux.HandleFunc("GET "+BasePath+"/api/services/{name}/passwords", c.adminOnly(c.servicePasswords))
 	mux.HandleFunc("PUT "+BasePath+"/api/services/{name}/env", c.adminOnly(c.setEnvFile))
 	mux.HandleFunc("GET "+BasePath+"/api/compose/env", c.adminOnly(c.keptEnvFile))
 	mux.HandleFunc("PUT "+BasePath+"/api/services/{name}/access", c.adminOnly(c.setAccess))
@@ -818,6 +819,9 @@ type ServiceView struct {
 	// UsesDatabase : le service se servirait d'une base du PostgreSQL partagé
 	// (services.UsesDatabase) ; sinon la console ne la propose pas (TODO-2.84).
 	UsesDatabase bool `json:"uses_database,omitempty"`
+	// Passwords : le manifeste tire des mots de passe au hasard, que
+	// l'administrateur peut revoir sur la fiche (servicePasswords, TODO-2.86).
+	Passwords bool `json:"passwords,omitempty"`
 	// NE PAS lire les étiquettes dans instance.json : seulement celles du catalogue (TODO-5.28).
 	Tags []string `json:"tags,omitempty"`
 }
@@ -844,6 +848,7 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		if app, ok := c.Catalog.Get(instance.App); ok {
 			view.UpdateAvailable = c.Services.UpdateAvailable(app, instance.Name)
 			view.Tags = app.Tags
+			view.Passwords = services.HasPasswords(app)
 		}
 		views = append(views, view)
 	}
@@ -1064,6 +1069,23 @@ func (c *console) envFile(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]string{"env": env})
+}
+
+// servicePasswords : mots de passe tirés au hasard à l'installation (FileBrowser,
+// WordPress…), montrés de nouveau à l'administrateur sur la fiche (TODO-2.86).
+// Depuis internet, il confirme avec le mot de passe de son compte (et son code
+// de double authentification s'il l'a activée), comme pour l'envoi des e-mails.
+func (c *console) servicePasswords(w http.ResponseWriter, r *http.Request) {
+	if !c.confirmMailFromInternet(w, r, MailConfirm{}) {
+		return
+	}
+	passwords, err := c.Services.Passwords(r.PathValue("name"))
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, map[string]any{"passwords": passwords})
 }
 
 func (c *console) setEnvFile(w http.ResponseWriter, r *http.Request) {

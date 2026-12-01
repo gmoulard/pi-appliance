@@ -22,7 +22,7 @@ pi-appliance, ce sont trois parties qui portent le même nom :
 5. [Administrer le Pi depuis internet](#console-sur-internet)
    - [Ouvrir les ports de la box](#ouvrir-les-ports)
 6. [Ligne de commande du Pi (SSH)](#ligne-de-commande)
-7. [Mot de passe oublié : le lien par e-mail](#mot-de-passe-oublie), ou [le fichier reset](#fichier-reset)
+7. [Mot de passe oublié : le lien par e-mail](#mot-de-passe-oublie), ou [le fichier reset](#fichier-reset) ; [mot de passe d'une application](#mots-de-passe-des-applications)
 8. [Remettre le Pi à zéro](#remise-a-zero)
 9. [Diagnostic du Pi sans écran](#diagnostic)
 10. [Faire dépanner son Pi par Claude](#depannage-par-claude)
@@ -177,6 +177,10 @@ Un service s'ouvre depuis internet à l'adresse internet du Pi suivie de son nom
 Sur la fiche du service (« Mes services »), la ligne « Depuis internet » donne son adresse. Quand vous ouvrez la console depuis internet, le bouton **Ouvrir** mène à cette adresse ; il est grisé, avec une phrase qui explique pourquoi, si le service ne s'ouvre pas depuis internet. Certaines applications ne marchent pas sous une adresse partagée avec la console (Nextcloud, n8n, Etherpad, Astro, Next.js) : elles restent à la maison, la fiche le dit. Un [Docker Compose libre](#docker-compose-libre) n'y est publié que si vous cochez sur sa fiche « Ce service marche sous le chemin /<nom>/ ». Pour un site Hugo ou Jekyll installé avant cette version, touchez **Mettre à jour** : il est alors construit aussi pour son adresse sur internet. WordPress et DokuWiki s'ouvrent aussi depuis internet, à l'adresse du Pi suivie de leur nom (par exemple `https://vdl.moulard.org/wiki/`) ; s'ils ont été installés avant cette version, touchez **Mettre à jour** sur leur fiche (vos pages et articles sont gardés). FileBrowser Quantum s'ouvre aussi depuis internet, à l'adresse du Pi suivie de son nom (par exemple `https://vdl.moulard.org/fichiers/`) ; s'il a été installé avant cette version, touchez **Mettre à jour** sur sa fiche (vos fichiers sont gardés). Son adresse de la maison ne change pas : elle mène toute seule à la page de FileBrowser. Un « Site web » simple marche sous cette adresse si ses liens sont relatifs (`page.html`, pas `/page.html`). MkDocs et WordPress vers Markdown y marchent tels quels.
 
 **À savoir :** sous internet, le service partage l'adresse de la console. Une page de ce service pourrait donc agir dans la console au nom d'une personne connectée. N'ouvrez sur internet que des services de confiance, dont vous connaissez le contenu.
+
+## Retrouver le mot de passe d'une application {#mots-de-passe-des-applications}
+
+Plusieurs applications de la Marketplace (FileBrowser Quantum, WordPress, Portainer, DokuWiki, Nextcloud, n8n, Etherpad, Caméra et timelapse, PostgreSQL) ont leur propre compte administrateur, différent de votre compte de la console : par exemple, FileBrowser Quantum demande l'identifiant `admin`, pas votre identifiant du Pi. La console choisit son mot de passe au hasard à l'installation. Pour le retrouver, administrateur : dans « Mes services », sur la fiche de l'application, touchez **Mots de passe**. Chaque mot de passe est masqué, sous une phrase qui dit à quoi il sert et avec quel identifiant ; touchez **Afficher** pour le lire ou **Copier** pour le coller dans la page de connexion de l'application. Depuis internet, la console vous demande d'abord le mot de passe de votre compte. Ne montrez ces mots de passe qu'à des personnes de confiance.
 
 ## Installer une application hors du catalogue : le Docker Compose libre {#docker-compose-libre}
 
