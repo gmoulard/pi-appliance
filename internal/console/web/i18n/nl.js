@@ -1015,5 +1015,6 @@ piTranslations("nl", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Wachtwoorden die de console koos bij de installatie van {0}. Ze dienen om in te loggen in de applicatie zelf, niet in de console. Toon ze alleen aan mensen die u vertrouwt.",
   "Aucun mot de passe enregistré pour ce service.": "Geen wachtwoord opgeslagen voor deze dienst.",
   "Copier": "Kopiëren",
-  "Mot de passe copié.": "Wachtwoord gekopieerd."
+  "Mot de passe copié.": "Wachtwoord gekopieerd.",
+  "Identifiant copié.": "Gebruikersnaam gekopieerd."
 });

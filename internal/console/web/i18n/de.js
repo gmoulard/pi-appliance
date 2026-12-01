@@ -1015,5 +1015,6 @@ piTranslations("de", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Passwörter, die die Konsole bei der Installation von {0} gewählt hat. Sie dienen zur Anmeldung in der Anwendung selbst, nicht in der Konsole. Zeigen Sie sie nur Personen Ihres Vertrauens.",
   "Aucun mot de passe enregistré pour ce service.": "Für diesen Dienst ist kein Passwort gespeichert.",
   "Copier": "Kopieren",
-  "Mot de passe copié.": "Passwort kopiert."
+  "Mot de passe copié.": "Passwort kopiert.",
+  "Identifiant copié.": "Benutzername kopiert."
 });

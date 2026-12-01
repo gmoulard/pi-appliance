@@ -44,11 +44,34 @@ func TestPasswords(t *testing.T) {
 	if len(passwords) != 1 || passwords[0].Value == "" || result.Secrets[passwords[0].Label] != passwords[0].Value {
 		t.Fatalf("mots de passe : %+v, affichés à l'installation : %v", passwords, result.Secrets)
 	}
+	if passwords[0].Username != "admin" {
+		t.Fatalf("identifiant de FileBrowser : %q", passwords[0].Username)
+	}
 	if _, err := m.Passwords("absent"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("service absent : %v", err)
 	}
 	if _, err := m.Passwords("../fichiers"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("nom invalide : %v", err)
+	}
+	// Chaque mot de passe montré du catalogue a son identifiant ; les secrets
+	// internes (sans libellé) ne sont pas montrés.
+	for _, app := range catalog.Apps() {
+		for _, parameter := range app.Parameters {
+			if parameter.Generate && parameter.Label != "" && passwordUsername(parameter) == "" {
+				t.Errorf("%s : identifiant inconnu pour « %s »", app.ID, parameter.Label)
+			}
+		}
+	}
+	m.Domain = "maison.example.org"
+	pad, ok := catalog.Get(EtherpadApp)
+	if !ok {
+		t.Fatal("Etherpad absent du catalogue")
+	}
+	if _, err := m.Install(context.Background(), pad, "pad", nil); err != nil {
+		t.Fatal(err)
+	}
+	if passwords, err := m.Passwords("pad"); err != nil || len(passwords) != 1 || passwords[0].Username != "admin" {
+		t.Fatalf("Etherpad : %+v %v", passwords, err)
 	}
 	if app, ok := catalog.Get("site-web"); ok && HasPasswords(app) {
 		t.Fatal("Site web n'a pas de mot de passe tiré au hasard")

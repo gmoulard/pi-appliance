@@ -1015,5 +1015,6 @@ piTranslations("ar", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "كلمات مرور اختارتها وحدة التحكم عند تثبيت {0}. تُستخدم لتسجيل الدخول إلى التطبيق نفسه، لا إلى وحدة التحكم. لا تُظهرها إلا لأشخاص تثق بهم.",
   "Aucun mot de passe enregistré pour ce service.": "لا توجد كلمة مرور محفوظة لهذه الخدمة.",
   "Copier": "نسخ",
-  "Mot de passe copié.": "تم نسخ كلمة المرور."
+  "Mot de passe copié.": "تم نسخ كلمة المرور.",
+  "Identifiant copié.": "تم نسخ اسم المستخدم."
 });

@@ -1015,5 +1015,6 @@ piTranslations("zh", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "控制台在安装 {0} 时选择的密码。它们用于登录应用程序本身，而不是控制台。只给信任的人看。",
   "Aucun mot de passe enregistré pour ce service.": "此服务没有保存的密码。",
   "Copier": "复制",
-  "Mot de passe copié.": "密码已复制。"
+  "Mot de passe copié.": "密码已复制。",
+  "Identifiant copié.": "用户名已复制。"
 });

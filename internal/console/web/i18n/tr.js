@@ -1015,5 +1015,6 @@ piTranslations("tr", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "{0} kurulurken konsolun seçtiği parolalar. Konsola değil, uygulamanın kendisine giriş yapmak için kullanılırlar. Yalnızca güvendiğiniz kişilere gösterin.",
   "Aucun mot de passe enregistré pour ce service.": "Bu hizmet için kayıtlı parola yok.",
   "Copier": "Kopyala",
-  "Mot de passe copié.": "Parola kopyalandı."
+  "Mot de passe copié.": "Parola kopyalandı.",
+  "Identifiant copié.": "Kullanıcı adı kopyalandı."
 });

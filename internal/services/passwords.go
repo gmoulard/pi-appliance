@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 
 	"github.com/gmoulard/pi-appliance/marketplace"
 )
@@ -24,9 +25,32 @@ import (
 // Password : un mot de passe tiré au hasard par la console à l'installation
 // (paramètre « generate » du manifeste), relu dans le .env du service pour
 // être montré de nouveau sur sa fiche (spécification 6.2, TODO-2.86).
+// Username : l'identifiant du compte, à côté du mot de passe (vide : inconnu).
 type Password struct {
-	Label string `json:"label"`
-	Value string `json:"value"`
+	Label    string `json:"label"`
+	Username string `json:"username,omitempty"`
+	Value    string `json:"value"`
+}
+
+// labelUsername : identifiant dit par le libellé du manifeste, « (identifiant
+// admin) », « (utilisateur postgres) », « (adresse e-mail admin@…) ».
+var labelUsername = regexp.MustCompile(`\((?:identifiant|utilisateur|adresse e-mail) ([^ )]+)\)`)
+
+// knownUsernames : comptes dont le libellé ne dit pas l'identifiant. NE PAS
+// changer plutôt le libellé du manifeste : le fichier Compose changé
+// proposerait une mise à jour à chaque service installé, et les services
+// installés gardent leur ancien manifeste.
+var knownUsernames = map[string]string{
+	"DOKUWIKI_ADMIN_PASSWORD":  "admin",
+	"ETHERPAD_ADMIN_PASSWORD":  "admin",
+	"NEXTCLOUD_ADMIN_PASSWORD": "admin",
+}
+
+func passwordUsername(parameter marketplace.Parameter) string {
+	if match := labelUsername.FindStringSubmatch(parameter.Label); match != nil {
+		return match[1]
+	}
+	return knownUsernames[parameter.Name]
 }
 
 // HasPasswords : le manifeste tire au moins un mot de passe au hasard.
@@ -65,12 +89,10 @@ func (m *Manager) Passwords(name string) ([]Password, error) {
 		return nil, err
 	}
 	for _, parameter := range app.Parameters {
-		if parameter.Generate && env[parameter.Name] != "" {
-			label := parameter.Label
-			if label == "" {
-				label = parameter.Name
-			}
-			passwords = append(passwords, Password{Label: label, Value: env[parameter.Name]})
+		// Sans libellé : secret interne de l'application (Etherpad), jamais
+		// montré, comme à l'installation.
+		if parameter.Generate && parameter.Label != "" && env[parameter.Name] != "" {
+			passwords = append(passwords, Password{Label: parameter.Label, Username: passwordUsername(parameter), Value: env[parameter.Name]})
 		}
 	}
 	return passwords, nil

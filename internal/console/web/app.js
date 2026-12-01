@@ -1740,31 +1740,50 @@ async function passwordsPanel(service, panel) {
   const form = element("form");
   form.addEventListener("submit", (event) => event.preventDefault());
   for (const password of passwords) {
-    const label = element("label", password.label);
-    const input = element("input");
-    input.type = "password";
-    input.readOnly = true;
-    input.value = password.value;
-    input.dir = "ltr";
-    input.autocomplete = "off";
-    label.append(input);
-    form.append(label);
-    addRevealButton(input);
-    const copy = element("button", t("Copier"), "secondary");
-    copy.type = "button";
-    copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(password.value);
-        showMessage([t("Mot de passe copié.")], "success");
-      } catch {
-        input.type = "text";
-        input.select();
-      }
-    });
-    input.parentElement.append(copy);
+    // Un compte : son libellé, puis l'identifiant et le mot de passe, chacun à copier.
+    const account = element("fieldset", undefined, "account-password");
+    account.append(element("legend", password.label));
+    if (password.username) {
+      account.append(copyField(t("Identifiant"), password.username, false));
+    }
+    account.append(copyField(t("Mot de passe"), password.value, true));
+    form.append(account);
   }
   if (passwords.length > 0) nodes.push(form);
   panel.replaceChildren(...nodes);
+}
+
+// copyField : champ en lecture seule avec « Copier » ; un mot de passe est
+// masqué, avec « Afficher ».
+function copyField(text, value, secret) {
+  const label = element("label", text);
+  const input = element("input");
+  input.type = secret ? "password" : "text";
+  input.readOnly = true;
+  input.value = value;
+  input.dir = "ltr";
+  input.autocomplete = "off";
+  label.append(input);
+  if (secret) {
+    addRevealButton(input);
+  } else {
+    const wrapper = element("span", undefined, "password");
+    input.replaceWith(wrapper);
+    wrapper.append(input);
+  }
+  const copy = element("button", t("Copier"), "secondary");
+  copy.type = "button";
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      showMessage([secret ? t("Mot de passe copié.") : t("Identifiant copié.")], "success");
+    } catch {
+      input.type = "text";
+      input.select();
+    }
+  });
+  input.parentElement.append(copy);
+  return label;
 }
 
 // Liens de partage d'Etherpad (spécification 6.3, 8.2) : un lien ouvre un

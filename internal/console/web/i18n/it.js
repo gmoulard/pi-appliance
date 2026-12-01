@@ -1015,5 +1015,6 @@ piTranslations("it", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "Password scelte dalla console all'installazione di {0}. Servono per accedere all'applicazione stessa, non alla console. Mostratele solo a persone di fiducia.",
   "Aucun mot de passe enregistré pour ce service.": "Nessuna password salvata per questo servizio.",
   "Copier": "Copia",
-  "Mot de passe copié.": "Password copiata."
+  "Mot de passe copié.": "Password copiata.",
+  "Identifiant copié.": "Nome utente copiato."
 });

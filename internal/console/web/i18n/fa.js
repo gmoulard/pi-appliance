@@ -1015,5 +1015,6 @@ piTranslations("fa", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "گذرواژه‌هایی که کنسول هنگام نصب {0} انتخاب کرد. برای ورود به خود برنامه به کار می‌روند، نه به کنسول. آن‌ها را فقط به افراد مورد اعتماد نشان دهید.",
   "Aucun mot de passe enregistré pour ce service.": "هیچ گذرواژه‌ای برای این سرویس ذخیره نشده است.",
   "Copier": "کپی",
-  "Mot de passe copié.": "گذرواژه کپی شد."
+  "Mot de passe copié.": "گذرواژه کپی شد.",
+  "Identifiant copié.": "نام کاربری کپی شد."
 });

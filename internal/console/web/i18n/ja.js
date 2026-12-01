@@ -1015,5 +1015,6 @@ piTranslations("ja", {
   "Mots de passe choisis par la console à l'installation de {0}. Ils servent à se connecter dans l'application elle-même, pas à la console. Ne les montrez qu'à des personnes de confiance.": "{0} のインストール時にコンソールが選んだパスワードです。コンソールではなく、アプリケーション自体へのログインに使います。信頼できる人にだけ見せてください。",
   "Aucun mot de passe enregistré pour ce service.": "このサービスに保存されたパスワードはありません。",
   "Copier": "コピー",
-  "Mot de passe copié.": "パスワードをコピーしました。"
+  "Mot de passe copié.": "パスワードをコピーしました。",
+  "Identifiant copié.": "ユーザー名をコピーしました。"
 });
