@@ -2,7 +2,7 @@
 
 Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle **remplace** l'application web du dépôt `gmoulard/pi-appliance-pwa` (TODO-5.16, abandonnée le 2026-11-30), dont elle reprend les identifiants : `com.pi_appliance.app` sur Android (même clé de signature, variables `ANDROID_KEYSTORE_FICHIER`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` ; sans elles, clé de débogage) et `com.pi-appliance.app` sur iPhone. Elle fait ce que la page web ne pouvait pas faire :
 
-- **installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi de configuration `pi-appliance-…`, sans passer par les réglages, puis ouvre l'assistant de la console (`https://10.42.0.1/pi-appliance/`) ;
+- **installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi de configuration `pi-appliance-…`, sans passer par les réglages, puis ouvre l'assistant de la console (`https://10.42.0.1/pi-appliance/`) ; à défaut, Wi-Fi rejoint dans les réglages du téléphone, puis bouton « Wi-Fi du Pi rejoint dans les réglages » (Android : trafic de l'application forcé sur le Wi-Fi) ;
 - **ajouter un Pi déjà installé** : code QR de la carte « Application mobile » de « Mon Pi » (le téléphone est aussi appairé), recherche sur le réseau de la maison (mDNS `_https._tcp`, `path=/pi-appliance/`), ou adresse tapée ;
 - **ouvrir la console sans mot de passe** une fois le téléphone appairé : clé P-256 gardée par le téléphone (Android Keystore, Secure Enclave de l'iPhone), messages signés envoyés à `api/device/login` ;
 - **« Appairer ce téléphone »** après une connexion par mot de passe dans la console (par exemple juste après la création du compte au premier démarrage) : code demandé à `api/device/code`, puis `api/device/pair` ;

@@ -65,6 +65,8 @@ class PiPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       if let ssid = joinedSsid { NEHotspotConfigurationManager.shared.removeConfiguration(forSSID: ssid) }
       joinedSsid = nil
       result(nil)
+    case "lierWifi":
+      result(true)
     case "debutSuivi":
       // Quelques dizaines de secondes en arrière-plan, accordées par le système.
       if backgroundTask == .invalid {

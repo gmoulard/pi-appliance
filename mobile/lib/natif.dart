@@ -70,6 +70,11 @@ class Natif {
   /// retire la configuration iPhone). Sans effet si rien n'était rejoint.
   static Future<void> quitterWifiPi() => _appel<void>('quitterWifiPi');
 
+  /// Wi-Fi du Pi rejoint dans les réglages du téléphone : Android, le trafic
+  /// de l'application passe par le Wi-Fi (bindProcessToNetwork ; rend false
+  /// sans Wi-Fi) ; iPhone, rien à faire, rend true. [quitterWifiPi] défait.
+  static Future<bool> lierWifi() async => await _appel<bool>('lierWifi') ?? false;
+
   /// Suivi en arrière-plan : Android, service au premier plan avec une
   /// notification permanente [titre] / [texte] ; iPhone, temps d'exécution
   /// en arrière-plan demandé au système (quelques dizaines de secondes).

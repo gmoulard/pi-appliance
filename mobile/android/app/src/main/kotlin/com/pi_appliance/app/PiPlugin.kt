@@ -76,6 +76,7 @@ class PiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.St
             when (call.method) {
                 "rejoindreWifiPi" -> joinWifi(call.argument<String>("ssid"), call.argument<String>("prefixe") ?: "pi-appliance", result)
                 "quitterWifiPi" -> { leaveWifi(); result.success(null) }
+                "lierWifi" -> result.success(bindWifi())
                 "debutSuivi" -> {
                     val intent = Intent(context, SuiviService::class.java)
                         .putExtra(SuiviService.TITLE, call.argument<String>("titre") ?: "pi-appliance")
@@ -134,6 +135,15 @@ class PiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.St
         }
         piWifi = callback
         connectivity.requestNetwork(request, callback, 120_000)
+    }
+
+    // NE PAS retirer : sur un Wi-Fi sans internet rejoint dans les réglages, Android envoie le trafic par les données mobiles.
+    @Suppress("DEPRECATION")
+    private fun bindWifi(): Boolean {
+        val wifi = connectivity.allNetworks.firstOrNull {
+            connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        } ?: return false
+        return connectivity.bindProcessToNetwork(wifi)
     }
 
     private fun ssidOf(network: Network): String? {

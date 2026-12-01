@@ -15,7 +15,10 @@
 // configuration (`pi-appliance-XXXX`, ouvert, Pi à 10.42.0.1 ; spécification
 // 5.1) sans passer par les réglages, puis ouvre l'assistant de la console.
 // Après la création du compte, « Appairer ce téléphone » (code d'appairage
-// demandé à la session, à la maison seulement).
+// demandé à la session, à la maison seulement). Si le téléphone ne sait pas
+// rejoindre ce Wi-Fi lui-même, il est rejoint dans les réglages et
+// l'application y fait passer son trafic (sans quoi Android l'envoie par les
+// données mobiles, ce Wi-Fi n'ayant pas internet).
 
 import 'package:flutter/material.dart';
 
@@ -38,15 +41,32 @@ class Nouveau extends StatelessWidget {
       return name;
     });
     if (ssid == null || !context.mounted) return;
-    await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-      builder: (_) => Console(
-        pi: Pi(id: '', name: ssid, local: setupBase),
-        base: setupBase,
-        title: 'Installation de $ssid',
-        setup: true,
-      ),
-    ));
+    await _open(context, ssid);
   }
+
+  /// Wi-Fi du Pi rejoint dans les réglages du téléphone.
+  Future<void> _joinedInSettings(BuildContext context) async {
+    final ok = await busy(context, 'Connexion au Wi-Fi du Pi…', () async {
+      if (!await Natif.lierWifi()) return false;
+      await Natif.debutSuivi('Installation du Pi', 'Le téléphone est relié au Wi-Fi du Pi.');
+      return true;
+    });
+    if (ok == null || !context.mounted) return;
+    if (!ok) {
+      showInfo(context, 'Le téléphone n\'est relié à aucun Wi-Fi. Rejoignez « pi-appliance-… » dans ses réglages, puis revenez ici.');
+      return;
+    }
+    await _open(context, 'Pi');
+  }
+
+  Future<void> _open(BuildContext context, String ssid) => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => Console(
+          pi: Pi(id: '', name: ssid, local: setupBase),
+          base: setupBase,
+          title: 'Installation de $ssid',
+          setup: true,
+        ),
+      ));
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +113,12 @@ class Nouveau extends StatelessWidget {
               onPressed: () => _join(context),
               icon: Icons.wifi,
               label: 'Rejoindre le Wi-Fi du Pi',
+            ),
+            const SizedBox(height: 12),
+            BoutonSecondaire(
+              onPressed: () => _joinedInSettings(context),
+              icon: Icons.settings,
+              label: 'Wi-Fi du Pi rejoint dans les réglages',
             ),
           ],
         ),
