@@ -105,8 +105,9 @@ class Nouveau extends StatelessWidget {
             const SizedBox(height: 12),
             const Etape(
               numero: 4,
-              titre: 'Mettez le Pi à jour',
-              texte: 'Dernière étape de l\'appairage : le Pi prend la dernière version de pi-appliance, en quelques minutes.',
+              titre: 'Revenez à « Mes Pi »',
+              texte: 'Quand le Pi passe sur le réseau de la maison, le téléphone vous le dit. '
+                  'Ouvrez le Pi depuis « Mes Pi » pour finir l\'assistant : il met le Pi à jour, en quelques minutes.',
             ),
             const SizedBox(height: 28),
             BoutonPrincipal(
