@@ -1,0 +1,72 @@
+# This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+# Copyright (c) 2026 Guillaume Moulard.
+#
+# Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+# 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+# of the LICENSE file at the root of the project: this file may be shared and
+# integrated into another project unmodified, keeping this notice and a link to
+# the project; modified versions may only be published to propose them to the
+# official repository. Commercial use requires a separate licence from the
+# author: guillaume@moulard.org.
+#
+# See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+
+# Image Docker de RaspiSMS (application raspisms de la marketplace, TODO-2.90),
+# ARM 64 bits, construite d'après marketplace/raspisms/image/ (RaspiSMS n'en
+# publie pas) et envoyée sur ghcr.io/gmoulard/pi-appliance-raspisms sous le
+# numéro de RaspiSMS (ARG RASPISMS_VERSION du Dockerfile, sans le « v »).
+# NE PAS republier un numéro déjà envoyé avec un autre contenu : le manifeste
+# le désigne, et les Pi déjà installés gardent l'ancienne image.
+# Le paquet doit être public sur GitHub (Packages, réglage à faire une fois)
+# pour que le Pi le télécharge sans compte.
+---
+name: RaspiSMS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "marketplace/raspisms/image/**"
+      - ".github/workflows/raspisms.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: Numéro de RaspiSMS
+        id: version
+        run: |
+          set -eu
+          version=$(sed -n 's/^ARG RASPISMS_VERSION=v//p' marketplace/raspisms/image/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+      - name: Connexion à ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Construction
+        run: docker build --platform linux/arm64 -t raspisms marketplace/raspisms/image
+      - name: Essai avec MariaDB
+        run: |
+          set -eu
+          docker network create essai
+          docker run -d --name db --network essai -e MARIADB_DATABASE=raspisms -e MARIADB_USER=raspisms -e MARIADB_PASSWORD=essai -e MARIADB_RANDOM_ROOT_PASSWORD=1 mariadb:11.4
+          docker run -d --name app --network essai -p 8080:80 -e DATABASE_PASSWORD=essai -e APP_SECRET=essai-0123456789 -e ADMIN_EMAIL=admin@example.org -e ADMIN_PASSWORD=essai raspisms
+          for _ in $(seq 60); do
+            curl -fs -o /dev/null http://localhost:8080/ && break
+            sleep 5
+          done
+          curl -fs -c jar -o /dev/null -w '%{redirect_url}\n' -d 'mail=admin@example.org&password=essai' http://localhost:8080/connection/ | grep -q '/dashboard/'
+          docker restart app
+          sleep 20
+          docker exec app sh -c 'ls /proc/[0-9]*/cmdline | xargs cat 2>/dev/null | tr "\0" "\n"' | grep -c '^RaspiSMS Daemon' | grep -qx 4
+      - name: Envoi
+        run: |
+          set -eu
+          image="ghcr.io/gmoulard/pi-appliance-raspisms:${{ steps.version.outputs.version }}"
+          docker tag raspisms "$image"
+          docker push "$image"

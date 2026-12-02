@@ -57,6 +57,7 @@ if ! php console.php controllers/internals/Console.php user_exists --email="$ADM
   php console.php controllers/internals/Console.php create_update_user --email="$ADMIN_EMAIL" --password="$ADMIN_PASSWORD" --admin=1 >/dev/null
 fi
 
+rm -f /var/run/raspisms/*.pid
 chown -R www-data:www-data data /var/run/raspisms /var/log/raspisms
 su -s /bin/sh www-data -c 'php console.php controllers/internals/Console.php launcher' &
 
