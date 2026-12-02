@@ -8,3 +8,6 @@ image/deploy/
 
 # Dossiers de travail des agents (git worktree)
 .claude/worktrees/
+
+# Copies git locales (git bundle) : jamais dans le dépôt.
+*.bundle
