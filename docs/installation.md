@@ -2,7 +2,7 @@
 
 Le **socle pi-appliance** est composé de Docker, Docker Compose, de la console pi-appliance, de Traefik, des outils du système, de la commande `pia` et des services systemd qui les démarrent. Il est inclus dans l'image pi-appliance ; ce n'est pas une application à installer depuis la marketplace. La personne qui configure le Pi crée son compte administrateur au premier démarrage. Cette procédure, pour les personnes à l'aise avec la ligne de commande, installe le même socle sur un Raspberry Pi OS Lite 64 bits déjà installé.
 
-> Cette procédure installe le prototype local. L’accès public et les certificats Let's Encrypt ne sont pas encore activés : Traefik utilise le certificat auto-signé propre au Pi. Ne publiez pas les ports 80 et 443 tant que l’étape Internet décrite dans [l’avancement](TODO.md) n’est pas terminée.
+> Cette procédure installe le prototype local. L’accès public et les certificats Let's Encrypt ne sont pas encore activés : Traefik utilise le certificat auto-signé propre au Pi. Ne publiez pas les ports 80 et 443 tant que l’étape Internet décrite dans [l’avancement](todo/TODO.md) n’est pas terminée.
 
 ## Prérequis
 
@@ -148,4 +148,4 @@ Avant toute ouverture sur internet, il reste à réaliser :
 - la restriction du routeur de la console au réseau de la maison ou au VPN ;
 - le DNS, le routage de la box et le test depuis internet.
 
-Ces éléments sont suivis par les tâches [TODO-3.1](TODO.md) à [TODO-3.12](TODO.md). Tant qu’ils ne sont pas réalisés, utilisez uniquement les adresses locales ou le réseau privé du Pi.
+Ces éléments sont suivis par les tâches [TODO-3.1](todo/TODO.md) à [TODO-3.12](todo/TODO.md). Tant qu’ils ne sont pas réalisés, utilisez uniquement les adresses locales ou le réseau privé du Pi.

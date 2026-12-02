@@ -11,7 +11,7 @@
 //
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-// Filtres de la feuille de route (docs/TODO.md). Quatre états :
+// Filtres de la feuille de route (docs/todo/TODO.md). Quatre états :
 // « [ ] » et « [x] » deviennent des cases à cocher (Markdown de GitHub),
 // « [~] » (en cours ou à vérifier) et « [!] » (bloqué) restent du texte au
 // début de la ligne : ils sont remplacés ici par une pastille.

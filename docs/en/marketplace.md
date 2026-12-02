@@ -45,7 +45,7 @@ These applications cannot be installed from the marketplace yet. The list comes 
 
 Databases: PostgreSQL is available, with the Adminer web interface. MongoDB (Pi 5 only), Redis, MSSQL (no image for the Pi) and SQLite (a simple file) are not offered on their own: see the [specification]({{ '/specification.html' | relative_url }}) (in French), section 6.3.
 
-Public sharing links for Etherpad are also a planned improvement. Check the [roadmap]({{ '/TODO.html' | relative_url }}) (in French) to follow their progress.
+Public sharing links for Etherpad are also a planned improvement. Check the [roadmap]({{ '/todo/TODO.html' | relative_url }}) (in French) to follow their progress.
 
 ## Adding an application: everyone can contribute
 
@@ -121,5 +121,5 @@ Then open a pull request to `main`, with a description of the application, the r
 
 - [Source code of the marketplace](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [Specification of the manifests]({{ '/specification.html' | relative_url }}) (in French)
-- [Roadmap]({{ '/TODO.html' | relative_url }}) (in French)
+- [Roadmap]({{ '/todo/TODO.html' | relative_url }}) (in French)
 - [pi-appliance repository](https://github.com/gmoulard/pi-appliance): open a pull request from your fork to propose your contribution.

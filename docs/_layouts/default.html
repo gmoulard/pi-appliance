@@ -32,7 +32,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <a href="{{ '/guide-utilisateur.html' | relative_url }}">Guide</a>
 <a href="{{ '/marketplace.html' | relative_url }}">Marketplace</a>
 <a href="{{ '/specification.html' | relative_url }}">Spécification</a>
-<a href="{{ '/TODO.html' | relative_url }}">Avancement</a>
+<a href="{{ '/todo/TODO.html' | relative_url }}">Avancement</a>
 <a href="{{ '/charte-graphique.html' | relative_url }}">Charte</a>
 {%- else %}
 <a href="{{ '/guide-utilisateur.html' | relative_url }}" hreflang="fr">{{ t.menu.guide }}{{ en_fr }}</a>
@@ -62,7 +62,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 {% include version.html %}
 </footer>
 {% if page.name == "TODO.md" %}
-<script src="{{ '/todo-filter.js' | relative_url }}" defer></script>
+<script src="{{ '/todo/todo-filter.js' | relative_url }}" defer></script>
 {% elsif page.name == "marketplace.md" %}
 <script type="application/json" id="textes-catalogue">{{ t.catalogue | jsonify }}</script>
 <script src="{{ '/marketplace-catalog.js' | relative_url }}" defer></script>

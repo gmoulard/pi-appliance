@@ -45,7 +45,7 @@ traduit_le: 2026-11-25
 
 قواعد البيانات: PostgreSQL متاح مع واجهة الويب Adminer. أما MongoDB (على Pi 5 فقط) وRedis وMSSQL (لا توجد صورة للـPi) وSQLite (ملف بسيط) فلا تُقدَّم وحدها: انظر [المواصفات]({{ '/specification.html' | relative_url }}) (بالفرنسية)، القسم 6.3.
 
-روابط المشاركة العامة في Etherpad تحسين مخطط له أيضًا. راجع [خارطة الطريق]({{ '/TODO.html' | relative_url }}) (بالفرنسية) لمتابعة تقدّمها.
+روابط المشاركة العامة في Etherpad تحسين مخطط له أيضًا. راجع [خارطة الطريق]({{ '/todo/TODO.html' | relative_url }}) (بالفرنسية) لمتابعة تقدّمها.
 
 ## إضافة تطبيق: يمكن للجميع المساهمة
 
@@ -121,5 +121,5 @@ go test ./...
 
 - [الشيفرة المصدرية للـmarketplace](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [مواصفات ملفات البيان]({{ '/specification.html' | relative_url }}) (بالفرنسية)
-- [خارطة الطريق]({{ '/TODO.html' | relative_url }}) (بالفرنسية)
+- [خارطة الطريق]({{ '/todo/TODO.html' | relative_url }}) (بالفرنسية)
 - [مستودع pi-appliance](https://github.com/gmoulard/pi-appliance): افتح pull request من الـfork الخاص بك لاقتراح مساهمتك.

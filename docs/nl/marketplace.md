@@ -45,7 +45,7 @@ Deze toepassingen kunnen nog niet vanuit de marketplace worden geïnstalleerd. D
 
 Databases: PostgreSQL is beschikbaar, met de webinterface Adminer. MongoDB (alleen Pi 5), Redis, MSSQL (geen image voor de Pi) en SQLite (een gewoon bestand) worden niet los aangeboden: zie de [specificatie]({{ '/specification.html' | relative_url }}) (in het Frans), sectie 6.3.
 
-Openbare deellinks voor Etherpad zijn ook een geplande verbetering. Bekijk de [routekaart]({{ '/TODO.html' | relative_url }}) (in het Frans) om de voortgang te volgen.
+Openbare deellinks voor Etherpad zijn ook een geplande verbetering. Bekijk de [routekaart]({{ '/todo/TODO.html' | relative_url }}) (in het Frans) om de voortgang te volgen.
 
 ## Een toepassing toevoegen: iedereen kan bijdragen
 
@@ -121,5 +121,5 @@ Open daarna een pull request naar `main`, met een beschrijving van de toepassing
 
 - [Broncode van de marketplace](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [Specificatie van de manifesten]({{ '/specification.html' | relative_url }}) (in het Frans)
-- [Routekaart]({{ '/TODO.html' | relative_url }}) (in het Frans)
+- [Routekaart]({{ '/todo/TODO.html' | relative_url }}) (in het Frans)
 - [pi-appliance-repository](https://github.com/gmoulard/pi-appliance): open een pull request vanuit uw fork om uw bijdrage voor te stellen.

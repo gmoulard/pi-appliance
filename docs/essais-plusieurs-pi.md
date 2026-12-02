@@ -5,7 +5,7 @@ Ce guide décrit, commande par commande, les essais sur du vrai matériel des po
 - **une maison** : plusieurs Pi pi-appliance sur le même réseau ;
 - **plusieurs maisons** : des Pi chez d'autres personnes, joints depuis internet.
 
-Il s'adresse à la personne qui fait les essais, pas au grand public : il utilise la ligne de commande du Pi. Les résultats sont à reporter dans [l'avancement](TODO.md), point par point.
+Il s'adresse à la personne qui fait les essais, pas au grand public : il utilise la ligne de commande du Pi. Les résultats sont à reporter dans [l'avancement](todo/TODO.md), point par point.
 
 ## 1. Ce qui peut être essayé, et ce qui ne peut pas encore l'être
 
@@ -333,7 +333,7 @@ Avec un Pi chez le concepteur (`salon`) et un Pi dans chaque autre maison :
 
 ## 8. Résultats à reporter
 
-Pour chaque essai : date, commit de l'image, modèle de Pi, maison, résultat (réussi / échoué / non fait) et, en cas d'échec, la sortie des commandes. Les reporter dans [l'avancement](TODO.md) :
+Pour chaque essai : date, commit de l'image, modèle de Pi, maison, résultat (réussi / échoué / non fait) et, en cas d'échec, la sortie des commandes. Les reporter dans [l'avancement](todo/TODO.md) :
 
 | Essai | Point du TODO |
 |-------|---------------|

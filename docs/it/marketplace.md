@@ -45,7 +45,7 @@ Queste applicazioni non sono ancora installabili dalla marketplace. L’elenco p
 
 Database: PostgreSQL è disponibile, con l’interfaccia web Adminer. MongoDB (solo Pi 5), Redis, MSSQL (nessuna immagine per il Pi) e SQLite (un semplice file) non sono proposti da soli: veda la [specifica]({{ '/specification.html' | relative_url }}) (in francese), sezione 6.3.
 
-Anche i link pubblici di condivisione di Etherpad sono un miglioramento previsto. Consulti la [tabella di marcia]({{ '/TODO.html' | relative_url }}) (in francese) per seguirne l’avanzamento.
+Anche i link pubblici di condivisione di Etherpad sono un miglioramento previsto. Consulti la [tabella di marcia]({{ '/todo/TODO.html' | relative_url }}) (in francese) per seguirne l’avanzamento.
 
 ## Aggiungere un’applicazione: tutti possono contribuire
 
@@ -121,5 +121,5 @@ Apra poi una pull request verso `main`, con una descrizione dell’applicazione,
 
 - [Codice sorgente della marketplace](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [Specifica dei manifesti]({{ '/specification.html' | relative_url }}) (in francese)
-- [Tabella di marcia]({{ '/TODO.html' | relative_url }}) (in francese)
+- [Tabella di marcia]({{ '/todo/TODO.html' | relative_url }}) (in francese)
 - [Repository pi-appliance](https://github.com/gmoulard/pi-appliance): apra una pull request dal suo fork per proporre il suo contributo.

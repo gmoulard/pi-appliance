@@ -1,4 +1,4 @@
 # Applications prévues, pas encore installables : affichées « À venir » sur
 # le site (page d'accueil, page marketplace), d'après le catalogue publié
-# (go run ./cmd/marketplace-json). todo : ligne de docs/TODO.md.
+# (go run ./cmd/marketplace-json). todo : ligne de docs/todo/TODO.md.
 []

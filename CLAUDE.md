@@ -4,7 +4,7 @@ Instructions pour Claude Code (ou tout agent) travaillant sur ce dépôt.
 
 ## Le projet
 
-pi-appliance transforme un Raspberry Pi en appliance de Fog Computing : image Raspberry Pi OS + Docker + couche produit (console `/pi-appliance`, marketplace, Traefik, exposition sur internet). Le produit visé est décrit dans [docs/specification.md](docs/specification.md), l'avancement dans [docs/TODO.md](docs/TODO.md) : les lire avant toute modification fonctionnelle et les mettre à jour dans le même changement. La spécification est marquée « cible » tant que le code n'existe pas : quand une fonction est réalisée, le dire dans la spécification et la passer en `[~]` dans le TODO ; ne la cocher `[x]` qu'une fois ses critères d'acceptation remplis (essai sur un vrai Pi compris), puis la déplacer dans [docs/Todo-done.md](docs/Todo-done.md), à la même section (une action dont un sous-point reste ouvert reste dans le TODO). Les demandes notées par l'utilisateur dans `docs/Todo-ithem-for-todo.md` sont à traiter puis à retirer de ce fichier. États `[ ]`, `[~]`, `[!]` (bloqué, raison dite), `[x]` ; une action ouverte porte « Dépend de : » et ses critères d'acceptation (légende en tête du TODO, filtres du site dans `docs/todo-filter.js`).
+pi-appliance transforme un Raspberry Pi en appliance de Fog Computing : image Raspberry Pi OS + Docker + couche produit (console `/pi-appliance`, marketplace, Traefik, exposition sur internet). Le produit visé est décrit dans [docs/specification.md](docs/specification.md), l'avancement dans [docs/todo/TODO.md](docs/todo/TODO.md) : les lire avant toute modification fonctionnelle et les mettre à jour dans le même changement. La spécification est marquée « cible » tant que le code n'existe pas : quand une fonction est réalisée, le dire dans la spécification et la passer en `[~]` dans le TODO ; ne la cocher `[x]` qu'une fois ses critères d'acceptation remplis (essai sur un vrai Pi compris), puis la déplacer dans [docs/todo/Todo-done.md](docs/todo/Todo-done.md), à la même section (une action dont un sous-point reste ouvert reste dans le TODO). Les demandes notées par l'utilisateur dans `docs/todo/Todo-ithem-for-todo.md` sont à traiter puis à retirer de ce fichier. États `[ ]`, `[~]`, `[!]` (bloqué, raison dite), `[x]` ; une action ouverte porte « Dépend de : » et ses critères d'acceptation (légende en tête du TODO, filtres du site dans `docs/todo/todo-filter.js`).
 
 Public visé : le grand public (spécification 1.1). Tout se fait depuis la console, sans ligne de commande ; les écrans parlent en langage courant, sans jargon technique.
 
@@ -36,12 +36,12 @@ Ne jamais versionner de secret (mot de passe Wi-Fi, clé SSH, jeton DNS, mot de 
     ```
 - **`spec-sync`** :
   - référence : `docs/specification.md`, en français, qui fait foi ; pas de traduction pour l'instant ;
-  - évolutions non implémentées : `docs/TODO.md`, section 15 « Questions ouvertes » et section 16 « Ordre de construction » ;
+  - évolutions non implémentées : `docs/todo/TODO.md`, section 15 « Questions ouvertes » et section 16 « Ordre de construction » ;
   - schéma Mermaid et choix techniques : section 10 ; arborescence : section 12 et README.
 - **`todo`** :
-  - TODO : `docs/TODO.md` ; actions réalisées : `docs/Todo-done.md` ; boîte de réception : `docs/Todo-ithem-for-todo.md` ;
+  - TODO : `docs/todo/TODO.md` ; actions réalisées : `docs/todo/Todo-done.md` ; boîte de réception : `docs/todo/Todo-ithem-for-todo.md` ;
   - spécification : `docs/specification.md` ;
-  - filtres : oui (site GitHub Pages, `docs/todo-filter.js`) ;
+  - filtres : oui (site GitHub Pages, `docs/todo/todo-filter.js`) ;
   - lots : tableau « Lots » en tête du TODO, réalisés par l'agent `todo-lot` (`.claude/agents/todo-lot.md`, lien vers le sous-module) ; branche de push : celle de la session, puis `main` (choix du 2026-11-23 ci-dessous ; aussi `master` tant que la branche par défaut sur GitHub n'est pas `main`, TODO-0.9).
 - **Tests** : `go vet ./... && go test ./...` ; binaire du Pi : `GOOS=linux GOARCH=arm64 go build ./cmd/pi-appliance`.
 - **`release`** :

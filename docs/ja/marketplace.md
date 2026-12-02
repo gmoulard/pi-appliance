@@ -45,7 +45,7 @@ marketplace には、pi-appliance のコンソールからインストールし�
 
 データベース：PostgreSQL を Web インターフェース Adminer とともに利用できます。MongoDB（Pi 5 のみ）、Redis、MSSQL（Pi 用のイメージなし）、SQLite（単なるファイル）は単独では提供しません。[仕様]({{ '/specification.html' | relative_url }})（フランス語）の 6.3 節を参照してください。
 
-Etherpad の公開共有リンクも予定している改善です。進捗は[ロードマップ]({{ '/TODO.html' | relative_url }})（フランス語）をご覧ください。
+Etherpad の公開共有リンクも予定している改善です。進捗は[ロードマップ]({{ '/todo/TODO.html' | relative_url }})（フランス語）をご覧ください。
 
 ## アプリケーションの追加：誰でも貢献できます
 
@@ -121,5 +121,5 @@ go test ./...
 
 - [marketplace のソースコード](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [マニフェストの仕様]({{ '/specification.html' | relative_url }})（フランス語）
-- [ロードマップ]({{ '/TODO.html' | relative_url }})（フランス語）
+- [ロードマップ]({{ '/todo/TODO.html' | relative_url }})（フランス語）
 - [pi-appliance リポジトリ](https://github.com/gmoulard/pi-appliance)：fork から pull request を作成して、貢献を提案してください。

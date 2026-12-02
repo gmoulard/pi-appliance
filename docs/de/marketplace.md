@@ -45,7 +45,7 @@ Diese Anwendungen lassen sich noch nicht über den Marketplace installieren. Die
 
 Datenbanken: PostgreSQL ist verfügbar, mit der Weboberfläche Adminer. MongoDB (nur Pi 5), Redis, MSSQL (kein Image für den Pi) und SQLite (eine einfache Datei) werden nicht einzeln angeboten: siehe die [Spezifikation]({{ '/specification.html' | relative_url }}) (auf Französisch), Abschnitt 6.3.
 
-Öffentliche Freigabelinks für Etherpad sind ebenfalls eine geplante Verbesserung. Den Stand finden Sie im [Fahrplan]({{ '/TODO.html' | relative_url }}) (auf Französisch).
+Öffentliche Freigabelinks für Etherpad sind ebenfalls eine geplante Verbesserung. Den Stand finden Sie im [Fahrplan]({{ '/todo/TODO.html' | relative_url }}) (auf Französisch).
 
 ## Eine Anwendung hinzufügen: Jeder kann mitmachen
 
@@ -121,5 +121,5 @@ Die Tests prüfen vor allem, ob die Manifeste gültig sind, ob die Images eine f
 
 - [Quellcode des Marketplace](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [Spezifikation der Manifeste]({{ '/specification.html' | relative_url }}) (auf Französisch)
-- [Fahrplan]({{ '/TODO.html' | relative_url }}) (auf Französisch)
+- [Fahrplan]({{ '/todo/TODO.html' | relative_url }}) (auf Französisch)
 - [pi-appliance-Repository](https://github.com/gmoulard/pi-appliance): Öffnen Sie einen Pull-Request aus Ihrem Fork, um Ihren Beitrag vorzuschlagen.

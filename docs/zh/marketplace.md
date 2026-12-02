@@ -45,7 +45,7 @@ marketplace 汇集了可以在 pi-appliance 控制台中安装和管理的应用
 
 数据库：已提供 PostgreSQL，并带有 Adminer 网页界面。MongoDB（仅 Pi 5）、Redis、MSSQL（没有适用于 Pi 的镜像）和 SQLite（一个简单的文件）不单独提供：见[规格说明]({{ '/specification.html' | relative_url }})（法文）第 6.3 节。
 
-Etherpad 的公开分享链接也是计划中的改进。请查看[路线图]({{ '/TODO.html' | relative_url }})（法文）了解进展。
+Etherpad 的公开分享链接也是计划中的改进。请查看[路线图]({{ '/todo/TODO.html' | relative_url }})（法文）了解进展。
 
 ## 添加应用：人人都可以贡献
 
@@ -121,5 +121,5 @@ go test ./...
 
 - [marketplace 的源代码](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [清单的规格说明]({{ '/specification.html' | relative_url }})（法文）
-- [路线图]({{ '/TODO.html' | relative_url }})（法文）
+- [路线图]({{ '/todo/TODO.html' | relative_url }})（法文）
 - [pi-appliance 仓库](https://github.com/gmoulard/pi-appliance)：从您的 fork 提交 pull request 来提出您的贡献。

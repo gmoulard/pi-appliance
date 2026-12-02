@@ -1,6 +1,6 @@
 # Spécification de pi-appliance
 
-> **Statut : cible.** Ce document décrit le produit visé. Presque rien n'est encore implémenté : l'état réel et l'avancement sont dans [TODO.md](TODO.md). Une section ne passe de « cible » à « réalisé » que lorsque le code correspondant existe.
+> **Statut : cible.** Ce document décrit le produit visé. Presque rien n'est encore implémenté : l'état réel et l'avancement sont dans [TODO.md](todo/TODO.md). Une section ne passe de « cible » à « réalisé » que lorsque le code correspondant existe.
 
 ## 1. Objet
 

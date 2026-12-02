@@ -45,7 +45,7 @@ pi-appliance, ce sont trois parties qui portent le même nom :
 - L'[envoi des e-mails](#envoi-des-e-mails) par votre propre boîte e-mail (Gmail, OVH, Free, Orange…), et la [double authentification](#double-authentification) par un code reçu par e-mail ou par une application du téléphone, proposée à chaque nouveau compte, et les [alertes par e-mail](#alertes-par-e-mail) aux administrateurs ; pas encore essayés sur un vrai Pi.
 - La restauration de l'appliance entière sur une nouvelle carte SD depuis la mise en route (« Remettre une sauvegarde », depuis le disque USB de sauvegarde seulement) : le Pi reprend le nom du Pi sauvegardé, donc la même adresse `<nom>.local`.
 
-Ces fonctions sont présentes dans le code, mais restent à valider sur du matériel réel. La liste des essais restants est dans la page [Avancement](TODO.html).
+Ces fonctions sont présentes dans le code, mais restent à valider sur du matériel réel. La liste des essais restants est dans la page [Avancement](todo/TODO.html).
 
 ## Ce qui n'est pas encore disponible {#pas-encore-disponible}
 
@@ -408,5 +408,5 @@ Pour construire l'image système, utiliser le workflow [Image](https://github.co
 - [Essais avec plusieurs Pi](essais-plusieurs-pi.html) : procédure technique pour essayer plusieurs Pi dans une maison, et des Pi dans d'autres maisons joints depuis internet.
 - [Marketplace](marketplace.html) : catalogue actuel, applications envisagées et guide de contribution.
 - [Spécification](specification.html) : fonctionnement visé par le projet.
-- [Avancement](TODO.html) : fonctions réalisées et essais restants.
+- [Avancement](todo/TODO.html) : fonctions réalisées et essais restants.
 - [Code source](https://github.com/gmoulard/pi-appliance) : dépôt et workflows.

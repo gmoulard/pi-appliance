@@ -45,7 +45,7 @@ Bu uygulamalar henüz marketplace'ten kurulamıyor. Liste aynı JSON kataloğund
 
 Veritabanları: PostgreSQL, Adminer web arayüzüyle birlikte kullanılabilir. MongoDB (yalnızca Pi 5), Redis, MSSQL (Pi için imaj yok) ve SQLite (basit bir dosya) tek başına sunulmaz: bkz. [şartname]({{ '/specification.html' | relative_url }}) (Fransızca), bölüm 6.3.
 
-Etherpad için herkese açık paylaşım bağlantıları da planlanan bir iyileştirmedir. İlerlemesini görmek için [yol haritasına]({{ '/TODO.html' | relative_url }}) (Fransızca) bakın.
+Etherpad için herkese açık paylaşım bağlantıları da planlanan bir iyileştirmedir. İlerlemesini görmek için [yol haritasına]({{ '/todo/TODO.html' | relative_url }}) (Fransızca) bakın.
 
 ## Uygulama eklemek: herkes katkıda bulunabilir
 
@@ -121,5 +121,5 @@ Ardından uygulamanın açıklaması, gereken kaynaklar, test adımları ve bili
 
 - [Marketplace'in kaynak kodu](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [Manifestlerin şartnamesi]({{ '/specification.html' | relative_url }}) (Fransızca)
-- [Yol haritası]({{ '/TODO.html' | relative_url }}) (Fransızca)
+- [Yol haritası]({{ '/todo/TODO.html' | relative_url }}) (Fransızca)
 - [pi-appliance deposu](https://github.com/gmoulard/pi-appliance): katkınızı önermek için fork'unuzdan bir pull request açın.

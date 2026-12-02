@@ -6,7 +6,7 @@ Tout le monde peut participer : signaler un problème, proposer une idée, corri
 
 1. Ouvrez une demande (« issue ») sur [GitHub](https://github.com/gmoulard/pi-appliance/issues) pour décrire le problème ou l'idée.
 2. Copiez le dépôt (« fork »), faites vos modifications sur une branche, puis ouvrez une demande de fusion (« pull request ») vers le dépôt officiel.
-3. Lisez d'abord [`CLAUDE.md`](CLAUDE.md) (règles du code, en-tête de licence, tests), la [spécification](docs/specification.md) et l'[avancement](docs/TODO.md).
+3. Lisez d'abord [`CLAUDE.md`](CLAUDE.md) (règles du code, en-tête de licence, tests), la [spécification](docs/specification.md) et l'[avancement](docs/todo/TODO.md).
 
 La licence ([`LICENSE`](LICENSE), CC BY-NC-ND 4.0 avec des permissions supplémentaires) vous permet de publier une version modifiée **uniquement pour la proposer au dépôt officiel**. Elle ne vous permet pas de la diffuser pour un autre usage.
 

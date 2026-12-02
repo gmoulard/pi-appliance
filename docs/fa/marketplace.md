@@ -45,7 +45,7 @@ marketplace برنامه‌هایی را گرد هم می‌آورد که می�
 
 پایگاه‌های داده: PostgreSQL همراه با رابط وب Adminer در دسترس است. MongoDB (فقط Pi 5)، Redis، MSSQL (بدون ایمیج برای Pi) و SQLite (یک فایل ساده) به‌تنهایی پیشنهاد نمی‌شوند: نگاه کنید به [مشخصات]({{ '/specification.html' | relative_url }}) (به فرانسوی)، بخش 6.3.
 
-پیوندهای اشتراک‌گذاری عمومی Etherpad هم بهبودی پیش‌بینی‌شده است. برای پیگیری پیشرفت آن، [نقشهٔ راه]({{ '/TODO.html' | relative_url }}) (به فرانسوی) را ببینید.
+پیوندهای اشتراک‌گذاری عمومی Etherpad هم بهبودی پیش‌بینی‌شده است. برای پیگیری پیشرفت آن، [نقشهٔ راه]({{ '/todo/TODO.html' | relative_url }}) (به فرانسوی) را ببینید.
 
 ## افزودن برنامه: همه می‌توانند مشارکت کنند
 
@@ -121,5 +121,5 @@ go test ./...
 
 - [کد منبع marketplace](https://github.com/gmoulard/pi-appliance/tree/main/marketplace)
 - [مشخصات مانیفست‌ها]({{ '/specification.html' | relative_url }}) (به فرانسوی)
-- [نقشهٔ راه]({{ '/TODO.html' | relative_url }}) (به فرانسوی)
+- [نقشهٔ راه]({{ '/todo/TODO.html' | relative_url }}) (به فرانسوی)
 - [مخزن pi-appliance](https://github.com/gmoulard/pi-appliance): برای پیشنهاد مشارکت خود، از fork خودتان یک pull request باز کنید.
