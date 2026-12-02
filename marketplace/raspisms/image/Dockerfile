@@ -35,7 +35,7 @@ RUN git clone --depth 1 --branch "$RASPISMS_VERSION" https://github.com/Raspbian
  && echo 'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-enabled/pi-appliance.conf \
  && printf '<Directory /var/www/html>\n  AllowOverride All\n</Directory>\n' >> /etc/apache2/conf-enabled/pi-appliance.conf
 
-COPY entrypoint.sh /usr/local/bin/pi-appliance-raspisms
+COPY --chmod=755 entrypoint.sh /usr/local/bin/pi-appliance-raspisms
 
 VOLUME /var/www/html/data
 
