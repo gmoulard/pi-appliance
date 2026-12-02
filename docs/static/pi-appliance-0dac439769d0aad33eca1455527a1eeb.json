@@ -293,6 +293,48 @@
       "compose": "x-pi-appliance:\n  name: PostgreSQL\n  description: Une base de données pour vos tableaux, projets et applications, que vous consultez et modifiez depuis votre navigateur.\n  icon: M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3zM4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3\n  category: Données\n  license: PostgreSQL\n  subdomain: base\n  service: adminer\n  port: 8080\n  memory_mb: 256\n  disk_mb: 1024\n  login: application\n  access: home\n  parameters:\n    - name: POSTGRES_PASSWORD\n      label: Mot de passe de la base (utilisateur postgres)\n      generate: true\n\nservices:\n  # La base n'est pas publiée par Traefik : elle n'est joignable que par\n  # l'interface web (Adminer) et, au besoin, par un port ouvert dans les\n  # réglages avancés de la console (5432).\n  db:\n    image: postgres:18-alpine\n    restart: unless-stopped\n    environment:\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}\n    # À partir de PostgreSQL 18, le volume se monte sur /var/lib/postgresql\n    # (les données vont dans 18/docker) : un changement de version majeure\n    # demandera une migration (pg_upgrade), pas un simple changement d'image.\n    volumes:\n      - data:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]\n      interval: 10s\n      timeout: 5s\n      retries: 6\n\n  # Interface web officielle Adminer : choisir « PostgreSQL » comme système,\n  # serveur « db », utilisateur « postgres » et le mot de passe généré.\n  adminer:\n    image: adminer:5\n    restart: unless-stopped\n    # Écoute en IPv4 : la commande de l'image écoute sur [::], qui échoue\n    # quand IPv6 est coupé (noyau sans IPv6, ipv6.disable=1) ; Adminer\n    # redémarre alors en boucle et Traefik ne trouve plus le service.\n    command: [\"php\", \"-S\", \"0.0.0.0:8080\", \"-t\", \"/var/www/html\"]\n    depends_on:\n      db:\n        condition: service_healthy\n    environment:\n      ADMINER_DEFAULT_SERVER: db\n\nvolumes:\n  data:\n"
     },
     {
+      "id": "raspisms",
+      "name": "RaspiSMS",
+      "description": "Envoyer et recevoir des SMS depuis le navigateur (messages programmés, contacts et groupes, réponses), par un fournisseur comme OVH ou Twilio, ou par un téléphone Android qui sert de relais. Les SMS envoyés par un fournisseur sont facturés par lui.",
+      "icon": "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+      "category": "Communication",
+      "tags": [
+        "maison",
+        "collaboration"
+      ],
+      "license": "GPL-3.0-or-later",
+      "subdomain": "sms",
+      "memory_mb": 768,
+      "disk_mb": 1536,
+      "login": "application",
+      "access": "users",
+      "parameters": [
+        {
+          "name": "RASPISMS_ADMIN_PASSWORD",
+          "label": "Mot de passe de l'administrateur de RaspiSMS (adresse e-mail admin@pi-appliance.local)",
+          "generate": true
+        },
+        {
+          "name": "APP_SECRET",
+          "label": "",
+          "generate": true
+        },
+        {
+          "name": "DB_PASSWORD",
+          "label": "",
+          "generate": true
+        },
+        {
+          "name": "DB_ROOT_PASSWORD",
+          "label": "",
+          "generate": true
+        }
+      ],
+      "site_files": false,
+      "web": true,
+      "compose": "x-pi-appliance:\n  name: RaspiSMS\n  description: Envoyer et recevoir des SMS depuis le navigateur (messages programmés, contacts et groupes, réponses), par un fournisseur comme OVH ou Twilio, ou par un téléphone Android qui sert de relais. Les SMS envoyés par un fournisseur sont facturés par lui.\n  icon: M4 5h16v11H9l-5 4zM8 9h8M8 12h5\n  category: Communication\n  license: GPL-3.0-or-later\n  subdomain: sms\n  service: app\n  port: 80\n  memory_mb: 768\n  disk_mb: 1536\n  login: application\n  access: users\n  parameters:\n    - name: RASPISMS_ADMIN_PASSWORD\n      label: Mot de passe de l'administrateur de RaspiSMS (adresse e-mail admin@pi-appliance.local)\n      generate: true\n    - name: APP_SECRET\n      generate: true\n    - name: DB_PASSWORD\n      generate: true\n    - name: DB_ROOT_PASSWORD\n      generate: true\n\nservices:\n  # Même image MariaDB que WordPress et Nextcloud : ses couches ne sont\n  # qu'une fois sur le Pi.\n  db:\n    image: mariadb:11.4\n    restart: unless-stopped\n    environment:\n      MARIADB_DATABASE: raspisms\n      MARIADB_USER: raspisms\n      MARIADB_PASSWORD: ${DB_PASSWORD}\n      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}\n    volumes:\n      - db:/var/lib/mysql\n    healthcheck:\n      test: [\"CMD\", \"healthcheck.sh\", \"--connect\", \"--innodb_initialized\"]\n      interval: 10s\n      timeout: 5s\n      retries: 30\n\n  # Image construite par le projet (marketplace/raspisms/image/, workflow\n  # « RaspiSMS ») : RaspiSMS n'en publie pas. Au démarrage, elle crée les\n  # tables, le compte administrateur s'il manque (le premier visiteur ne peut\n  # pas le prendre) et lance les tâches d'envoi et de réception.\n  app:\n    image: ghcr.io/gmoulard/pi-appliance-raspisms:3.9.5\n    restart: unless-stopped\n    depends_on:\n      db:\n        condition: service_healthy\n    environment:\n      DATABASE_HOST: db\n      DATABASE_NAME: raspisms\n      DATABASE_USER: raspisms\n      DATABASE_PASSWORD: ${DB_PASSWORD}\n      APP_SECRET: ${APP_SECRET}\n      ADMIN_EMAIL: admin@pi-appliance.local\n      ADMIN_PASSWORD: ${RASPISMS_ADMIN_PASSWORD}\n      PI_SMTP_HOST: ${PI_SMTP_HOST:-}\n      PI_SMTP_PORT: ${PI_SMTP_PORT:-25}\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-fs\", \"-o\", \"/dev/null\", \"http://localhost/\"]\n      interval: 10s\n      timeout: 5s\n      retries: 3\n      start_period: 5m\n      start_interval: 5s\n    volumes:\n      - data:/var/www/html/data\n\nvolumes:\n  db:\n  data:\n"
+    },
+    {
       "id": "astro",
       "name": "Site Astro",
       "description": "Un site moderne construit avec Astro. Déposez le projet (package.json et src) : il est reconstruit tout seul.",

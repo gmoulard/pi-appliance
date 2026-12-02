@@ -48,6 +48,7 @@ catalogue:
     "Maison": "家庭"
     "Données": "データ"
     "Automatisation": "自動化"
+    "Communication": "コミュニケーション"
 accueil:
   titre: "pi-appliance — あなたのサーバーを、自宅に"
   description: "pi-appliance は Raspberry Pi を、自宅でもインターネットでも使える個人サーバーにします。イメージ、コンソール、モバイルアプリがひとつに。実験版です。"

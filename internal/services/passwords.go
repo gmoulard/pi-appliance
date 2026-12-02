@@ -70,6 +70,11 @@ settings.CONF_PATH = "/etc/motioneye"
 settings.MEDIA_PATH = "/var/lib/motioneye"
 settings.config_file = "/etc/motioneye/motioneye.conf"
 getattr(config, sys.argv[1])(os.environ[sys.argv[2]])`
+	raspismsPassword = `$db = new PDO("mysql:host=" . getenv("DATABASE_HOST") . ";dbname=" . getenv("DATABASE_NAME"), getenv("DATABASE_USER"), getenv("DATABASE_PASSWORD"));
+$update = $db->prepare("UPDATE user SET password = ? WHERE email = ?");
+$update->execute([password_hash(getenv("ADMIN_PASSWORD"), PASSWORD_DEFAULT), getenv("ADMIN_EMAIL")]);
+if ($update->rowCount() !== 1) { fwrite(STDERR, "compte administrateur absent de RaspiSMS
+"); exit(1); }`
 )
 
 var passwordChanges = map[string]passwordChange{
@@ -86,6 +91,7 @@ var passwordChanges = map[string]passwordChange{
 	"MOTIONEYE_ADMIN_PASSWORD": {exec: []string{"motioneye", "python3", "-c", motioneyePassword, "set_admin_password", "MOTIONEYE_ADMIN_PASSWORD"}, restart: "motioneye"},
 	"MOTIONEYE_VIEW_PASSWORD":  {exec: []string{"motioneye", "python3", "-c", motioneyePassword, "set_normal_password", "MOTIONEYE_VIEW_PASSWORD"}, restart: "motioneye"},
 	"PORTAINER_ADMIN_PASSWORD": {portainer: true},
+	"RASPISMS_ADMIN_PASSWORD":  {exec: []string{"app", "php", "-r", raspismsPassword}},
 }
 
 // ErrPasswordKept : le nouveau mot de passe n'a pas pu être pris, l'ancien est remis.

@@ -49,6 +49,7 @@ catalogue:
     "Maison": "خانه"
     "Données": "داده‌ها"
     "Automatisation": "خودکارسازی"
+    "Communication": "ارتباطات"
 accueil:
   titre: "pi-appliance — سرور شما، در خانه"
   description: "pi-appliance یک Raspberry Pi را به سرور شخصی تبدیل می‌کند، در خانه و روی اینترنت: یک ایمیج، یک کنسول، یک برنامهٔ موبایل. نسخهٔ آزمایشی."

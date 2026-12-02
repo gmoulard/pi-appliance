@@ -1,0 +1,77 @@
+x-pi-appliance:
+  name: RaspiSMS
+  description: Envoyer et recevoir des SMS depuis le navigateur (messages programmés, contacts et groupes, réponses), par un fournisseur comme OVH ou Twilio, ou par un téléphone Android qui sert de relais. Les SMS envoyés par un fournisseur sont facturés par lui.
+  icon: M4 5h16v11H9l-5 4zM8 9h8M8 12h5
+  category: Communication
+  tags: [maison, collaboration]
+  license: GPL-3.0-or-later
+  subdomain: sms
+  service: app
+  port: 80
+  memory_mb: 768
+  disk_mb: 1536
+  login: application
+  access: users
+  parameters:
+    - name: RASPISMS_ADMIN_PASSWORD
+      label: Mot de passe de l'administrateur de RaspiSMS (adresse e-mail admin@pi-appliance.local)
+      generate: true
+    - name: APP_SECRET
+      generate: true
+    - name: DB_PASSWORD
+      generate: true
+    - name: DB_ROOT_PASSWORD
+      generate: true
+
+services:
+  # Même image MariaDB que WordPress et Nextcloud : ses couches ne sont
+  # qu'une fois sur le Pi.
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: raspisms
+      MARIADB_USER: raspisms
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Image construite par le projet (marketplace/raspisms/image/, workflow
+  # « RaspiSMS ») : RaspiSMS n'en publie pas. Au démarrage, elle crée les
+  # tables, le compte administrateur s'il manque (le premier visiteur ne peut
+  # pas le prendre) et lance les tâches d'envoi et de réception.
+  app:
+    image: ghcr.io/gmoulard/pi-appliance-raspisms:3.9.5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: raspisms
+      DATABASE_USER: raspisms
+      DATABASE_PASSWORD: ${DB_PASSWORD}
+      APP_SECRET: ${APP_SECRET}
+      ADMIN_EMAIL: admin@pi-appliance.local
+      ADMIN_PASSWORD: ${RASPISMS_ADMIN_PASSWORD}
+      PI_SMTP_HOST: ${PI_SMTP_HOST:-}
+      PI_SMTP_PORT: ${PI_SMTP_PORT:-25}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 5s
+    volumes:
+      - data:/var/www/html/data
+
+volumes:
+  db:
+  data:

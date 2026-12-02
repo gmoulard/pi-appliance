@@ -48,6 +48,7 @@ catalogue:
     "Maison": "家居"
     "Données": "数据"
     "Automatisation": "自动化"
+    "Communication": "通讯"
 accueil:
   titre: "pi-appliance — 您的服务器，就在家里"
   description: "pi-appliance 把一台 Raspberry Pi 变成个人服务器，在家中也在互联网上：一个镜像、一个控制台、一个手机应用。实验版本。"

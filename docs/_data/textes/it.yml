@@ -49,6 +49,7 @@ catalogue:
     "Maison": "Casa"
     "Données": "Dati"
     "Automatisation": "Automazione"
+    "Communication": "Comunicazione"
 accueil:
   titre: "pi-appliance — il suo server, a casa"
   description: "pi-appliance trasforma un Raspberry Pi in un server personale, a casa e su internet: un'immagine, una console, un'app mobile. Versione sperimentale."

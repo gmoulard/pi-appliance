@@ -49,6 +49,7 @@ catalogue:
     "Maison": "المنزل"
     "Données": "البيانات"
     "Automatisation": "الأتمتة"
+    "Communication": "تواصل"
 accueil:
   titre: "pi-appliance — خادمك، في منزلك"
   description: "يحوّل pi-appliance جهاز Raspberry Pi إلى خادم شخصي، في المنزل وعلى الإنترنت: صورة نظام واحدة، ووحدة تحكم واحدة، وتطبيق هاتف واحد. إصدار تجريبي."

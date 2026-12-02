@@ -49,6 +49,7 @@ catalogue:
     "Maison": "Ev"
     "Données": "Veriler"
     "Automatisation": "Otomasyon"
+    "Communication": "İletişim"
 accueil:
   titre: "pi-appliance — sunucunuz, evinizde"
   description: "pi-appliance bir Raspberry Pi'yi evde ve internette kişisel bir sunucuya dönüştürür: bir imaj, bir konsol, bir mobil uygulama. Deneysel sürüm."
