@@ -83,8 +83,3 @@ accueil:
   adresse_exemple: "adiniz"
   reserver: "Bu adresi ayırın"
   reserver_note: "Adres ayırma, projenin ilerideki bir aşamasında planlanmıştır."
-  telecharger: "İmajı indirin"
-  telecharger_valide: "İmaj Raspberry Pi 3 B+ ve Raspberry Pi 4 üzerinde doğrulanmıştır."
-  telecharger_texte: "Bu hâlâ garantisiz, deneysel bir sürümdür: önemli dosyalarınızın bir kopyasını saklayın. Kurulum sayfası, dosyanın nasıl doğrulanacağını ve imajın nasıl yazılacağını açıklar. Zaten kurulu bir Pi konsoldan güncellenir (“Pi'm”, “Güncellemeler”). En son sürümün imajı yoksa (yalnızca temelin güncellemesi), sayfası en son imajın bağlantısını verir."
-  telecharger_bouton: "En son sürümü indirin"
-  telecharger_instructions: "Kurulum talimatlarını okuyun"

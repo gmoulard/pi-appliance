@@ -887,7 +887,7 @@ Les prototypes cités dans ce document (`all-pi/`, `linux-tool/`, `docker-apache
 **Réalisé** : chaque page se termine par un pied de page qui donne le dépôt du projet, la dernière version (étiquette `v…`) et sa date, le commit dont le site est construit (lien vers GitHub) et la date de ce commit, en toutes lettres et à l'heure de Paris, et « Code public, licence CC BY-NC-ND 4.0 », lien vers `LICENSE` (TODO-5.21). GitHub Pages fournit le commit à la construction ; la page lit ensuite la version et les dates dans l'API GitHub, et garde le texte de la construction sans réseau.
 
 - **Présentation** : ce qu'est pi-appliance, pour qui, captures d'écran.
-- **Téléchargement** : l'image, sa somme de contrôle et le guide de flashage.
+- **Téléchargement** : l'image, sa somme de contrôle et le guide de flashage, dans les premières lignes du [guide](guide-utilisateur.md) avec le socle et l'application mobile (réalisé ; l'accueil n'a plus de bloc « Télécharger l'image », demande de l'utilisateur du 2026-12-02 ; liens de l'image à changer à chaque nouvelle image).
 - **Documentation** : guide utilisateur pas à pas, FAQ, catalogue des applications.
 - **Inscription** : réservation d'une adresse `<nom>.pi-appliance.com`.
 - **Application mobile** : lien vers `https://app.pi-appliance.com` dans le menu et le pied de page (réalisé ; application décrite en 5.2).

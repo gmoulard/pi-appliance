@@ -83,8 +83,3 @@ accueil:
   adresse_exemple: "su-nombre"
   reserver: "Reservar esta dirección"
   reserver_note: "La reserva de direcciones está prevista en una etapa posterior del proyecto."
-  telecharger: "Descargar la imagen"
-  telecharger_valide: "La imagen está validada en Raspberry Pi 3 B+ y Raspberry Pi 4."
-  telecharger_texte: "Todavía es una versión experimental, sin garantía: guarde una copia de sus archivos importantes. La página de instalación explica cómo comprobar el archivo y grabar la imagen. Una Pi ya instalada se actualiza desde la consola («Mi Pi», «Actualizaciones»). Si la última versión no tiene imagen (actualización solo de la base), su página da el enlace de la última imagen."
-  telecharger_bouton: "Descargar la última versión"
-  telecharger_instructions: "Leer las instrucciones de instalación"

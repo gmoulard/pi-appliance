@@ -82,8 +82,3 @@ accueil:
   adresse_exemple: "your-name"
   reserver: "このアドレスを予約する"
   reserver_note: "アドレスの予約は、プロジェクトの後の段階で予定しています。"
-  telecharger: "イメージをダウンロード"
-  telecharger_valide: "イメージは Raspberry Pi 3 B+ と Raspberry Pi 4 で検証済みです。"
-  telecharger_texte: "これはまだ保証のない実験版です。大切なファイルはコピーを取っておいてください。インストールのページで、ファイルの確認方法とイメージの書き込み方法を説明しています。インストール済みの Pi はコンソールから更新できます（「マイ Pi」、「アップデート」）。最新バージョンにイメージがない場合（基盤のみの更新）、そのページに最新イメージへのリンクがあります。"
-  telecharger_bouton: "最新バージョンをダウンロード"
-  telecharger_instructions: "インストール手順を読む"

@@ -83,8 +83,3 @@ accueil:
   adresse_exemple: "uw-naam"
   reserver: "Dit adres reserveren"
   reserver_note: "Het reserveren van adressen is gepland voor een latere fase van het project."
-  telecharger: "De image downloaden"
-  telecharger_valide: "De image is gevalideerd op Raspberry Pi 3 B+ en Raspberry Pi 4."
-  telecharger_texte: "Dit is nog een experimentele versie, zonder garantie: bewaar een kopie van uw belangrijke bestanden. De installatiepagina legt uit hoe u het bestand controleert en de image flasht. Een Pi die al geïnstalleerd is, wordt bijgewerkt vanuit de console („Mijn Pi”, „Updates”). Heeft de nieuwste versie geen image (alleen een update van de basis), dan geeft de pagina ervan de link naar de nieuwste image."
-  telecharger_bouton: "De nieuwste versie downloaden"
-  telecharger_instructions: "De installatie-instructies lezen"

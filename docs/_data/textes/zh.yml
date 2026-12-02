@@ -82,8 +82,3 @@ accueil:
   adresse_exemple: "your-name"
   reserver: "预订此地址"
   reserver_note: "地址预订计划在项目的后续阶段推出。"
-  telecharger: "下载镜像"
-  telecharger_valide: "镜像已在 Raspberry Pi 3 B+ 和 Raspberry Pi 4 上验证。"
-  telecharger_texte: "这仍是一个实验版本，不提供任何保证：请保留重要文件的副本。安装页面说明了如何校验文件和写入镜像。已安装的 Pi 可在控制台中更新（“我的 Pi”、“更新”）。如果最新版本没有镜像（仅更新底座），其页面会给出最新镜像的链接。"
-  telecharger_bouton: "下载最新版本"
-  telecharger_instructions: "阅读安装说明"
