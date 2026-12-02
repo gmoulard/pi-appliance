@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strings"
 
 	"github.com/gmoulard/pi-appliance/internal/updates"
@@ -38,12 +39,13 @@ type Image struct {
 
 const imageSuffix = ".img.xz"
 
-// NE PAS prendre la dernière version tout court : les versions « socle seulement » n'ont pas d'image (workflow Image, image: false).
-func latestImage(releases []updates.Release, channel string) (Image, bool) {
-	var best Image
-	found := false
+// availableImages : les versions du canal qui ont une image, la plus récente en premier.
+// NE PAS prendre toutes les versions : les versions « socle seulement » n'ont pas d'image (workflow Image, image: false).
+func availableImages(releases []updates.Release, channel string) []Image {
+	var images []Image
+	seen := map[string]bool{}
 	for _, release := range releases {
-		if !release.Allowed(channel) {
+		if !release.Allowed(channel) || seen[release.Tag] {
 			continue
 		}
 		for _, asset := range release.Assets {
@@ -54,14 +56,21 @@ func latestImage(releases []updates.Release, channel string) (Image, bool) {
 			if !ok {
 				continue
 			}
-			if found && !updates.Newer(best.Version, release.Tag) {
-				continue
-			}
-			best = Image{Version: release.Tag, Name: asset.Name, URL: asset.URL, ChecksumURL: checksum.URL, CompressedSize: asset.Size}
-			found = true
+			images = append(images, Image{Version: release.Tag, Name: asset.Name, URL: asset.URL, ChecksumURL: checksum.URL, CompressedSize: asset.Size})
+			seen[release.Tag] = true
+			break
 		}
 	}
-	return best, found
+	sort.SliceStable(images, func(i, j int) bool { return updates.Newer(images[j].Version, images[i].Version) })
+	return images
+}
+
+func latestImage(releases []updates.Release, channel string) (Image, bool) {
+	images := availableImages(releases, channel)
+	if len(images) == 0 {
+		return Image{}, false
+	}
+	return images[0], true
 }
 
 func parseChecksum(data []byte, name string) (string, error) {

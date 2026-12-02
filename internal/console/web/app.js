@@ -2395,7 +2395,11 @@ const sdcardProgressBox = document.getElementById("sdcardProgressBox");
 const sdcardProgress = document.getElementById("sdcardProgress");
 const sdcardRefresh = document.getElementById("sdcardRefresh");
 const sdcardCancel = document.getElementById("sdcardCancel");
+const sdcardVersionField = document.getElementById("sdcardVersionField");
+const sdcardVersion = document.getElementById("sdcardVersion");
 let sdcardTimer = null;
+// Versions qui ont une image, la plus récente en premier (TODO-2.88).
+let sdcardImages = [];
 
 const SDCARD_REFUSED = {
   system: t("c'est le disque du système de ce Pi"),
@@ -2417,6 +2421,7 @@ const SDCARD_ERRORS = {
   cancelled: t("Copie annulée."),
   running: t("Une copie est déjà en cours."),
   "card-changed": t("La carte a changé depuis l'affichage de la liste : cherchez à nouveau."),
+  "unknown-version": t("Cette version n'est plus proposée : cherchez à nouveau."),
   interrupted: t("La copie de la carte a été interrompue : relancez-la."),
 };
 
@@ -2440,7 +2445,7 @@ async function writeSDCard(card, version) {
     return;
   }
   try {
-    await api("sdcard/write", jsonBody("POST", { device: card.device, model: card.model, size: card.size, erase: true }));
+    await api("sdcard/write", jsonBody("POST", { device: card.device, model: card.model, size: card.size, erase: true, version }));
     watchSDCard();
   } catch (error) {
     const code = error.body && error.body.code;
@@ -2460,6 +2465,7 @@ async function loadSDCard() {
   }
   sdcardBox.hidden = false;
   sdcardCards.replaceChildren();
+  sdcardVersionField.hidden = true;
   const job = status.job;
   const running = job && (job.state === "writing" || job.state === "verifying");
   sdcardProgressBox.hidden = !running;
@@ -2493,18 +2499,44 @@ async function loadSDCard() {
     sdcardState.textContent = interrupted + t("Aucune carte SD n'est branchée. Mettez la carte dans un lecteur de cartes branché sur un port USB du Pi, puis cherchez à nouveau.");
     return false;
   }
-  sdcardState.textContent = interrupted + t("Version copiée : pi-appliance {0}. Le nouveau Pi se mettra ensuite à jour depuis sa console. Choisissez la carte à préparer :", status.image.version);
-  sdcardCards.replaceChildren(...status.cards.map((card) => {
-    const item = element("li");
-    const button = element("button");
-    button.type = "button";
-    button.disabled = Boolean(card.refused);
-    button.append(element("span", cardName(card)), element("span", card.refused ? SDCARD_REFUSED[card.refused] || t("ne peut pas être préparée") : t("tout son contenu sera effacé"), "meta"));
-    button.addEventListener("click", () => writeSDCard(card, status.image.version));
-    item.append(button);
-    return item;
-  }));
+  showSDCardVersions(status.images && status.images.length ? status.images : [status.image]);
+  const showCards = () => {
+    const image = selectedSDCardImage();
+    sdcardState.textContent = interrupted + t("Version copiée : pi-appliance {0}. Le nouveau Pi se mettra ensuite à jour depuis sa console. Choisissez la carte à préparer :", image.version);
+    sdcardCards.replaceChildren(...status.cards.map((card) => {
+      const item = element("li");
+      const button = element("button");
+      button.type = "button";
+      // La liste des cartes est calculée pour la version la plus récente : une version plus ancienne peut être plus grande.
+      const refused = card.refused || (image.size > 0 && card.size < image.size ? "too-small" : "");
+      button.disabled = Boolean(refused);
+      button.append(element("span", cardName(card)), element("span", refused ? SDCARD_REFUSED[refused] || t("ne peut pas être préparée") : t("tout son contenu sera effacé"), "meta"));
+      button.addEventListener("click", () => writeSDCard(card, image.version));
+      item.append(button);
+      return item;
+    }));
+  };
+  sdcardVersion.onchange = showCards;
+  showCards();
   return false;
+}
+
+// showSDCardVersions : remplit la liste des versions en gardant le choix fait
+// (la liste est relue toutes les 2 secondes pendant une copie, et à chaque « Chercher à nouveau »).
+function showSDCardVersions(images) {
+  const chosen = sdcardVersion.value;
+  sdcardImages = images;
+  sdcardVersion.replaceChildren(...images.map((image, index) => {
+    const option = element("option", index === 0 ? t("{0} (la plus récente)", image.version) : image.version);
+    option.value = image.version;
+    return option;
+  }));
+  if (images.some((image) => image.version === chosen)) sdcardVersion.value = chosen;
+  sdcardVersionField.hidden = images.length < 2;
+}
+
+function selectedSDCardImage() {
+  return sdcardImages.find((image) => image.version === sdcardVersion.value) || sdcardImages[0];
 }
 
 sdcardRefresh.addEventListener("click", () => loadSDCard().catch(() => null));

@@ -37,7 +37,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-19 | Branche principale `main` | TODO-0.9 | aucun | [~] |
 | LOT-20 | Docker Compose libre : Rebuild, Source et `.env` | TODO-2.81, TODO-2.82, TODO-2.85 | LOT-8 | [~] |
 | LOT-21 | DNS chez OVH et DynDNS des Pi (sans DuckDNS) | TODO-3.19, TODO-3.20, TODO-3.21, TODO-3.2 | aucun (installation du service : LOT-1) | [~] |
-| LOT-22 | Préparer une carte SD depuis la console | TODO-2.83 | aucun | [~] |
+| LOT-22 | Préparer une carte SD depuis la console | TODO-2.83, TODO-2.88 | aucun | [~] |
 
 LOT-18 (installer un nouveau Pi par l'application, TODO-2.78 à TODO-2.80) a été retiré le 2026-11-26 avec ses actions ; son numéro n'est pas repris.
 
@@ -170,6 +170,8 @@ Code écrit dans `image/` et `system/` pour les cinq points ci-dessus (spécific
   - [!] Bloqué par : décision de l'utilisateur. Préréglage de la nouvelle carte (Wi-Fi de la maison, nom, langue) : pas fait, question ouverte (spécification 15).
   - [!] Bloqué par : décision de l'utilisateur. Disques USB non amovibles (SSD USB pour démarrer un Pi 4 ou 5 dessus) : refusés aujourd'hui ; question ouverte (spécification 15).
   - [ ] La copie n'est pas gardée si la console redémarre (mise à jour, panne) : la carte reste à moitié écrite sans message. Question ouverte (spécification 15).
+- [~] **TODO-2.88**: Préparer une carte SD : choisir la version à copier parmi les versions disponibles (spécification 4 ; demande de l'utilisateur relevée le 2026-12-02). Réalisé le 2026-12-02 : liste « Version à copier » dans la carte « Préparer une carte SD » de « Mon Pi », affichée dès que deux versions ont une image ; versions du canal des mises à jour du Pi qui ont une image `*.img.xz` et son `.sha256`, la plus récente en premier et choisie par défaut ; carte trop petite pour la version choisie refusée ; version absente ou hors canal refusée par l'API (`unknown-version`). `sdcard.availableImages`, `Manager.StartVersion`, champ `images` de `GET api/sdcard`, champ `version` de `POST api/sdcard/write` ; 3 phrases en 12 langues ; tests Go (`TestAvailableImages`, `TestWriteChosenVersion`). Pas encore essayé dans Chromium ni sur un vrai Pi. Dépend de : TODO-2.83.
+  - Critères d'acceptation : tests Go (liste triée, canal respecté, version inconnue refusée, copie de la version choisie) ; spécification 4 mise à jour ; textes dans les 12 langues ; sur un vrai Pi relié à internet, la liste montre les versions publiées avec une image, une version plus ancienne choisie est copiée et la carte démarre un autre Pi avec cette version.
 
 ### Marketplace (6)
 

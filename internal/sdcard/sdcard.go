@@ -51,6 +51,7 @@ const (
 	ErrCardChanged    = "card-changed"
 	ErrAlreadyRunning = "running"
 	ErrInterrupted    = "interrupted"
+	ErrUnknownVersion = "unknown-version"
 )
 
 type Failure struct {
@@ -81,10 +82,13 @@ type Job struct {
 	StartedAt string `json:"startedAt"`
 }
 
+// Status : Image est la version proposée par défaut (la plus récente), Images
+// toutes les versions du canal qui ont une image, la plus récente en premier.
 type Status struct {
-	Image *Image `json:"image"`
-	Cards []Card `json:"cards"`
-	Job   *Job   `json:"job"`
+	Image  *Image  `json:"image"`
+	Images []Image `json:"images"`
+	Cards  []Card  `json:"cards"`
+	Job    *Job    `json:"job"`
 }
 
 type Manager struct {
@@ -100,7 +104,7 @@ type Manager struct {
 	Logf       func(format string, args ...any)
 
 	mu           sync.Mutex
-	image        *Image
+	images       []Image
 	imageAt      time.Time
 	imageErr     error
 	imageChannel string
@@ -156,38 +160,54 @@ func (m *Manager) channel() string {
 	return updates.Stable
 }
 
-func (m *Manager) currentImage(ctx context.Context) (*Image, error) {
+// currentImages : versions qui ont une image, la plus récente en premier ; jamais vide sans erreur.
+func (m *Manager) currentImages(ctx context.Context) ([]Image, error) {
 	channel := m.channel()
 	m.mu.Lock()
-	cached, at, cachedErr, cachedChannel := m.image, m.imageAt, m.imageErr, m.imageChannel
+	cached, at, cachedErr, cachedChannel := m.images, m.imageAt, m.imageErr, m.imageChannel
 	m.mu.Unlock()
-	if cachedChannel == channel && ((cached != nil && time.Since(at) < time.Hour) || (cachedErr != nil && time.Since(at) < 5*time.Minute)) {
+	if cachedChannel == channel && ((len(cached) > 0 && time.Since(at) < time.Hour) || (cachedErr != nil && time.Since(at) < 5*time.Minute)) {
 		return cached, cachedErr
 	}
-	image, err := m.findImage(ctx, channel)
+	images, err := m.findImages(ctx, channel)
 	m.mu.Lock()
-	m.image, m.imageAt, m.imageErr, m.imageChannel = image, time.Now(), err, channel
+	m.images, m.imageAt, m.imageErr, m.imageChannel = images, time.Now(), err, channel
 	m.mu.Unlock()
-	return image, err
+	return images, err
 }
 
-func (m *Manager) findImage(ctx context.Context, channel string) (*Image, error) {
+func (m *Manager) findImages(ctx context.Context, channel string) ([]Image, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	releases, err := m.Releases.List(ctx)
 	if err != nil {
 		return nil, err
 	}
-	image, ok := latestImage(releases, channel)
-	if !ok {
+	images := availableImages(releases, channel)
+	if len(images) == 0 {
 		return nil, Failure{Code: ErrNoImage}
 	}
-	size, err := xzSize(ctx, m.client(), image.URL, image.CompressedSize)
-	if err != nil {
-		m.logf("carte SD : taille de l'image %s inconnue : %v", image.Name, err)
+	for i := range images {
+		size, err := xzSize(ctx, m.client(), images[i].URL, images[i].CompressedSize)
+		if err != nil {
+			m.logf("carte SD : taille de l'image %s inconnue : %v", images[i].Name, err)
+		}
+		images[i].Size = size
 	}
-	image.Size = size
-	return &image, nil
+	return images, nil
+}
+
+// chooseImage : la version demandée parmi celles qui ont une image ; vide : la plus récente.
+func chooseImage(images []Image, version string) (*Image, bool) {
+	if version == "" {
+		return &images[0], true
+	}
+	for i := range images {
+		if images[i].Version == version {
+			return &images[i], true
+		}
+	}
+	return nil, false
 }
 
 func (m *Manager) cards(ctx context.Context, imageSize int64) ([]Card, error) {
@@ -213,14 +233,16 @@ func (m *Manager) cards(ctx context.Context, imageSize int64) ([]Card, error) {
 
 func (m *Manager) Status(ctx context.Context) (Status, error) {
 	var status Status
-	image, err := m.currentImage(ctx)
+	images, err := m.currentImages(ctx)
 	if err != nil {
 		m.logf("carte SD : image introuvable : %v", err)
 	}
-	status.Image = image
 	var size int64
-	if image != nil {
-		size = image.Size
+	if len(images) > 0 {
+		latest := images[0]
+		status.Image = &latest
+		status.Images = append([]Image(nil), images...)
+		size = latest.Size
 	}
 	if status.Cards, err = m.cards(ctx, size); err != nil {
 		return Status{}, err
@@ -248,7 +270,14 @@ func (m *Manager) jobCopy() *Job {
 	return &job
 }
 
+// Start copie la version la plus récente qui a une image.
 func (m *Manager) Start(ctx context.Context, device, model string, size int64) error {
+	return m.StartVersion(ctx, device, model, size, "")
+}
+
+// StartVersion copie la version choisie (vide : la plus récente) ; une version
+// sans image ou hors du canal des mises à jour du Pi est refusée.
+func (m *Manager) StartVersion(ctx context.Context, device, model string, size int64, version string) error {
 	m.mu.Lock()
 	m.restoreLocked()
 	running := m.job != nil && (m.job.State == StateWriting || m.job.State == StateVerifying)
@@ -256,13 +285,17 @@ func (m *Manager) Start(ctx context.Context, device, model string, size int64) e
 	if running {
 		return Failure{Code: ErrAlreadyRunning}
 	}
-	image, err := m.currentImage(ctx)
+	images, err := m.currentImages(ctx)
 	if err != nil {
 		var failure Failure
 		if errors.As(err, &failure) {
 			return failure
 		}
 		return Failure{Code: ErrDownload}
+	}
+	image, ok := chooseImage(images, version)
+	if !ok {
+		return Failure{Code: ErrUnknownVersion}
 	}
 	cards, err := m.cards(ctx, image.Size)
 	if err != nil {

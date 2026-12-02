@@ -26,6 +26,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -119,6 +120,47 @@ func TestLatestImage(t *testing.T) {
 	}
 	if _, ok := latestImage(releases[:1], updates.Beta); ok {
 		t.Error("version sans image retenue")
+	}
+}
+
+func TestAvailableImages(t *testing.T) {
+	asset := func(name string) updates.Asset { return updates.Asset{Name: name, URL: "https://x/" + name, Size: 10} }
+	withImage := func(tag string) updates.Release {
+		return updates.Release{Tag: tag, Prerelease: strings.Contains(tag, "-"), Assets: []updates.Asset{asset("pi-appliance-" + tag + ".img.xz"), asset("pi-appliance-" + tag + ".img.xz.sha256")}}
+	}
+	releases := []updates.Release{
+		withImage("v0.1.9"),
+		{Tag: "v0.2.4", Assets: []updates.Asset{asset("pi-appliance-v0.2.4-arm64.tar.gz")}},
+		withImage("v0.2.3-beta.1"),
+		withImage("v0.2.0"),
+		withImage("v0.1.10"),
+		{Tag: "v0.3.0", Draft: true, Assets: withImage("v0.3.0").Assets},
+	}
+	versions := func(images []Image) []string {
+		var tags []string
+		for _, image := range images {
+			tags = append(tags, image.Version)
+		}
+		return tags
+	}
+	if got := versions(availableImages(releases, updates.Stable)); !slices.Equal(got, []string{"v0.2.0", "v0.1.10", "v0.1.9"}) {
+		t.Errorf("canal stable : %v", got)
+	}
+	if got := versions(availableImages(releases, updates.Beta)); !slices.Equal(got, []string{"v0.2.3-beta.1", "v0.2.0", "v0.1.10", "v0.1.9"}) {
+		t.Errorf("canal bêta : %v", got)
+	}
+	images := availableImages(releases, updates.Stable)
+	if image, ok := chooseImage(images, ""); !ok || image.Version != "v0.2.0" {
+		t.Errorf("version par défaut : %+v %v", image, ok)
+	}
+	if image, ok := chooseImage(images, "v0.1.9"); !ok || image.Version != "v0.1.9" {
+		t.Errorf("version choisie : %+v %v", image, ok)
+	}
+	if _, ok := chooseImage(images, "v0.2.3-beta.1"); ok {
+		t.Error("préversion acceptée sur le canal stable")
+	}
+	if _, ok := chooseImage(images, "v0.2.4"); ok {
+		t.Error("version sans image acceptée")
 	}
 }
 
@@ -394,6 +436,28 @@ func TestImageFollowsChannel(t *testing.T) {
 	status, err = f.manager.Status(context.Background())
 	if err != nil || status.Image == nil || status.Image.Version != "v0.3.0-beta.1" {
 		t.Fatalf("canal bêta : %+v %v", status.Image, err)
+	}
+}
+
+func TestWriteChosenVersion(t *testing.T) {
+	f := newFixture(t, 64<<20, func(real string) string { return real })
+	releases := f.manager.Releases.(fakeReleases)
+	// Même fichier sous une version plus ancienne : seule l'étiquette change.
+	older := updates.Release{Tag: "v0.1.9", Assets: releases[0].Assets}
+	f.manager.Releases = append(releases, older)
+	status, err := f.manager.Status(context.Background())
+	if err != nil || len(status.Images) != 2 || status.Images[0].Version != "v0.2.0" || status.Images[1].Version != "v0.1.9" || status.Image.Version != "v0.2.0" {
+		t.Fatalf("versions : %+v %v", status.Images, err)
+	}
+	var failure Failure
+	if err := f.manager.StartVersion(context.Background(), "/dev/sdz", "Generic Carte", 64<<20, "v9.9.9"); !errors.As(err, &failure) || failure.Code != ErrUnknownVersion {
+		t.Fatalf("version inconnue : %v", err)
+	}
+	if err := f.manager.StartVersion(context.Background(), "/dev/sdz", "Generic Carte", 64<<20, "v0.1.9"); err != nil {
+		t.Fatal(err)
+	}
+	if job := waitJob(t, f.manager); job.State != StateDone || job.Version != "v0.1.9" {
+		t.Fatalf("copie : %+v", job)
 	}
 }
 

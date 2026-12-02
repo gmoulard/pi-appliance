@@ -31,6 +31,9 @@ type SDCardWriteRequest struct {
 	Model  string `json:"model"`
 	Size   int64  `json:"size"`
 	Erase  bool   `json:"erase"`
+
+	// Version choisie dans la liste ; vide : la plus récente.
+	Version string `json:"version"`
 }
 
 var sdcardMessages = map[string]string{
@@ -38,6 +41,7 @@ var sdcardMessages = map[string]string{
 	sdcard.ErrDownload:       "Le téléchargement de l'image a échoué : vérifiez que le Pi est relié à internet.",
 	sdcard.ErrAlreadyRunning: "Une copie est déjà en cours.",
 	sdcard.ErrCardChanged:    "La carte a changé depuis l'affichage de la liste : cherchez à nouveau.",
+	sdcard.ErrUnknownVersion: "Cette version n'est plus proposée : cherchez à nouveau.",
 	"refused":                "Cette carte ne peut pas être préparée.",
 }
 
@@ -73,7 +77,7 @@ func (c *console) sdcardWrite(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Confirmez que tout le contenu de la carte sera effacé.")
 		return
 	}
-	err := c.SDCard.Start(r.Context(), request.Device, request.Model, request.Size)
+	err := c.SDCard.StartVersion(r.Context(), request.Device, request.Model, request.Size, request.Version)
 	var failure sdcard.Failure
 	switch {
 	case err == nil:
