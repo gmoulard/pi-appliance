@@ -15,10 +15,31 @@ package console
 
 import (
 	"regexp"
+	"slices"
 	"testing"
 
+	"github.com/gmoulard/pi-appliance/internal/services"
 	"github.com/gmoulard/pi-appliance/marketplace"
 )
+
+func TestCustomCategory(t *testing.T) {
+	f, _ := servicesFixture(t)
+	installedApp(t, f, "perso", services.CustomApp, services.AccessPublic, "services: {}")
+	installedApp(t, f, "www", "site-web", services.AccessPublic, "")
+	views := internetViews(t, f, f.admin(t))
+	if view := views["perso"]; view.Category != "Docker Custom" || !slices.Equal(view.Tags, []string{"docker-custom"}) {
+		t.Fatalf("Docker Compose libre : catégorie %q, étiquettes %v", view.Category, view.Tags)
+	}
+	if view := views["www"]; view.Category == "Docker Custom" || view.Category == "" || slices.Contains(view.Tags, "docker-custom") {
+		t.Fatalf("application du catalogue : catégorie %q, étiquettes %v", view.Category, view.Tags)
+	}
+	if marketplace.KnownTag(services.CustomTag) {
+		t.Fatal("docker-custom accepté dans un manifeste du catalogue")
+	}
+	if !regexp.MustCompile(`(?m)^  "docker-custom": "Docker Custom",$`).MatchString(readWeb(t, "app.js")) {
+		t.Fatal("docker-custom absent de TAG_LABELS (app.js)")
+	}
+}
 
 // Chaque étiquette de la marketplace a son libellé traduit dans app.js (TAG_LABELS).
 func TestTagLabels(t *testing.T) {

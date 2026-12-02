@@ -754,6 +754,7 @@ const TAG_LABELS = {
   administration: t("Administration"),
   reseau: t("Réseau"),
   maison: t("Maison"),
+  "docker-custom": "Docker Custom",
 };
 function labelList(labels) {
   const list = element("ul", undefined, "app-tags");

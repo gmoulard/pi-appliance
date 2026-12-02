@@ -157,7 +157,7 @@ func TestServiceTags(t *testing.T) {
 	for _, service := range listed.Services {
 		tags[service.Name] = strings.Join(service.Tags, ",")
 	}
-	if len(tags) != 2 || tags["perso"] != "" || tags["wiki"] == "" || strings.Contains(response.Body.String(), "tags_editable") {
+	if len(tags) != 2 || tags["perso"] != services.CustomTag || tags["wiki"] == "" || strings.Contains(response.Body.String(), "tags_editable") {
 		t.Fatalf("services %+v", listed.Services)
 	}
 }

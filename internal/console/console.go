@@ -824,7 +824,8 @@ type ServiceView struct {
 	// l'administrateur peut revoir sur la fiche (servicePasswords, TODO-2.86).
 	Passwords bool `json:"passwords,omitempty"`
 	// NE PAS lire les étiquettes dans instance.json : seulement celles du catalogue (TODO-5.28).
-	Tags []string `json:"tags,omitempty"`
+	Tags     []string `json:"tags,omitempty"`
+	Category string   `json:"category,omitempty"`
 }
 
 func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
@@ -849,7 +850,11 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		if app, ok := c.Catalog.Get(instance.App); ok {
 			view.UpdateAvailable = c.Services.UpdateAvailable(app, instance.Name)
 			view.Tags = app.Tags
+			view.Category = app.Category
 			view.Passwords = services.HasPasswords(app)
+		}
+		if instance.App == services.CustomApp {
+			view.Tags, view.Category = []string{services.CustomTag}, services.CustomCategory
 		}
 		views = append(views, view)
 	}

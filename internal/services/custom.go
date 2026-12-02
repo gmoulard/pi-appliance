@@ -33,6 +33,13 @@ import (
 // CustomApp : identifiant d'application des services installés hors marketplace.
 const CustomApp = "compose-libre"
 
+// NE PAS mettre CustomTag dans marketplace.Tags : une application du catalogue
+// ne doit pas pouvoir la prendre (TODO-2.87).
+const (
+	CustomTag      = "docker-custom"
+	CustomCategory = "Docker Custom"
+)
+
 // Unsupported : avertissement de tout service installé hors marketplace.
 const Unsupported = "Ce service ne vient pas de la marketplace : il n'est ni vérifié ni pris en charge par le projet pi-appliance."
 
