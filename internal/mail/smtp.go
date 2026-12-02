@@ -58,6 +58,22 @@ const (
 	passwordMax = 256
 )
 
+// serviceLimit : limite propre à un service du Pi, à la place de la limite
+// commune (smtpPerHour) : ses e-mails ne comptent pas dans la limite commune
+// et n'en subissent pas la saturation.
+type serviceLimit struct {
+	max    int
+	window time.Duration
+}
+
+// serviceLimits : exceptions à la limite commune, par nom de service.
+// NautiLink envoie un e-mail par position automatique de la trace au
+// navigateur (RG-NOT-06), plus les invitations et les alertes SOS : 10 e-mails
+// par minute au plus.
+var serviceLimits = map[string]serviceLimit{
+	"nautilink": {max: 10, window: time.Minute},
+}
+
 var (
 	// ErrNotConfigured : l'envoi des e-mails n'est pas réglé sur ce Pi.
 	ErrNotConfigured = errors.New("l'envoi des e-mails n'est pas réglé sur ce Pi")
@@ -134,6 +150,8 @@ type SMTP struct {
 	mu       sync.Mutex
 	settings *SMTPSettings
 	sent     []time.Time
+	// sentService : envois récents des services qui ont leur propre limite.
+	sentService map[string][]time.Time
 }
 
 // OpenSMTP lit le réglage ; absent, l'envoi n'est pas réglé.
@@ -285,7 +303,7 @@ func (s *SMTP) Forget() error {
 
 // Send compose et envoie un message par le serveur réglé.
 func (s *SMTP) Send(m Message) error {
-	return s.send("pi-appliance", m)
+	return s.send("", "pi-appliance", m)
 }
 
 // SendService envoie l'e-mail d'un service du Pi (relais, TODO-2.74) : il part
@@ -295,12 +313,13 @@ func (s *SMTP) SendService(service, to, subject, body string) error {
 	if !serviceNamePattern.MatchString(service) {
 		return fmt.Errorf("%w : nom du service", ErrInvalid)
 	}
-	return s.send(service+" (pi-appliance)", Message{Kind: KindService, To: to, Subject: subject, Body: body})
+	return s.send(service, service+" (pi-appliance)", Message{Kind: KindService, To: to, Subject: subject, Body: body})
 }
 
 var serviceNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
-func (s *SMTP) send(sender string, m Message) error {
+// send : service vide pour les e-mails du Pi (limite commune).
+func (s *SMTP) send(service, sender string, m Message) error {
 	s.mu.Lock()
 	if s.settings == nil {
 		s.mu.Unlock()
@@ -308,25 +327,44 @@ func (s *SMTP) send(sender string, m Message) error {
 	}
 	settings := *s.settings
 	s.mu.Unlock()
-	return s.sendWith(settings, sender, m)
+	return s.sendWith(settings, service, sender, m)
 }
 
-// sendWith envoie un message avec un réglage donné, dans la limite par heure.
-func (s *SMTP) sendWith(settings SMTPSettings, sender string, m Message) error {
-	s.mu.Lock()
-	now := s.now()
-	kept := s.sent[:0]
-	for _, at := range s.sent {
-		if now.Sub(at) < time.Hour {
+// recent garde les envois de moins de window.
+func recent(sent []time.Time, now time.Time, window time.Duration) []time.Time {
+	kept := sent[:0]
+	for _, at := range sent {
+		if now.Sub(at) < window {
 			kept = append(kept, at)
 		}
 	}
-	s.sent = kept
-	if len(s.sent) >= smtpPerHour {
-		s.mu.Unlock()
-		return ErrTooMany
+	return kept
+}
+
+// sendWith envoie un message avec un réglage donné, dans la limite du service
+// (serviceLimits) ou, sinon, la limite commune par heure.
+func (s *SMTP) sendWith(settings SMTPSettings, service, sender string, m Message) error {
+	s.mu.Lock()
+	now := s.now()
+	if limit, ok := serviceLimits[service]; ok {
+		if s.sentService == nil {
+			s.sentService = map[string][]time.Time{}
+		}
+		kept := recent(s.sentService[service], now, limit.window)
+		if len(kept) >= limit.max {
+			s.sentService[service] = kept
+			s.mu.Unlock()
+			return ErrTooMany
+		}
+		s.sentService[service] = append(kept, now)
+	} else {
+		s.sent = recent(s.sent, now, time.Hour)
+		if len(s.sent) >= smtpPerHour {
+			s.mu.Unlock()
+			return ErrTooMany
+		}
+		s.sent = append(s.sent, now)
 	}
-	s.sent = append(s.sent, now)
 	s.mu.Unlock()
 	address, err := mail.ParseAddress(m.To)
 	if err != nil || address.Address != m.To {
@@ -362,7 +400,7 @@ func (s *SMTP) TestSettings(v SMTPSettings, to, name, lang, by string) error {
 	if err != nil {
 		return SettingsError{Err: err}
 	}
-	if err := s.sendWith(v, "pi-appliance", Message{Kind: KindTest, To: to, Name: name, Lang: lang}); err != nil {
+	if err := s.sendWith(v, "", "pi-appliance", Message{Kind: KindTest, To: to, Name: name, Lang: lang}); err != nil {
 		return err
 	}
 	s.mu.Lock()

@@ -1,3 +1,0 @@
-- deplacer dans les services les paramètres hébergement dans les réglages avances
-- fair un service de https://raspisms.fr/
--  

@@ -399,6 +399,34 @@ func TestSMTPLimit(t *testing.T) {
 	}
 }
 
+// NautiLink a sa propre limite (10 par minute) : elle ne compte pas dans la
+// limite commune et n'en subit pas la saturation.
+func TestSMTPServiceLimit(t *testing.T) {
+	server := newFakeSMTP(t, false)
+	s := server.sender(t, SecuritySTARTTLS)
+	now := time.Now()
+	s.Now = func() time.Time { return now }
+	s.sent = make([]time.Time, smtpPerHour)
+	for i := range s.sent {
+		s.sent[i] = now
+	}
+	for i := 0; i < 10; i++ {
+		if err := s.SendService("nautilink", "marie@example.org", "essai", "texte"); err != nil {
+			t.Fatalf("e-mail %d de NautiLink : %v", i+1, err)
+		}
+	}
+	if err := s.SendService("nautilink", "marie@example.org", "essai", "texte"); !errors.Is(err, ErrTooMany) {
+		t.Fatalf("11e e-mail dans la minute : %v", err)
+	}
+	if err := s.SendService("autre", "marie@example.org", "essai", "texte"); !errors.Is(err, ErrTooMany) {
+		t.Fatalf("autre service sous la limite commune saturée : %v", err)
+	}
+	now = now.Add(time.Minute)
+	if err := s.SendService("nautilink", "marie@example.org", "essai", "texte"); err != nil {
+		t.Fatalf("minute suivante : %v", err)
+	}
+}
+
 func TestComposeRefusesBadCodes(t *testing.T) {
 	for _, code := range []string{"", "12345", "1234567", "12a456"} {
 		if _, err := Compose("x <a@example.org>", Message{Kind: KindLoginCode, To: "b@example.org", Name: "marie", Code: code}, time.Now()); !errors.Is(err, ErrInvalid) {

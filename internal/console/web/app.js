@@ -311,9 +311,6 @@ async function loadServices() {
       buttons.append(remove);
       actions.append(buttons, advanced.panel);
       if (source) actions.append(source.panel);
-      if (!service.no_web_page && service.app !== POSTGRES_APP) {
-        actions.append(hostingChooser(service));
-      }
       if (devices) {
         actions.append(devices.panel);
       }
@@ -1485,6 +1482,8 @@ async function advancedPanel(service, panel) {
     }
   }
   if (service.app === CUSTOM_APP) panel.append(await envPanel(service));
+  // Hébergement (TODO-2.89) : rangé dans les réglages avancés.
+  if (!service.no_web_page && service.app !== POSTGRES_APP) panel.append(hostingChooser(service));
 }
 
 function envField(label, name, value) {
