@@ -63,6 +63,9 @@ func publish(t *testing.T, changes map[string]string) []byte {
 	apps := builtin(t).Apps()
 	document := marketplace.Document{Format: marketplace.DocumentFormat}
 	for _, app := range apps {
+		if !marketplace.PublishableInFormat1(app) {
+			continue
+		}
 		compose := string(app.Compose)
 		if changed, ok := changes[app.ID]; ok {
 			compose = changed
@@ -345,5 +348,22 @@ func TestHomeOnlyPortsKeptByOnlineCatalog(t *testing.T) {
 		if got, ok := s.Get("partage"); !ok || got.Access != "home" || strings.Join(s.Status().Refused, ",") != c.refused {
 			t.Fatalf("%s : accès %q, refusés %v", label, got.Access, s.Status().Refused)
 		}
+	}
+}
+
+// Un service réservé à un compte (owners) garde sa version intégrée : le
+// catalogue en ligne ne la remplace pas, même sans owners.
+func TestReservedAppKeepsBuiltinVersion(t *testing.T) {
+	manager, ok := builtin(t).Get("pi-manager")
+	if !ok {
+		t.Fatal("pi-manager absent")
+	}
+	open := strings.Replace(string(manager.Compose), "  owners: [gmoulard@gmail.com]\n  hostname: pi-manager.pi-appliance.com\n", "", 1)
+	s := source(t, &github{document: publish(t, map[string]string{"pi-manager": open})})
+	if err := s.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get("pi-manager"); len(got.Owners) != 1 || got.Hostname == "" {
+		t.Fatalf("pi-manager remplacé : %+v", got)
 	}
 }

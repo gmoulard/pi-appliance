@@ -100,7 +100,12 @@ func BuiltinPlanned(catalog Catalog) ([]Planned, error) {
 // n'est pas publié, les consoles qui le connaissent gardent leur version
 // intégrée (spécification 6.4).
 // NE PAS le publier tant qu'une console publiée l'installerait ports ouverts.
+// Un service réservé (owners) ne l'est pas non plus : ces consoles ne
+// connaissent pas la clé et l'installeraient pour tous.
 func PublishableInFormat1(app App) bool {
+	if len(app.Owners) > 0 || app.Hostname != "" {
+		return false
+	}
 	return app.Port != 0 || app.Access == "" || app.Access == "public"
 }
 

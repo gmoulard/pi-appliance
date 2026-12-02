@@ -779,8 +779,20 @@ func (c *console) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, Health{Status: "ok", Version: c.Version, Release: ReleaseVersion(c.Version), Commit: c.Commit, Date: c.Date})
 }
 
-func (c *console) listCatalog(w http.ResponseWriter, _ *http.Request) {
-	body := map[string]any{"apps": c.Catalog.Apps()}
+// CatalogApp : une application de la marketplace ; Reserved : réservée à un
+// autre compte (owners), son installation est refusée à celui qui lit.
+type CatalogApp struct {
+	marketplace.App
+	Reserved bool `json:"reserved,omitempty"`
+}
+
+func (c *console) listCatalog(w http.ResponseWriter, r *http.Request) {
+	account, _ := c.account(r)
+	apps := []CatalogApp{}
+	for _, app := range c.Catalog.Apps() {
+		apps = append(apps, CatalogApp{App: app, Reserved: !app.MayInstall(account.Email, account.EmailVerified)})
+	}
+	body := map[string]any{"apps": apps}
 	if source, ok := c.Catalog.(interface{ Status() catalog.Status }); ok {
 		body["source"] = source.Status()
 	}
@@ -897,6 +909,10 @@ func (c *console) install(w http.ResponseWriter, r *http.Request) {
 	app, ok := c.Catalog.Get(request.App)
 	if !ok {
 		writeError(w, http.StatusNotFound, "Cette application n'est pas dans la marketplace.")
+		return
+	}
+	if account, _ := c.account(r); !app.MayInstall(account.Email, account.EmailVerified) {
+		writeError(w, http.StatusForbidden, app.Name+" est réservé au projet pi-appliance : il ne s'installe qu'avec le compte de son responsable, dont l'adresse e-mail est vérifiée.")
 		return
 	}
 	if request.Name == "" {

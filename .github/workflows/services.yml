@@ -46,7 +46,8 @@ jobs:
         name: Applications qui ont une page web
         run: |
           set -eu
-          apps=$(grep -l '^  port:' marketplace/*/compose.yaml | xargs -n1 dirname | xargs -n1 basename | jq -R . | jq -cs .)
+          # Services réservés à un compte (owners) : installation refusée ici.
+          apps=$(grep -l '^  port:' marketplace/*/compose.yaml | xargs grep -L '^  owners:' | xargs -n1 dirname | xargs -n1 basename | jq -R . | jq -cs .)
           echo "$apps"
           echo "apps=$apps" >>"$GITHUB_OUTPUT"
 

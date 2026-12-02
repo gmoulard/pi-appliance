@@ -1024,5 +1024,6 @@ piTranslations("es", {
   "Le mot de passe de {0} est changé et le service relancé.": "La contraseña de {0} se ha cambiado y el servicio se ha reiniciado.",
   "Au moins 12 caractères. Le service redémarre pour le prendre.": "Al menos 12 caracteres. El servicio se reinicia para usarla.",
   "Changer le mot de passe": "Cambiar la contraseña",
-  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "La aplicación solo usa esta contraseña al instalarse: para cambiarla, hágalo en la propia aplicación."
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "La aplicación solo usa esta contraseña al instalarse: para cambiarla, hágalo en la propia aplicación.",
+  "Réservé au responsable du projet pi-appliance : seul son compte, avec son adresse e-mail vérifiée, peut l'installer.": "Reservado al responsable del proyecto pi-appliance: solo su cuenta, con su dirección de correo verificada, puede instalarlo."
 });

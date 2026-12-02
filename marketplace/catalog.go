@@ -21,6 +21,7 @@ import (
 	"io/fs"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -31,10 +32,12 @@ import (
 var builtin embed.FS
 
 var (
-	labelPattern    = regexp.MustCompile(`^[a-z]([a-z0-9-]{0,30}[a-z0-9])?$`)
-	variablePattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
-	iconPattern     = regexp.MustCompile(`^[MmLlHhVvCcSsQqTtAaZz][MmLlHhVvCcSsQqTtAaZz0-9 ,.-]*$`)
-	logins          = map[string]bool{"console": true, "application": true}
+	labelPattern     = regexp.MustCompile(`^[a-z]([a-z0-9-]{0,30}[a-z0-9])?$`)
+	variablePattern  = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+	iconPattern      = regexp.MustCompile(`^[MmLlHhVvCcSsQqTtAaZz][MmLlHhVvCcSsQqTtAaZz0-9 ,.-]*$`)
+	hostLabelPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+	ownerPattern     = regexp.MustCompile(`^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$`)
+	logins           = map[string]bool{"console": true, "application": true}
 	// admins : administrateurs, à la maison, pour une application qui a la
 	// main sur tout le Pi (accès à Docker) ; la console ne le laisse pas changer.
 	accesses  = map[string]bool{"public": true, "users": true, "home": true, "admins": true}
@@ -90,6 +93,13 @@ type App struct {
 	Files       []FileMount `yaml:"files" json:"-"`
 	// NE PAS publier dans le fichier Compose : les consoles 0.2.7 et avant refusent la clé (withoutPublishedKeys).
 	LocalCertificate *LocalCertificate `yaml:"local_certificate" json:"local_certificate,omitempty"`
+	// Owners : seuls les comptes de ces adresses e-mail, vérifiées, installent
+	// le service. NE PAS publier un tel manifeste au format 1 : les consoles
+	// 0.2.13 et avant l'installeraient pour tous (PublishableInFormat1).
+	Owners []string `yaml:"owners" json:"owners,omitempty"`
+	// Hostname : adresse fixe du service sur internet, à la place de
+	// <service>.<nom>.pi-appliance.com ; seulement avec owners.
+	Hostname string `yaml:"hostname" json:"hostname,omitempty"`
 	// SiteFiles : le service reçoit des fichiers déposés (champ files).
 	SiteFiles bool `yaml:"-" json:"site_files"`
 	// Web est faux pour un service sans page web (port absent) : rien n'est
@@ -111,6 +121,30 @@ type Catalog struct {
 
 func ValidLabel(name string) bool {
 	return labelPattern.MatchString(name)
+}
+
+// ValidHostname : nom DNS d'au moins deux étiquettes, en minuscules.
+func ValidHostname(host string) bool {
+	labels := strings.Split(host, ".")
+	if len(host) > 253 || len(labels) < 2 {
+		return false
+	}
+	for _, label := range labels {
+		if !hostLabelPattern.MatchString(label) {
+			return false
+		}
+	}
+	return true
+}
+
+// MayInstall : le compte (adresse e-mail et sa vérification) peut installer
+// l'application ; toujours vrai sans owners.
+func (a App) MayInstall(email string, verified bool) bool {
+	if len(a.Owners) == 0 {
+		return true
+	}
+	email = strings.ToLower(strings.TrimSpace(email))
+	return verified && email != "" && slices.Contains(a.Owners, email)
 }
 
 // labelLetters : lettres accentuées ou liées ramenées à des lettres simples
@@ -275,6 +309,21 @@ func check(app App, file composeFile) []string {
 		}
 	}
 	problems = append(problems, checkLocalCertificate(app.LocalCertificate, file)...)
+	for _, owner := range app.Owners {
+		if !ownerPattern.MatchString(owner) {
+			fail("owners : adresse e-mail %q invalide (minuscules)", owner)
+		}
+	}
+	if app.Hostname != "" {
+		switch {
+		case len(app.Owners) == 0:
+			fail("hostname : seulement pour un service réservé (owners)")
+		case app.Port == 0:
+			fail("hostname : le service n'a pas de page web")
+		case !ValidHostname(app.Hostname):
+			fail("hostname %q invalide", app.Hostname)
+		}
+	}
 	if app.MemoryMB <= 0 || app.DiskMB <= 0 {
 		fail("memory_mb et disk_mb doivent être positifs")
 	}

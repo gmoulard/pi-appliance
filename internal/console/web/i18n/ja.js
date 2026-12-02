@@ -1024,5 +1024,6 @@ piTranslations("ja", {
   "Le mot de passe de {0} est changé et le service relancé.": "{0} のパスワードを変更し、サービスを再起動しました。",
   "Au moins 12 caractères. Le service redémarre pour le prendre.": "12 文字以上。反映のためサービスが再起動します。",
   "Changer le mot de passe": "パスワードを変更",
-  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "アプリケーションはこのパスワードをインストール時にしか使いません。変更はアプリケーション自体で行ってください。"
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "アプリケーションはこのパスワードをインストール時にしか使いません。変更はアプリケーション自体で行ってください。",
+  "Réservé au responsable du projet pi-appliance : seul son compte, avec son adresse e-mail vérifiée, peut l'installer.": "pi-appliance プロジェクトの責任者専用です。メールアドレスを確認済みの責任者のアカウントだけがインストールできます。"
 });

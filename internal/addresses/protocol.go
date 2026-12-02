@@ -31,7 +31,7 @@ import (
 // Toutes les demandes sauf la première sont signées par la clé de l'appliance (Key.Sign).
 
 // DefaultServiceURL : service d'adresses du projet, sur le Pi du projet.
-const DefaultServiceURL = "https://adresses.pi-appliance.com"
+const DefaultServiceURL = "https://pi-manager.pi-appliance.com"
 
 // Durées et limites (spécification 7.1, section 15).
 const (

@@ -1,0 +1,55 @@
+# This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+# Copyright (c) 2026 Guillaume Moulard.
+#
+# Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+# 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+# of the LICENSE file at the root of the project: this file may be shared and
+# integrated into another project unmodified, keeping this notice and a link to
+# the project; modified versions may only be published to propose them to the
+# official repository. Commercial use requires a separate licence from the
+# author: guillaume@moulard.org.
+#
+# See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+
+x-pi-appliance:
+  name: Service d'adresses pi-appliance
+  description: Service du projet pi-appliance qui donne à chaque Pi son adresse <nom>.pi-appliance.com et la tient à jour chez OVH. Réservé au responsable du projet ; il s'installe sur un seul Pi, qui répond à pi-manager.pi-appliance.com. Il faut les trois clés de l'API OVH du projet.
+  icon: M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18
+  category: Réseau
+  tags: [reseau, administration]
+  license: CC-BY-NC-ND-4.0
+  subdomain: pi-manager
+  service: adresses
+  port: 8092
+  memory_mb: 64
+  disk_mb: 64
+  login: application
+  access: public
+  owners: [gmoulard@gmail.com]
+  hostname: pi-manager.pi-appliance.com
+  parameters:
+    - name: OVH_APPLICATION_KEY
+      label: Clé d'application OVH (OVH_Application_key)
+    - name: OVH_APPLICATION_SECRET
+      label: Secret d'application OVH (OVH_Application_secret)
+    - name: OVH_CONSUMER_KEY
+      label: Clé client OVH (OVH_Consumer_Key)
+
+services:
+  # Service d'adresses (cmd/pi-appliance-addresses, spécification 7.1, 10.2),
+  # image construite par le workflow « pi-manager ». Traefik pose X-Real-IP,
+  # lu par le service pour ses limites par adresse ; il ne la garde pas.
+  adresses:
+    image: ghcr.io/gmoulard/pi-appliance-addresses:0.2.15
+    restart: unless-stopped
+    environment:
+      OVH_Application_key: ${OVH_APPLICATION_KEY}
+      OVH_Application_secret: ${OVH_APPLICATION_SECRET}
+      OVH_Consumer_Key: ${OVH_CONSUMER_KEY}
+    volumes:
+      - registre:/data
+
+volumes:
+  # Registre des adresses réservées : sauvegardé, comme le fichier .env et ses
+  # clés OVH (choix de l'utilisateur du 2026-12-02).
+  registre:

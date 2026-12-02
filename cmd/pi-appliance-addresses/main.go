@@ -13,7 +13,8 @@
 
 // pi-appliance-addresses : service d'adresses du projet (spécification 7.1,
 // 10.2), sur le Pi du projet, derrière son reverse proxy
-// (adresses.pi-appliance.com, journal des accès coupé). Il réserve les noms
+// (pi-manager.pi-appliance.com, journal des accès coupé) : service de la
+// marketplace réservé au compte du projet (marketplace/pi-manager). Il réserve les noms
 // <nom>.pi-appliance.com et écrit chez OVH l'adresse IP de chaque appliance.
 package main
 
@@ -36,11 +37,14 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8092", "adresse d'écoute")
 	data := flag.String("data", "/var/lib/pi-appliance-addresses", "dossier du registre des adresses")
 	zone := flag.String("zone", "pi-appliance.com", "zone DNS chez OVH")
-	credentialsFile := flag.String("ovh-credentials", "/etc/pi-appliance-addresses/ovh", "clés de l'API OVH (lignes OVH_Application_key=, OVH_Application_secret=, OVH_Consumer_Key=), droits 600, jamais dans le dépôt")
+	credentialsFile := flag.String("ovh-credentials", "/etc/pi-appliance-addresses/ovh", "clés de l'API OVH (lignes OVH_Application_key=, OVH_Application_secret=, OVH_Consumer_Key=), droits 600, jamais dans le dépôt ; vide : variables d'environnement de ces noms")
 	endpoint := flag.String("ovh-endpoint", service.DefaultOVHEndpoint, "API OVH")
 	behindProxy := flag.Bool("behind-proxy", true, "lire l'adresse du client dans X-Real-IP, posé par le reverse proxy")
 	flag.Parse()
-	credentials, err := service.LoadCredentials(*credentialsFile)
+	credentials, err := service.CredentialsFromEnv(os.Getenv)
+	if *credentialsFile != "" {
+		credentials, err = service.LoadCredentials(*credentialsFile)
+	}
 	if err != nil {
 		log.Fatal(err)
 	}

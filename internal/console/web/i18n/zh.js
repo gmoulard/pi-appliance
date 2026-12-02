@@ -1024,5 +1024,6 @@ piTranslations("zh", {
   "Le mot de passe de {0} est changé et le service relancé.": "{0} 的密码已更改，服务已重启。",
   "Au moins 12 caractères. Le service redémarre pour le prendre.": "至少 12 个字符。服务会重启以使用新密码。",
   "Changer le mot de passe": "更改密码",
-  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "应用程序只在安装时使用此密码：要更改，请在应用程序本身中操作。"
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "应用程序只在安装时使用此密码：要更改，请在应用程序本身中操作。",
+  "Réservé au responsable du projet pi-appliance : seul son compte, avec son adresse e-mail vérifiée, peut l'installer.": "仅限 pi-appliance 项目负责人：只有其电子邮件地址已验证的账户才能安装。"
 });

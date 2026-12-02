@@ -38,10 +38,11 @@ Clés de l'API OVH à créer ou à refaire : [clefOVH.md](clefOVH.md).
 
 ### Service d'adresses
 
-Le service d'adresses (`cmd/pi-appliance-addresses`, [spécification 7.1](specification.md)) écrit dans la zone chez OVH les enregistrements `A` de `<nom>.pi-appliance.com` et `*.<nom>.pi-appliance.com`, vers l'adresse IP que chaque appliance lui envoie. Il n'est pas encore installé. Il lui faut :
+Le service d'adresses (`cmd/pi-appliance-addresses`, [spécification 7.1](specification.md)) écrit dans la zone chez OVH les enregistrements `A` de `<nom>.pi-appliance.com` et `*.<nom>.pi-appliance.com`, vers l'adresse IP que chaque appliance lui envoie. Il s'installe depuis la marketplace du Pi du projet (service « pi-manager », réservé au compte gmoulard@gmail.com, adresse e-mail vérifiée ; choix de l'utilisateur du 2026-12-02) ; il n'est pas encore installé. Il lui faut :
 
-- les **clés de l'API OVH**, les mêmes que les secrets GitHub Actions `OVH_Application_key`, `OVH_Application_secret`, `OVH_Consumer_Key` (décision de l'utilisateur du 2026-11-26), copiées à l'installation dans `/etc/pi-appliance-addresses/ovh` **sur le Pi du projet seulement** (droits 600, une ligne `NOM=valeur` par clé, aux noms des secrets), jamais dans le dépôt ni sur les Pi des utilisateurs ; leurs droits se lisent avec le workflow « OVH » (action « verifier »). Les noms du projet (`www`, `mail`…) sont refusés par le service lui-même (`internal/addresses/names.go`) ;
-- le nom `adresses.pi-appliance.com` vers le Pi du projet, derrière son reverse proxy qui pose `X-Real-IP` et dont le journal des accès est coupé (TODO-4.4).
+- les **clés de l'API OVH**, les mêmes que les secrets GitHub Actions `OVH_Application_key`, `OVH_Application_secret`, `OVH_Consumer_Key` (décision de l'utilisateur du 2026-11-26), tapées à l'installation du service (fichier `.env` du service, droits 600, sauvegardé avec lui : choix du 2026-12-02) **sur le Pi du projet seulement**, jamais dans le dépôt ni sur les Pi des utilisateurs ; leurs droits se lisent avec le workflow « OVH » (action « verifier »). Les noms du projet (`www`, `mail`…) sont refusés par le service lui-même (`internal/addresses/names.go`) ;
+- l'image `ghcr.io/gmoulard/pi-appliance-addresses:<version>`, construite par le workflow « pi-manager » (`.github/workflows/pi-manager.yml`, à chaque étiquette `vX.Y.Z` ou à la demande) ; le paquet est à rendre **public** une fois dans GitHub (Packages), sinon le Pi ne peut pas le télécharger ;
+- le nom `pi-manager.pi-appliance.com` chez OVH (entrée `A` vers l'adresse IP publique de la box du Pi du projet, ou `CNAME` vers son adresse `<nom>.pi-appliance.com`) et les ports 80 et 443 de cette box redirigés vers le Pi ; Traefik du Pi pose `X-Real-IP` et la console y écrit le routeur et le certificat ; Traefik du Pi n'a pas de journal des accès (réglage par défaut, `traefik.yml`), ce que demande la spécification 10.2 (TODO-4.4).
 
 ## Site web
 

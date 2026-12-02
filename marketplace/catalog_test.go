@@ -441,3 +441,55 @@ func TestLocalCertificateKey(t *testing.T) {
 		}
 	}
 }
+
+// Service réservé à un compte (owners, hostname) : pi-manager, le service
+// d'adresses du projet ; jamais publié au format 1, que les consoles 0.2.13
+// et avant installeraient pour tous.
+func TestReservedApp(t *testing.T) {
+	catalog, err := Builtin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	manager, ok := catalog.Get("pi-manager")
+	if !ok {
+		t.Fatal("pi-manager absent")
+	}
+	if strings.Join(manager.Owners, ",") != "gmoulard@gmail.com" || manager.Hostname != "pi-manager.pi-appliance.com" || manager.Access != "public" || manager.Login != "application" {
+		t.Fatalf("pi-manager : %+v", manager)
+	}
+	for _, c := range []struct {
+		email    string
+		verified bool
+		want     bool
+	}{
+		{"gmoulard@gmail.com", true, true},
+		{" GMoulard@Gmail.com ", true, true},
+		{"gmoulard@gmail.com", false, false},
+		{"marie@example.org", true, false},
+		{"", true, false},
+	} {
+		if got := manager.MayInstall(c.email, c.verified); got != c.want {
+			t.Errorf("MayInstall(%q, %v) = %v", c.email, c.verified, got)
+		}
+	}
+	if wiki, _ := Parse("wiki", []byte(valid)); !wiki.MayInstall("", false) {
+		t.Fatal("application sans owners refusée")
+	}
+	for _, app := range Publish(catalog, nil).Apps {
+		if app.ID == "pi-manager" {
+			t.Fatal("pi-manager publié au format 1")
+		}
+	}
+	for name, c := range map[string]struct{ new, want string }{
+		"adresse sans owners": {"port: 8080\n  hostname: pi-manager.pi-appliance.com", "seulement pour un service réservé"},
+		"adresse invalide":    {"port: 8080\n  owners: [a@b.org]\n  hostname: Pi_Manager", "hostname \"Pi_Manager\" invalide"},
+		"e-mail invalide":     {"port: 8080\n  owners: [Gmoulard@gmail.com]", "owners : adresse e-mail"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := Parse("wiki", []byte(strings.Replace(valid, "port: 8080", c.new, 1)))
+			if err == nil || !strings.Contains(err.Error(), c.want) {
+				t.Fatalf("erreur %v, attendu %q", err, c.want)
+			}
+		})
+	}
+}

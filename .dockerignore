@@ -1,0 +1,7 @@
+# Contexte de cmd/pi-appliance-addresses/Dockerfile (racine du dépôt) : le code Go seul.
+*
+!go.mod
+!go.sum
+!cmd/
+!internal/
+!marketplace/

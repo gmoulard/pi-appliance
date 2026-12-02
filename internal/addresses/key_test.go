@@ -39,7 +39,7 @@ func TestKey(t *testing.T) {
 
 	now := time.Date(2026, 11, 20, 10, 0, 0, 0, time.UTC)
 	body := []byte(`{"ip":"90.12.34.56"}`)
-	request, _ := http.NewRequest(http.MethodPut, "https://adresses.pi-appliance.com/api/names/maison", nil)
+	request, _ := http.NewRequest(http.MethodPut, "https://pi-manager.pi-appliance.com/api/names/maison", nil)
 	key.Sign(request, body, now)
 	if public, err := Verify(request, body, now.Add(time.Minute)); err != nil || public != key.Public() {
 		t.Fatalf("signature refusée : %v", err)

@@ -82,10 +82,25 @@ func LoadCredentials(path string) (Credentials, error) {
 	if err := scanner.Err(); err != nil {
 		return Credentials{}, err
 	}
-	if credentials.ApplicationKey == "" || credentials.ApplicationSecret == "" || credentials.ConsumerKey == "" {
-		return Credentials{}, fmt.Errorf("%s : il faut OVH_Application_key, OVH_Application_secret et OVH_Consumer_Key", path)
+	return credentials.complete(path)
+}
+
+// CredentialsFromEnv : les mêmes clés, dans les variables d'environnement de
+// ces noms (service de la marketplace, fichier .env du service).
+func CredentialsFromEnv(getenv func(string) string) (Credentials, error) {
+	credentials := Credentials{
+		ApplicationKey:    strings.TrimSpace(getenv("OVH_Application_key")),
+		ApplicationSecret: strings.TrimSpace(getenv("OVH_Application_secret")),
+		ConsumerKey:       strings.TrimSpace(getenv("OVH_Consumer_Key")),
 	}
-	return credentials, nil
+	return credentials.complete("variables d'environnement")
+}
+
+func (c Credentials) complete(source string) (Credentials, error) {
+	if c.ApplicationKey == "" || c.ApplicationSecret == "" || c.ConsumerKey == "" {
+		return Credentials{}, fmt.Errorf("%s : il faut OVH_Application_key, OVH_Application_secret et OVH_Consumer_Key", source)
+	}
+	return c, nil
 }
 
 // Doer envoie une requête HTTP ; *http.Client en est un, les tests le remplacent.

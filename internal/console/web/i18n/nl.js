@@ -1024,5 +1024,6 @@ piTranslations("nl", {
   "Le mot de passe de {0} est changé et le service relancé.": "Het wachtwoord van {0} is gewijzigd en de dienst herstart.",
   "Au moins 12 caractères. Le service redémarre pour le prendre.": "Minstens 12 tekens. De dienst herstart om het te gebruiken.",
   "Changer le mot de passe": "Wachtwoord wijzigen",
-  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "De applicatie gebruikt dit wachtwoord alleen bij de installatie: wijzig het in de applicatie zelf."
+  "L'application ne reprend ce mot de passe qu'à son installation : pour le changer, faites-le dans l'application elle-même.": "De applicatie gebruikt dit wachtwoord alleen bij de installatie: wijzig het in de applicatie zelf.",
+  "Réservé au responsable du projet pi-appliance : seul son compte, avec son adresse e-mail vérifiée, peut l'installer.": "Voorbehouden aan de verantwoordelijke van het project pi-appliance: alleen diens account, met een bevestigd e-mailadres, kan het installeren."
 });
