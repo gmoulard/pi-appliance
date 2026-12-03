@@ -372,6 +372,8 @@ Code écrit dans `image/` et `system/` pour les cinq points ci-dessus (spécific
 
 ## 5. Site www.pi-appliance.com (13)
 
+- [~] **TODO-5.40**: Site : une page par service de la marketplace, avec sa description, son installation, son manuel d'administration et d'utilisation, une FAQ et les liens vers le site du produit (demande de l'utilisateur du 2026-12-03). Dépend de : TODO-2.29. **Fait le 2026-12-03** : `docs/services/<id>.md` pour les 21 applications du catalogue et leur sommaire, liens depuis le nom de chaque application de la page marketplace (dans les 12 langues, vers les pages en français) ; site construit avec Jekyll (github-pages) et vérifié dans Chromium (liens de la marketplace, liens internes des pages). Reste : relecture par l'utilisateur ; pages en d'autres langues si besoin.
+  - Critères d'acceptation : chaque application du catalogue a sa page, joignable depuis la marketplace du site ; les étapes décrites correspondent à la console.
 - [ ] **TODO-5.9**: Publication d'une version stable de l'image après les essais sur un vrai Pi ; captures d'écran et FAQ. Dépend de : TODO-2.7, TODO-2.48.
   - Critères d'acceptation : version stable publiée après des essais réussis sur un vrai Pi ; captures d'écran et FAQ sur le site.
 - [!] **TODO-5.10**: Inscription d'une adresse `<nom>.pi-appliance.com`, avec le service d'adresses de TODO-3.5 (spécification 7.1, 10.2). Code écrit et essayé avec un faux Route 53 ; à essayer avec la vraie zone et sur un vrai Pi une fois le service installé. Tranché le 2026-11-26 : écriture chez OVH, enregistrement `A` vers l'adresse IP envoyée par le Pi, au lieu de Route 53 et DuckDNS (TODO-3.20). Dépend de : TODO-3.5, TODO-3.20.

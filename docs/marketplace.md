@@ -10,6 +10,8 @@ Le **socle pi-appliance** (Docker, Traefik, les services et les outils du systè
 
 ## Applications déjà dans le catalogue
 
+Chaque application a sa page, avec sa description, son installation, son administration, son utilisation, les questions fréquentes et les liens vers le site du produit : touchez son nom dans la liste, ou voyez [toutes les pages des services](services/).
+
 <div id="marketplace-catalog" data-catalog-index="{{ '/static/pi-appliance-catalog.json' | relative_url }}">
 <p id="marketplace-catalog-status" role="status">Chargement du catalogue…</p>
 <p id="marketplace-tags-help" hidden>Touchez une ou plusieurs étiquettes pour ne voir que les applications qui en ont au moins une ; touchez-la de nouveau pour la retirer.</p>

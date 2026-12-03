@@ -34,6 +34,13 @@
     Object.assign(text, JSON.parse(document.getElementById("textes-catalogue")?.textContent || "{}"));
   } catch { /* textes français */ }
   const translated = (label) => (text.noms && text.noms[label]) || label;
+  // Page de chaque service (docs/services/<id>.md), en français : liste écrite par le gabarit.
+  let servicePages = [];
+  try {
+    servicePages = JSON.parse(document.getElementById("pages-services")?.textContent || "[]");
+  } catch { /* pas de liens */ }
+  const siteRoot = new URL(document.documentElement.dataset.racine || "/", window.location.href);
+  const servicePage = (id) => (servicePages.includes(`${id}.md`) ? new URL(`services/${id}.html`, siteRoot).href : "");
 
   async function loadCatalog() {
     const indexResponse = await fetch(catalogIndex);
@@ -151,8 +158,18 @@
     body.replaceChildren(...apps.map((app) => {
       const row = document.createElement("tr");
       row.dataset.tags = (app.tags || []).join(" ");
+      const nameCell = document.createElement("td");
+      const page = servicePage(app.id);
+      if (page) {
+        const link = document.createElement("a");
+        link.href = page;
+        link.textContent = app.name;
+        nameCell.append(link);
+      } else {
+        nameCell.textContent = app.name;
+      }
+      row.append(nameCell);
       for (const value of [
-        app.name,
         app.description,
         translated(app.category),
         (app.tags || []).map((id) => translated((tags.find((tag) => tag.id === id) || { label: id }).label)).join(text.virgule),

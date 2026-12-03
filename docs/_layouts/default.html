@@ -65,6 +65,8 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <script src="{{ '/todo/todo-filter.js' | relative_url }}" defer></script>
 {% elsif page.name == "marketplace.md" %}
 <script type="application/json" id="textes-catalogue">{{ t.catalogue | jsonify }}</script>
+{%- assign pages_services = site.pages | where_exp: "p", "p.dir == '/services/'" | map: "name" %}
+<script type="application/json" id="pages-services">{{ pages_services | jsonify }}</script>
 <script src="{{ '/marketplace-catalog.js' | relative_url }}" defer></script>
 {% endif %}
 </body>
