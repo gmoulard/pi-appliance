@@ -370,7 +370,7 @@ L'application **Caméra et timelapse** de la marketplace montre en direct la cam
 
 Une caméra branchée plus tard apparaît quand vous touchez **Redémarrer** sur la fiche du service.
 
-**Vie privée** : les images restent sur le Pi. Par défaut, seules les personnes qui ont un compte sur la console ouvrent le service, et il n'est pas publié sur internet. Prévenez les personnes filmées : filmer quelqu'un sans le lui dire peut être interdit.
+**Vie privée** : les images restent sur le Pi. Par défaut, seules les personnes qui ont un compte sur la console ouvrent le service, à la maison ou depuis internet si le Pi y est ouvert ; choisissez « La maison seulement » à l'installation (ou plus tard sur sa fiche) pour ne jamais l'ouvrir depuis internet. Prévenez les personnes filmées : filmer quelqu'un sans le lui dire peut être interdit.
 
 **Place sur la carte SD** : les vidéos sont effacées après 7 jours, les photos après 30 jours, et les plus anciennes plus tôt quand la place choisie est pleine ou qu'il reste moins de 1 Go sur le disque. Les vidéos et les photos ne sont pas dans les sauvegardes.
 
