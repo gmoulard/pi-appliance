@@ -51,10 +51,25 @@ http:
     # connectée reçoit « 403 ». Authorization et X-Superuser
     # sont toujours remplacés, ou retirés si la console ne les donne pas : un
     # visiteur ne peut pas les forger.
+    # Chaîne, sous le nom que citent aussi les routeurs écrits par la console
+    # (internet, IPv6 de la maison) : authentification, puis protocole.
     pi-appliance-cockpit:
+      chain:
+        middlewares: [pi-appliance-cockpit-auth, pi-appliance-cockpit-proto]
+    pi-appliance-cockpit-auth:
       forwardAuth:
         address: "http://127.0.0.1:8080/pi-appliance/api/auth/forward-cockpit"
         authResponseHeaders: [Remote-User, Remote-Email, Remote-Groups, Authorization, X-Superuser]
+    # Traefik envoie « X-Forwarded-Proto: wss » sur la connexion WebSocket de
+    # Cockpit : Cockpit (ProtocolHeader, cockpit.conf) attendrait alors
+    # l'origine wss://<adresse>, le navigateur envoie https://<adresse>, et
+    # Cockpit refuse la connexion (403, « Échec de la connexion » à l'ouverture,
+    # constaté sur un vrai Pi le 2026-12-03). Le Pi n'est servi qu'en HTTPS :
+    # toujours « https ».
+    pi-appliance-cockpit-proto:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: https
     # Ancien nom (versions 0.1.25 et avant), gardé pour une configuration
     # copiée à la main ; plus utilisé ici.
     pi-appliance-admin:
