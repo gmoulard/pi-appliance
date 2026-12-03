@@ -243,7 +243,7 @@ func TestInstall(t *testing.T) {
 	}
 	// Application qui a la main sur tout le Pi : confirmation demandée.
 	pi.err.Reset()
-	if code := pi.run("install", "portainer"); code != 1 || !strings.Contains(pi.err.String(), "accès à Docker") || !strings.Contains(pi.err.String(), "--confirmer") {
+	if code := pi.run("install", "portainer"); code != 1 || !strings.Contains(pi.out.String(), "accès à Docker") || !strings.Contains(pi.err.String(), "--confirmer") {
 		t.Fatalf("risques : code %d : %s", code, pi.err.String())
 	}
 	if code := pi.run("installer", "portainer", "--confirmer"); code != 0 {

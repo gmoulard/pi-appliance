@@ -270,9 +270,14 @@ pia update                           # installer la dernière version de pi-appl
 pia update list                      # versions publiées, celle du Pi signalée
 pia update v0.1.6                    # installer cette version (plus récente ou plus ancienne)
 pia etat                             # la console répond-elle, état des services
-pia catalogue                        # applications installables
+pia catalogue                        # marketplace : applications installables, validées ou bêta
+pia catalogue --etiquette fichiers   # filtrer (aussi --categorie, --statut valide|beta, --installables)
+pia catalogue etiquettes             # étiquettes, statuts et catégories
+pia catalogue relire                 # relire le catalogue en ligne tout de suite
 pia catalogue nextcloud              # détail et paramètres d'une application
-pia installer nextcloud              # installer (--nom, --acces, --param nom=valeur)
+pia installer nextcloud              # installer (--nom, --acces, --param nom=valeur) ; mémoire
+                                     # trop juste, caméra, accès à tout le Pi : une question avant
+pia compose compose.yaml --nom site  # Docker Compose libre (fichier, adresse web, ou - : entrée standard)
 pia services                         # services installés
 pia redemarrer cloud                 # demarrer, arreter, redemarrer
 pia desinstaller cloud               # données gardées ; --effacer-donnees pour les effacer

@@ -35,7 +35,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 	"syscall"
 	"time"
@@ -130,6 +129,7 @@ var aliases = map[string]string{
 	"redémarrer": "redemarrer", "mise-a-jour": "update", "mise-à-jour": "update",
 	"mettre-a-jour": "update", "mettre-à-jour": "update", "upgrade": "update",
 	"email": "mail", "e-mail": "mail", "courriel": "mail",
+	"docker-compose": "compose", "compose-libre": "compose", "marketplace": "catalogue",
 }
 
 // usageError : mauvaise utilisation ; l'aide de la commande suit le message.
@@ -178,6 +178,7 @@ func Run(args []string, env Env) int {
 		"catalogue":    catalogue,
 		"services":     list,
 		"installer":    install,
+		"compose":      compose,
 		"desinstaller": uninstall,
 		"demarrer":     func(env Env, args []string) error { return control(env, args, "start") },
 		"arreter":      func(env Env, args []string) error { return control(env, args, "stop") },
@@ -221,10 +222,20 @@ const help = `pia : ligne de commande du Pi (la console reste le moyen le plus s
 
   pia version                     version du socle : pi-appliance, système, Docker, Traefik
   pia etat                        la console répond-elle, état des services
-  pia catalogue [application]     applications installables (détail d'une application)
+  pia catalogue [application]     marketplace : applications installables, d'où vient
+                                  le catalogue (détail, paramètres d'une application)
+  pia catalogue [--etiquette NOM]... [--categorie NOM] [--statut valide|beta]
+                [--installables]  filtrer (plusieurs étiquettes : l'une ou l'autre)
+  pia catalogue etiquettes        étiquettes, statuts et catégories du catalogue
+  pia catalogue relire            relire le catalogue en ligne tout de suite
   pia services                    services installés et leur état
   pia installer <application> [--nom NOM] [--acces public|users|home]
                   [--param nom=valeur]... [--confirmer]
+                                  avancement affiché ; risques (mémoire, caméra, accès
+                                  à tout le Pi) : une question, ou --confirmer
+  pia compose <fichier|adresse|-> [--nom NOM] [--conteneur NOM] [--port N]
+                  [--env FICHIER] [--confirmer]
+                                  Docker Compose libre, hors marketplace
   pia desinstaller <service> [--effacer-donnees] [--oui]
                                   données gardées sauf --effacer-donnees
   pia demarrer|arreter|redemarrer <service>
@@ -561,201 +572,6 @@ func list(env Env, args []string) error {
 		}
 	}
 	return nil
-}
-
-type app struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Subdomain   string `json:"subdomain"`
-	Access      string `json:"access"`
-	MemoryMB    int    `json:"memory_mb"`
-	DiskMB      int    `json:"disk_mb"`
-	Parameters  []struct {
-		Name     string `json:"name"`
-		Label    string `json:"label"`
-		Generate bool   `json:"generate"`
-		Default  string `json:"default"`
-	} `json:"parameters"`
-}
-
-func apps(ctx context.Context, env Env) ([]app, error) {
-	var reply struct {
-		Apps []app `json:"apps"`
-	}
-	err := call(ctx, env, http.MethodGet, "catalog", nil, &reply)
-	sort.Slice(reply.Apps, func(i, j int) bool { return reply.Apps[i].ID < reply.Apps[j].ID })
-	return reply.Apps, err
-}
-
-func catalogue(env Env, args []string) error {
-	if len(args) > 1 {
-		return usageError{"pia catalogue prend au plus le nom d'une application."}
-	}
-	items, err := apps(context.Background(), env)
-	if err != nil {
-		return err
-	}
-	if len(args) == 0 {
-		for _, item := range items {
-			fmt.Fprintf(env.Out, "%-12s %-22s %s\n", item.ID, item.Name, firstSentence(item.Description))
-		}
-		fmt.Fprintln(env.Out, "\nDétail : pia catalogue <application> ; installation : pia installer <application>")
-		return nil
-	}
-	for _, item := range items {
-		if item.ID != args[0] {
-			continue
-		}
-		fmt.Fprintf(env.Out, "%s (%s)\n%s\n\n", item.Name, item.ID, strings.TrimSpace(item.Description))
-		fmt.Fprintf(env.Out, "Nom proposé : %s ; mémoire : %d Mo ; disque : %d Mo ; accès par défaut : %s\n", item.Subdomain, item.MemoryMB, item.DiskMB, orUnknown(item.Access))
-		for _, parameter := range item.Parameters {
-			note := ""
-			switch {
-			case parameter.Generate:
-				note = " (créé par le Pi si absent)"
-			case parameter.Default != "":
-				note = " (par défaut : " + parameter.Default + ")"
-			}
-			fmt.Fprintf(env.Out, "  --param %s=…   %s%s\n", parameter.Name, parameter.Label, note)
-		}
-		return nil
-	}
-	return fmt.Errorf("Application inconnue : %s. Voir : pia catalogue", args[0])
-}
-
-func firstSentence(text string) string {
-	text = strings.TrimSpace(strings.ReplaceAll(text, "\n", " "))
-	if i := strings.Index(text, ". "); i > 0 {
-		text = text[:i+1]
-	}
-	if runes := []rune(text); len(runes) > 70 {
-		text = string(runes[:69]) + "…"
-	}
-	return text
-}
-
-var stepWords = map[string]string{
-	"prepare": "Préparation", "download": "Téléchargement", "create": "Création",
-	"start": "Démarrage", "check": "Vérification", "done": "Terminé",
-}
-
-// install : installe une application et suit l'avancement.
-func install(env Env, args []string) error {
-	f, err := parseFlags(args, []string{"nom", "acces", "param"}, []string{"confirmer"})
-	if err != nil {
-		return err
-	}
-	if len(f.positional) != 1 {
-		return usageError{"Indiquez une application : pia installer <application> (voir pia catalogue)."}
-	}
-	ctx := context.Background()
-	items, err := apps(ctx, env)
-	if err != nil {
-		return err
-	}
-	var chosen *app
-	for i := range items {
-		if items[i].ID == f.positional[0] {
-			chosen = &items[i]
-		}
-	}
-	if chosen == nil {
-		return fmt.Errorf("Application inconnue : %s. Voir : pia catalogue", f.positional[0])
-	}
-	name := f.value("nom")
-	if name == "" {
-		name = chosen.Subdomain
-	}
-	parameters := map[string]string{}
-	for _, pair := range f.values["param"] {
-		key, value, ok := strings.Cut(pair, "=")
-		if !ok || key == "" {
-			return usageError{"Paramètre à écrire --param nom=valeur : " + pair}
-		}
-		parameters[key] = value
-	}
-	request := map[string]any{"app": chosen.ID, "name": name, "parameters": parameters, "confirm_risks": f.set["confirmer"] || env.Force}
-	if access := f.value("acces"); access != "" {
-		request["access"] = access
-	}
-	fmt.Fprintf(env.Out, "Installation de %s sous le nom « %s »…\n", chosen.Name, name)
-	done := make(chan struct{})
-	go followProgress(ctx, env, name, done)
-	var result struct {
-		Instance service           `json:"instance"`
-		Warnings []string          `json:"warnings"`
-		Secrets  map[string]string `json:"secrets"`
-	}
-	err = call(ctx, env, http.MethodPost, "services", request, &result)
-	close(done)
-	var failure apiError
-	if errors.As(err, &failure) && failure.status == http.StatusConflict {
-		var risks struct {
-			Risks []struct {
-				Message string `json:"message"`
-			} `json:"risks"`
-		}
-		if json.Unmarshal(failure.body, &risks) == nil && len(risks.Risks) > 0 {
-			var lines []string
-			for _, risk := range risks.Risks {
-				lines = append(lines, risk.Message)
-			}
-			return fmt.Errorf("%s\n  - %s\nRelancez avec --confirmer si vous acceptez.", failure.message, strings.Join(lines, "\n  - "))
-		}
-	}
-	if err != nil {
-		return err
-	}
-	fmt.Fprintf(env.Out, "%s est installé.\n", chosen.Name)
-	if result.Instance.Address != "" && !result.Instance.NoWeb {
-		fmt.Fprintf(env.Out, "Adresse : https://%s\n", result.Instance.Address)
-	}
-	for _, warning := range result.Warnings {
-		fmt.Fprintln(env.Out, "Attention : "+warning)
-	}
-	if len(result.Secrets) > 0 {
-		fmt.Fprintln(env.Out, "Mots de passe créés par le Pi, à noter maintenant (ils ne seront plus affichés) :")
-		keys := make([]string, 0, len(result.Secrets))
-		for key := range result.Secrets {
-			keys = append(keys, key)
-		}
-		sort.Strings(keys)
-		for _, key := range keys {
-			fmt.Fprintf(env.Out, "  %s : %s\n", key, result.Secrets[key])
-		}
-	}
-	return nil
-}
-
-// followProgress affiche chaque nouvelle étape de l'installation.
-func followProgress(ctx context.Context, env Env, name string, done <-chan struct{}) {
-	last := ""
-	for {
-		select {
-		case <-done:
-			return
-		case <-time.After(time.Second):
-		}
-		var progress struct {
-			Step     string `json:"step"`
-			Images   int    `json:"images"`
-			Image    int    `json:"image"`
-			Received int64  `json:"received_bytes"`
-			Total    int64  `json:"total_bytes"`
-		}
-		if call(ctx, env, http.MethodGet, "services/"+url.PathEscape(name)+"/progress", nil, &progress) != nil {
-			continue
-		}
-		line := orUnknown(stepWords[progress.Step])
-		if progress.Step == "download" && progress.Images > 0 {
-			line = fmt.Sprintf("%s (image %d sur %d)", line, progress.Image, progress.Images)
-		}
-		if line != last {
-			fmt.Fprintln(env.Out, "  "+line+"…")
-			last = line
-		}
-	}
 }
 
 func uninstall(env Env, args []string) error {
