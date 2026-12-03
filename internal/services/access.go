@@ -181,6 +181,9 @@ func withAccess(override []byte, name, app, access string) ([]byte, error) {
 		if app == EtherpadApp {
 			service["environment"] = etherpadEnvironment(access)
 		}
+		if app == DokuWikiApp {
+			service["environment"] = dokuwikiEnvironment(access)
+		}
 	}
 	if !found {
 		return nil, fmt.Errorf("%w : la page web de %s est introuvable dans ses réglages", ErrInvalid, name)

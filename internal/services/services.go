@@ -472,6 +472,9 @@ func (m *Manager) override(app marketplace.App, name, address string) map[string
 	if app.ID == EtherpadApp {
 		service["environment"] = etherpadEnvironment(app.Access)
 	}
+	if app.ID == DokuWikiApp {
+		service["environment"] = dokuwikiEnvironment(app.Access)
+	}
 	if app.ID == "nextcloud" {
 		service["volumes"] = []string{filepath.Join(m.Dir, "services") + ":" + nextcloudSitesMount}
 	}

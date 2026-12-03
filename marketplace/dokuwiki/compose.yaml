@@ -52,10 +52,102 @@ services:
           '$$pi_prefix = $$_SERVER["HTTP_X_FORWARDED_PREFIX"] ?? "";' \
           'if (preg_match("#^/[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?/?\$$#", $$pi_prefix)) {' \
           '    $$conf["basedir"] = rtrim($$pi_prefix, "/") . "/";' \
-          '}' > "$$conf/local.protected.php"
+          '}' \
+          '// pi-appliance : comptes du Pi (greffon authpiappliance, TODO-2.97).' \
+          '$$conf["authtype"] = "authpiappliance";' > "$$conf/local.protected.php"
+        # Greffon « Comptes du Pi », remis à chaque démarrage (mise à jour).
+        mkdir -p /storage/lib/plugins/authpiappliance
+        cp /run/pi-appliance/auth.php /run/pi-appliance/plugin.info.txt /storage/lib/plugins/authpiappliance/
         exec /dokuwiki-entrypoint.sh
+    configs:
+      - source: auth
+        target: /run/pi-appliance/auth.php
+      - source: plugin-info
+        target: /run/pi-appliance/plugin.info.txt
     volumes:
       - storage:/storage
+
+# Comptes du Pi dans le wiki (TODO-2.97) : service réservé aux personnes qui
+# ont un compte sur le Pi, la console met PI_COMPTES_DU_PI à true
+# (internal/services, dokuwikiEnvironment) ; Traefik passe alors par sa
+# vérification d'accès (pi-appliance-auth), qui remplace toujours Remote-User,
+# Remote-Email et Remote-Groups : le greffon les croit et crée le compte au
+# premier passage (administrateurs du Pi : administrateurs du wiki). Pour
+# « Tout le monde » ou « La maison seulement », PI_COMPTES_DU_PI est à false
+# (un visiteur pourrait poser ces en-têtes) : comptes du wiki seulement. Le
+# formulaire de connexion du wiki (compte admin) marche toujours.
+configs:
+  plugin-info:
+    content: |
+      base   authpiappliance
+      author pi-appliance
+      email  guillaume@moulard.org
+      date   2026-12-03
+      name   Comptes du Pi
+      desc   Connexion par les comptes du Pi (en-têtes posés par la console pi-appliance)
+      url    https://github.com/gmoulard/pi-appliance
+  auth:
+    content: |
+      <?php
+      // This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+      // Copyright (c) 2026 Guillaume Moulard.
+      //
+      // Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+      // 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+      // of the LICENSE file at the root of the project: this file may be shared and
+      // integrated into another project unmodified, keeping this notice and a link to
+      // the project; modified versions may only be published to propose them to the
+      // official repository. Commercial use requires a separate licence from the
+      // author: guillaume@moulard.org.
+      //
+      // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+
+      class auth_plugin_authpiappliance extends auth_plugin_authplain
+      {
+          public function __construct()
+          {
+              parent::__construct();
+              // NE PAS croire les en-têtes sans PI_COMPTES_DU_PI : sans la vérification d'accès de la console devant, un visiteur les poserait lui-même.
+              if (getenv('PI_COMPTES_DU_PI') === 'true') {
+                  $$this->cando['external'] = true;
+              }
+          }
+
+          public function trustExternal($$user, $$pass, $$sticky = false)
+          {
+              global $$USERINFO;
+              // Formulaire de connexion du wiki (doku.php?do=login), ou session ouverte par lui (compte admin) : connexion habituelle.
+              if ($$user !== '' || ($$_REQUEST['do'] ?? '') === 'login' || !empty($$_SESSION[DOKU_COOKIE]['auth']['pass'])) {
+                  return null;
+              }
+              $$name = $$this->cleanUser($$_SERVER['HTTP_REMOTE_USER'] ?? '');
+              if ($$name === '') {
+                  return null;
+              }
+              $$mail = trim($$_SERVER['HTTP_REMOTE_EMAIL'] ?? '');
+              if ($$mail === '') {
+                  $$mail = $$name . '@localhost';
+              }
+              $$groups = array_map('trim', explode(',', $$_SERVER['HTTP_REMOTE_GROUPS'] ?? ''));
+              $$grps = in_array('admin', $$groups, true) ? ['admin', 'user'] : ['user'];
+              $$info = $$this->getUserData($$name);
+              if ($$info === false) {
+                  $$this->createUser($$name, bin2hex(random_bytes(24)), $$name, $$mail, $$grps);
+              } elseif ($$name !== 'admin' && ($$info['grps'] != $$grps || $$info['mail'] !== $$mail)) {
+                  // Le compte admin du wiki garde ses groupes ; les autres suivent ceux du Pi.
+                  $$this->modifyUser($$name, ['grps' => $$grps, 'mail' => $$mail]);
+              }
+              $$info = $$this->getUserData($$name);
+              if ($$info === false) {
+                  return null;
+              }
+              $$USERINFO = $$info;
+              $$_SERVER['REMOTE_USER'] = $$name;
+              $$_SESSION[DOKU_COOKIE]['auth']['user'] = $$name;
+              $$_SESSION[DOKU_COOKIE]['auth']['info'] = $$USERINFO;
+              return true;
+          }
+      }
 
 volumes:
   storage:
