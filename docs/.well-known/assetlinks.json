@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pi_appliance.app",
+      "sha256_cert_fingerprints": [
+        "BD:AD:0A:9D:44:12:27:7F:A4:F8:42:6C:2C:76:A5:17:1C:8A:10:74:E7:BA:78:F4:B9:18:1E:19:55:FE:99:F2"
+      ]
+    }
+  }
+]

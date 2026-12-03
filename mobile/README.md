@@ -57,4 +57,4 @@ Gradle limité à 3 Go si la machine manque de mémoire : ajouter `-Porg.gradle.
 
 ## Reste à faire
 
-Voir TODO-5.31 dans [docs/todo/TODO.md](../docs/todo/TODO.md) : essai sur un vrai Pi avec un téléphone Android et un iPhone, langues de la console, ouverture du lien `https://www.pi-appliance.com/app/#add?…` par l'application.
+Voir TODO-5.31 dans [docs/todo/TODO.md](../docs/todo/TODO.md) : essai sur un vrai Pi avec un téléphone Android et un iPhone, langues de la console, lien `https://www.pi-appliance.com/app/#add?…` ouvert par l'application sur iPhone (Android : fait, `assetlinks.json` du site, intent-filter `autoVerify`, `MainActivity.kt` ; à essayer sur un vrai téléphone).

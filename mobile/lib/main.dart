@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'actions.dart';
 import 'ajout.dart';
 import 'charte.dart';
+import 'natif.dart';
 import 'nouveau.dart';
 import 'pi.dart';
 import 'version.dart';
@@ -63,7 +64,18 @@ class _AccueilState extends State<Accueil> {
       _pis = widget.initial;
     } else {
       _reload();
+      Liens.ecouter(_lien);
     }
+  }
+
+  /// Lien d'ajout ouvert hors de l'application (code QR de « Mon Pi » lu par
+  /// l'appareil photo, lien partagé) : même ajout que « Scanner le code QR ».
+  /// Un autre lien vers la page de l'application ouvre seulement la liste.
+  Future<void> _lien(String text) async {
+    final link = AddLink.parse(text);
+    if (link == null || !mounted) return;
+    await addPi(context, link.pi, code: link.code, replace: false);
+    await _reload();
   }
 
   Future<void> _reload() async {

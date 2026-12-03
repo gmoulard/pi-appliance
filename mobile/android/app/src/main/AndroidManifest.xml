@@ -32,9 +32,25 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Liens reçus par MainActivity.kt (canal « com.pi_appliance.app/lien »),
+                 pas par le routeur de Flutter, qui perdrait le « #add?… » encodé. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Liens d'application (TODO-5.31) : https://www.pi-appliance.com/app/…,
+                 dont le lien d'ajout du code QR de « Mon Pi » (#add?…), ouvert
+                 dans l'application. Vérifié par Android avec
+                 docs/.well-known/assetlinks.json (empreinte de la clé de
+                 publication). Reçu par MainActivity.kt. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="www.pi-appliance.com"/>
+                <data android:pathPrefix="/app"/>
             </intent-filter>
         </activity>
         <service

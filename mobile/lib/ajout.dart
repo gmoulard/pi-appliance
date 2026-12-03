@@ -164,8 +164,9 @@ String? consoleAddress(String typed) {
 }
 
 /// Ajoute [pi] à la liste (après api/hello), l'appaire avec [code] s'il y en
-/// a un, puis ouvre sa console.
-Future<void> addPi(BuildContext context, Pi pi, {String? code}) async {
+/// a un, puis ouvre sa console : à la place de l'écran actuel, ou par-dessus
+/// si [replace] est faux (lien reçu sur la liste des Pi).
+Future<void> addPi(BuildContext context, Pi pi, {String? code, bool replace = true}) async {
   final opened = await busy(context, 'Recherche du Pi…', () async {
     final reached = await reach(pi);
     if (reached == null) throw ApiError('reseau');
@@ -190,9 +191,12 @@ Future<void> addPi(BuildContext context, Pi pi, {String? code}) async {
   if (opened == null || !context.mounted) return;
   final (found, base, token) = opened;
   showInfo(context, found.paired ? 'Téléphone appairé à « ${found.name} ».' : '« ${found.name} » ajouté.');
-  await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-    builder: (_) => Console(pi: found, base: base, token: token),
-  ));
+  final route = MaterialPageRoute<void>(builder: (_) => Console(pi: found, base: base, token: token));
+  if (replace) {
+    await Navigator.of(context).pushReplacement(route);
+  } else {
+    await Navigator.of(context).push(route);
+  }
 }
 
 /// Lecture du code QR par l'appareil photo ; rend le texte lu.

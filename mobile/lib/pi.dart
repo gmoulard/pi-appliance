@@ -88,7 +88,8 @@ class Pi {
       );
 }
 
-/// Contenu du lien d'ajout `https://app.pi-appliance.com/#add?…` (5.2).
+/// Contenu du lien d'ajout `https://www.pi-appliance.com/app/#add?…` (5.2 ;
+/// `https://app.pi-appliance.com/#add?…` des consoles 0.2.9 et avant).
 class AddLink {
   const AddLink({required this.pi, this.code});
   final Pi pi;

@@ -108,3 +108,31 @@ class Natif {
   static Stream<String> get reseau =>
       _reseau.receiveBroadcastStream().map((e) => e is String ? e : 'autre');
 }
+
+/// Liens d'application (TODO-5.31) : `https://www.pi-appliance.com/app/…`
+/// ouvert par le système dans l'application (Android : intent-filter
+/// `autoVerify` et `docs/.well-known/assetlinks.json` ; MainActivity.kt).
+/// Canal de méthodes « com.pi_appliance.app/lien » : `lienInitial` (Dart vers
+/// natif : lien qui a lancé l'application, rendu une seule fois) et `lien`
+/// (natif vers Dart : lien reçu, application déjà ouverte). NE PAS changer un
+/// nom ici sans changer MainActivity.kt.
+class Liens {
+  static const _canal = MethodChannel('com.pi_appliance.app/lien');
+
+  /// Appelle [recu] pour le lien qui a lancé l'application, puis pour chaque
+  /// lien reçu ensuite, texte entier (`https://…/app/#add?…`). Sans code
+  /// natif (iPhone pour l'instant, tests) : rien.
+  static Future<void> ecouter(void Function(String lien) recu) async {
+    _canal.setMethodCallHandler((call) async {
+      if (call.method == 'lien' && call.arguments is String) recu(call.arguments as String);
+    });
+    try {
+      final premier = await _canal.invokeMethod<String>('lienInitial');
+      if (premier != null && premier.isNotEmpty) recu(premier);
+    } on MissingPluginException {
+      // Pas de liens d'application sur ce système.
+    } on PlatformException {
+      // Idem.
+    }
+  }
+}
