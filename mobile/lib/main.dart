@@ -22,6 +22,7 @@ import 'ajout.dart';
 import 'charte.dart';
 import 'nouveau.dart';
 import 'pi.dart';
+import 'version.dart';
 
 void main() {
   runApp(const PiApplianceApp());
@@ -100,7 +101,17 @@ class _AccueilState extends State<Accueil> {
   Widget build(BuildContext context) {
     final pis = _pis;
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 64, title: const Logo()),
+      appBar: AppBar(
+        toolbarHeight: 64,
+        title: const Logo(),
+        actions: [
+          IconButton(
+            tooltip: "Version de l'application",
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => showInfo(context, 'Application pi-appliance : ${texteVersion()}.'),
+          ),
+        ],
+      ),
       body: pis == null
           ? const Center(child: CircularProgressIndicator())
           : pis.isEmpty

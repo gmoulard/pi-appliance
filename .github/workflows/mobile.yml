@@ -106,6 +106,7 @@ jobs:
           test -n "$version"
           echo "NUMERO=$numero" >> "$GITHUB_ENV"
           echo "NOM=pi-appliance-$version-build$numero" >> "$GITHUB_ENV"
+          echo "VERSION_APPLI=$version" >> "$GITHUB_ENV"
 
       - name: Clé de signature
         id: cle
@@ -141,10 +142,10 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          flutter build apk --debug --build-number "$NUMERO"
+          flutter build apk --debug --build-number "$NUMERO" --dart-define=VERSION_APPLI="$VERSION_APPLI" --dart-define=BUILD_APPLI="$NUMERO"
           if [ "${{ steps.cle.outputs.signee }}" = true ]; then
-            flutter build apk --release --build-number "$NUMERO"
-            flutter build appbundle --release --build-number "$NUMERO"
+            flutter build apk --release --build-number "$NUMERO" --dart-define=VERSION_APPLI="$VERSION_APPLI" --dart-define=BUILD_APPLI="$NUMERO"
+            flutter build appbundle --release --build-number "$NUMERO" --dart-define=VERSION_APPLI="$VERSION_APPLI" --dart-define=BUILD_APPLI="$NUMERO"
           fi
 
       - name: Contrôle de l'APK signé
@@ -252,9 +253,10 @@ jobs:
           test -n "$version"
           echo "NUMERO=$numero" >> "$GITHUB_ENV"
           echo "NOM=pi-appliance-$version-build$numero" >> "$GITHUB_ENV"
+          echo "VERSION_APPLI=$version" >> "$GITHUB_ENV"
 
       - name: Construction sans signature
-        run: flutter build ios --release --no-codesign --build-number "$NUMERO"
+        run: flutter build ios --release --no-codesign --build-number "$NUMERO" --dart-define=VERSION_APPLI="$VERSION_APPLI" --dart-define=BUILD_APPLI="$NUMERO"
 
       - name: IPA non signée
         run: |
