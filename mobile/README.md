@@ -18,7 +18,7 @@ Celle du site et de la console ([docs/charte-graphique.md](../docs/charte-graphi
 | Fichier | Rôle |
 |---------|------|
 | `lib/main.dart` | Liste des Pi (« Mes Pi ») |
-| `lib/ajout.dart` | Ajouter un Pi : code QR, recherche, adresse tapée |
+| `lib/ajout.dart` | Ajouter un Pi : en tête « Installer un nouveau Pi », puis code QR, recherche, adresse tapée |
 | `lib/nouveau.dart` | Installer un nouveau Pi par son Wi-Fi de configuration |
 | `lib/console.dart` | Console (ou service) dans une vue web, cookie de session posé, bouton « Appairer ce téléphone » |
 | `lib/veille.dart` | Fin de l'installation : le Pi ne répond plus sur son Wi-Fi de configuration |

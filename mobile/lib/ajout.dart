@@ -26,6 +26,7 @@ import 'charte.dart';
 import 'console.dart';
 import 'decouverte.dart';
 import 'miseajour.dart';
+import 'nouveau.dart';
 import 'pi.dart';
 
 class Ajout extends StatelessWidget {
@@ -82,6 +83,12 @@ class Ajout extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            BoutonSecondaire(
+              label: 'Installer un nouveau Pi',
+              icon: Icons.power,
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const Nouveau())),
+            ),
+            const SizedBox(height: 20),
             _Choix(
               icon: Icons.qr_code_scanner,
               teinte: teintes[0],

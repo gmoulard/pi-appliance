@@ -126,8 +126,6 @@ class _AccueilState extends State<Accueil> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      const SizedBox(height: 8),
-                      BoutonSecondaire(label: 'Installer un nouveau Pi', icon: Icons.power, onPressed: () => _push(const Nouveau())),
                     ],
                   ),
                 ),

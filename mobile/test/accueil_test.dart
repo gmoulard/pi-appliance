@@ -13,6 +13,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pi_appliance/ajout.dart';
 import 'package:pi_appliance/main.dart';
 import 'package:pi_appliance/pi.dart';
 
@@ -35,5 +36,12 @@ void main() {
     expect(find.text('Téléphone appairé · compte marie'), findsOneWidget);
     expect(find.text('Connexion par mot de passe'), findsOneWidget);
     expect(find.text('Ajouter un Pi'), findsOneWidget);
+    expect(find.text('Installer un nouveau Pi'), findsNothing);
+  });
+
+  testWidgets('Ajouter un Pi : « Installer un nouveau Pi » en tête', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Ajout()));
+    final installer = tester.getTopLeft(find.text('Installer un nouveau Pi')).dy;
+    expect(installer, lessThan(tester.getTopLeft(find.text('Scanner le code QR')).dy));
   });
 }
