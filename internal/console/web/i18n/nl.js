@@ -1056,5 +1056,18 @@ piTranslations("nl", {
   "Passer par l'autre Pi": "Via de andere Pi gaan",
   "Ne plus passer par l'autre Pi": "Niet meer via de andere Pi gaan",
   "Validé": "Gevalideerd",
-  "Bêta, à tester": "Bèta, te testen"
+  "Bêta, à tester": "Bèta, te testen",
+  "Connexion SSH": "SSH-aanmelding",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "Voor wie vertrouwd is met de opdrachtregel: open via SSH een sessie op de Pi, vanaf een computer thuis, met uw naam en wachtwoord van de console.",
+  "Autoriser SSH avec mon compte": "SSH toestaan met mijn account",
+  "Ne plus autoriser SSH": "SSH niet meer toestaan",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "SSH is toegestaan voor uw account. Typ op een computer thuis deze opdracht en daarna uw wachtwoord van de console:",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "SSH is gestopt op de Pi: sta het opnieuw toe om het weer aan te zetten.",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "SSH opent alleen vanuit huis: ga terug naar het thuisnetwerk om het toe te staan.",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "Er wordt een account op uw naam aangemaakt op de Pi. Als u uw wachtwoord van de console wijzigt, wijzigt dat van SSH ook.",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "U bent beheerder: de opdracht sudo geeft u alle rechten op de Pi, met hetzelfde wachtwoord.",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "Let op: de Pi weigert op dit moment wachtwoorden via SSH (instelling van de opdrachtregel, „pia ssh mot-de-passe activer”).",
+  "SSH est autorisé pour votre compte.": "SSH is toegestaan voor uw account.",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "SSH niet meer toestaan voor uw account? Uw account op de Pi en de map ervan worden gewist.",
+  "SSH n'est plus autorisé pour votre compte.": "SSH is niet meer toegestaan voor uw account."
 });

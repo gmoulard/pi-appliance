@@ -234,6 +234,7 @@ func (c *console) updateAccount(w http.ResponseWriter, r *http.Request) {
 		writeAuthError(w, err)
 		return
 	}
+	c.sshSync()
 	writeJSON(w, http.StatusOK, account.Public())
 }
 
@@ -249,6 +250,7 @@ func (c *console) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	me, _ := c.account(r)
 	c.notify(alerts.Event{Type: alerts.Account, Name: deleted.Name, Email: deleted.Email, Lang: deleted.Lang, By: me.Name})
+	c.sshSync()
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -338,6 +340,7 @@ func (c *console) changePassword(w http.ResponseWriter, r *http.Request, account
 		return
 	}
 	c.notify(alerts.Event{Type: alerts.Password, Name: account.Name, Email: account.Email, Lang: account.Lang, By: account.Name})
+	c.sshPasswordChanged(account.Name, request.Password)
 	backups := c.Backups != nil && account.Role == auth.RoleAdmin && c.Accounts.FirstAdmin(account.Name)
 	if backups {
 		c.protectBackups(request.Password, false)

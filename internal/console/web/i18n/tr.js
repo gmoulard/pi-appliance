@@ -1056,5 +1056,18 @@ piTranslations("tr", {
   "Passer par l'autre Pi": "Diğer Pi üzerinden geç",
   "Ne plus passer par l'autre Pi": "Artık diğer Pi üzerinden geçme",
   "Validé": "Doğrulandı",
-  "Bêta, à tester": "Beta, denenecek"
+  "Bêta, à tester": "Beta, denenecek",
+  "Connexion SSH": "SSH bağlantısı",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "Komut satırını bilenler için: evdeki bir bilgisayardan, konsoldaki adınız ve parolanızla Pi üzerinde SSH ile oturum açın.",
+  "Autoriser SSH avec mon compte": "Hesabımla SSH'ye izin ver",
+  "Ne plus autoriser SSH": "SSH iznini kaldır",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "Hesabınız için SSH'ye izin verildi. Evdeki bir bilgisayarda bu komutu, ardından konsol parolanızı yazın:",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "Pi üzerinde SSH durdurulmuş: yeniden açmak için tekrar izin verin.",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "SSH yalnızca evden açılır: izin vermek için ev ağına dönün.",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "Pi üzerinde adınıza bir hesap oluşturulacak. Konsol parolanızı değiştirirseniz SSH parolası da değişir.",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "Yöneticisiniz: sudo komutu, aynı parolayla Pi üzerinde size tüm yetkileri verir.",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "Dikkat: Pi şu anda SSH üzerinden parolaları reddediyor (komut satırı ayarı, «pia ssh mot-de-passe activer»).",
+  "SSH est autorisé pour votre compte.": "Hesabınız için SSH'ye izin verildi.",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "Hesabınız için SSH izni kaldırılsın mı? Pi üzerindeki hesabınız ve klasörü silinecek.",
+  "SSH n'est plus autorisé pour votre compte.": "Hesabınız için artık SSH'ye izin verilmiyor."
 });

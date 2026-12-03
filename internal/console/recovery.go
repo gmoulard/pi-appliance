@@ -109,6 +109,7 @@ func (c *console) useResetLink(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("mot de passe oublié : nouveau mot de passe choisi pour %s", account.Name)
 	c.notify(alerts.Event{Type: alerts.Password, Name: account.Name, Email: account.Email, Lang: account.Lang, Way: alerts.ByResetLink})
+	c.sshPasswordChanged(account.Name, request.Password)
 	if account.Role == auth.RoleAdmin && c.Accounts.FirstAdmin(account.Name) {
 		c.protectBackups(request.Password, false)
 	}

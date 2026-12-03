@@ -538,6 +538,19 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button>Changer le mot de passe</button>
 </form>
 </div>
+<!-- Connexion SSH avec son compte de la console (sshlogin, ssh.go). -->
+<div id="sshCard" class="card" hidden>
+<h3>Connexion SSH</h3>
+<p>Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.</p>
+<p id="sshState" class="state"></p>
+<p id="sshCommand" class="ssh-command" dir="ltr" hidden></p>
+<p id="sshNote" class="meta"></p>
+<form id="sshEnable" hidden>
+<label>Mot de passe<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+<button>Autoriser SSH avec mon compte</button>
+</form>
+<div class="controls"><button id="sshDisable" type="button" class="secondary" hidden>Ne plus autoriser SSH</button></div>
+</div>
 </section>
 <section id="servicesSection" data-kind="services" hidden>
 <h2>Mes services</h2>

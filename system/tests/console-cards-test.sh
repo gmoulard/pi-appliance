@@ -58,7 +58,7 @@ printf '{"name":"camera","app":"camera","app_name":"Caméra et timelapse","addre
 "$TMP/pi-appliance" -addr "127.0.0.1:$PORT" -data "$TMP/data" -domain pi-essai.local \
 	-reset-file "" -network-script "" -stats-url "" -storage-script "" -backup-script "" \
 	-updates-script "$TMP/updates.sh" -diagnostic-script "" -diagnostic-file "" -rescue-addr "" -tls-dir "$TMP/tls" \
-	-cockpit-script "" -release-repo "" -catalog-url "" -cli-token-file "$TMP/token" \
+	-cockpit-script "" -ssh-login-script "" -release-repo "" -catalog-url "" -cli-token-file "$TMP/token" \
 	-addresses-url "" -upnp=false -mail-relay=false >"$TMP/console.log" 2>&1 &
 CONSOLE_PID=$!
 

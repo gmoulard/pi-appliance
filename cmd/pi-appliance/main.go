@@ -47,6 +47,7 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/relay"
 	"github.com/gmoulard/pi-appliance/internal/sdcard"
 	"github.com/gmoulard/pi-appliance/internal/services"
+	"github.com/gmoulard/pi-appliance/internal/sshlogin"
 	"github.com/gmoulard/pi-appliance/internal/stats"
 	"github.com/gmoulard/pi-appliance/internal/storage"
 	"github.com/gmoulard/pi-appliance/internal/system"
@@ -114,6 +115,7 @@ func main() {
 	diagnosticFile := flag.String("diagnostic-file", "/boot/firmware/diagnostic", "fichier déposé sur la carte SD pour ouvrir le diagnostic sans compte pendant 24 heures (vide : désactivé)")
 	rescueAddr := flag.String("rescue-addr", ":8443", "adresse de la console de secours, ouverte seulement quand Traefik ne répond plus (vide : pas de secours)")
 	tlsDir := flag.String("tls-dir", "/var/lib/pi-appliance/system/tls", "dossier du certificat local du Pi (local.crt, local.key), pour la console de secours")
+	sshLoginScript := flag.String("ssh-login-script", sshlogin.DefaultScript, "script de la connexion SSH avec son compte de la console (vide : pas réglable depuis la console)")
 	cockpitScript := flag.String("cockpit-script", cockpit.DefaultScript, "script de l'administration du système par Cockpit (vide : non installable depuis la console)")
 	releaseRepo := flag.String("release-repo", updates.DefaultRepo, "dépôt GitHub des versions publiées de pi-appliance (vide : pas de comparaison)")
 	catalogURL := flag.String("catalog-url", catalog.DefaultURL, "index du catalogue de la marketplace publié en ligne, en HTTPS (vide : catalogue intégré seulement)")
@@ -284,6 +286,13 @@ func main() {
 		}
 		go cockpitLogins.Run(context.Background())
 	}
+	// Connexion SSH avec son compte de la console (« Mon compte »).
+	var sshLogins *sshlogin.Client
+	// Script absent (poste de développement) : pas de carte, pas d'essai chaque minute.
+	if _, err := os.Stat(*sshLoginScript); *sshLoginScript != "" && err == nil {
+		sshLogins = &sshlogin.Client{Runner: network.Script(*sshLoginScript), Logf: log.Printf}
+		go sshLogins.Run(context.Background(), console.SSHAccounts(accounts))
+	}
 	// Statistiques anonymes : désactivées tant que l'administrateur ne les accepte pas.
 	reporter, err := stats.Open(filepath.Join(*data, "stats.json"))
 	if err != nil {
@@ -364,6 +373,7 @@ func main() {
 		Cockpit:          admin,
 		CockpitLogins:    cockpitLogins,
 		CockpitAccess:    cockpitAccess,
+		SSHLogin:         sshLogins,
 		Stats:            statsConsole(reporter),
 		WizardFile:       filepath.Join(*data, "wizard-done"),
 		WizardUpdateFile: filepath.Join(*data, "wizard-update-done"),
