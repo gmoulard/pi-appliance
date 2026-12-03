@@ -5302,9 +5302,83 @@ function showDeviceMessage() {
   if (found) showMessage([found[0]], found[1]);
 }
 
+// Connexion SSH avec son compte de la console (spécification 8.1) : un compte
+// sur le Pi à son nom, avec le même mot de passe ; sudo pour un administrateur.
+const sshCard = document.getElementById("sshCard");
+const sshState = document.getElementById("sshState");
+const sshCommand = document.getElementById("sshCommand");
+const sshNote = document.getElementById("sshNote");
+const sshEnable = document.getElementById("sshEnable");
+const sshDisable = document.getElementById("sshDisable");
+
+function showSSH(state) {
+  sshCard.hidden = !state.available || !state.allowed;
+  if (sshCard.hidden) return;
+  sshEnable.reset();
+  const ready = state.enabled && state.active;
+  sshEnable.hidden = ready || state.from_internet;
+  sshDisable.hidden = !state.enabled;
+  sshCommand.hidden = !state.enabled;
+  sshCommand.textContent = `ssh ${state.user || ""}@${state.host}`;
+  if (ready) {
+    sshState.textContent = t("SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :");
+  } else if (state.enabled) {
+    sshState.textContent = t("SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.");
+  } else if (state.from_internet) {
+    sshState.textContent = t("SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.");
+  } else {
+    sshState.textContent = t("Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.");
+  }
+  const notes = [];
+  if (currentAccount && currentAccount.role === "admin") {
+    notes.push(t("Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe."));
+  }
+  if (!state.password_auth) {
+    notes.push(t("Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »)."));
+  }
+  sshNote.textContent = notes.join(" ");
+  sshNote.hidden = notes.length === 0;
+}
+
+async function loadSSH() {
+  try {
+    showSSH(await api("account/ssh"));
+  } catch {
+    sshCard.hidden = true;
+  }
+}
+
+sshEnable.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = sshEnable.querySelector(":scope > button");
+  button.disabled = true;
+  try {
+    showSSH(await api("account/ssh", jsonBody("POST", { password: new FormData(sshEnable).get("password") })));
+    showMessage([t("SSH est autorisé pour votre compte.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+sshDisable.addEventListener("click", async () => {
+  if (!window.confirm(t("Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés."))) return;
+  sshDisable.disabled = true;
+  try {
+    showSSH(await api("account/ssh", { method: "DELETE" }));
+    showMessage([t("SSH n'est plus autorisé pour votre compte.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  } finally {
+    sshDisable.disabled = false;
+  }
+});
+
 function showAccount(account) {
   accountSection.hidden = false;
   loadDevices();
+  loadSSH();
   showEmailCode(account);
   totpSetup.hidden = true;
   totpStart.hidden = account.totp;

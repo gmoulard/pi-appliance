@@ -1056,5 +1056,18 @@ piTranslations("pt", {
   "Passer par l'autre Pi": "Passar pelo outro Pi",
   "Ne plus passer par l'autre Pi": "Deixar de passar pelo outro Pi",
   "Validé": "Validado",
-  "Bêta, à tester": "Beta, a testar"
+  "Bêta, à tester": "Beta, a testar",
+  "Connexion SSH": "Ligação SSH",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "Para quem está à vontade com a linha de comandos: abra uma sessão no Pi por SSH, a partir de um computador de casa, com o seu nome e a sua palavra-passe da consola.",
+  "Autoriser SSH avec mon compte": "Permitir SSH com a minha conta",
+  "Ne plus autoriser SSH": "Deixar de permitir SSH",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "O SSH está permitido para a sua conta. A partir de um computador de casa, escreva este comando e depois a sua palavra-passe da consola:",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "O SSH está parado no Pi: permita-o de novo para o voltar a ligar.",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "O SSH só abre a partir de casa: volte à rede de casa para o permitir.",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "Será criada uma conta em seu nome no Pi. Se mudar a sua palavra-passe da consola, a do SSH também muda.",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "É administrador: o comando sudo dá-lhe todos os direitos sobre o Pi, com a mesma palavra-passe.",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "Atenção: de momento o Pi recusa palavras-passe por SSH (definição da linha de comandos, «pia ssh mot-de-passe activer»).",
+  "SSH est autorisé pour votre compte.": "O SSH está permitido para a sua conta.",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "Deixar de permitir SSH para a sua conta? A sua conta no Pi e a respetiva pasta serão apagadas.",
+  "SSH n'est plus autorisé pour votre compte.": "O SSH já não está permitido para a sua conta."
 });

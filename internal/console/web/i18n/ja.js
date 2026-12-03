@@ -1056,5 +1056,18 @@ piTranslations("ja", {
   "Passer par l'autre Pi": "もう一方の Pi を経由する",
   "Ne plus passer par l'autre Pi": "もう一方の Pi を経由するのをやめる",
   "Validé": "検証済み",
-  "Bêta, à tester": "ベータ版・テスト中"
+  "Bêta, à tester": "ベータ版・テスト中",
+  "Connexion SSH": "SSH ログイン",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "コマンドラインに慣れた方向け：自宅のパソコンから、コンソールの名前とパスワードで SSH により Pi にログインします。",
+  "Autoriser SSH avec mon compte": "自分のアカウントで SSH を許可",
+  "Ne plus autoriser SSH": "SSH の許可をやめる",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "あなたのアカウントで SSH が許可されています。自宅のパソコンでこのコマンドを入力し、続けてコンソールのパスワードを入力してください：",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "Pi の SSH は停止しています：もう一度許可すると再開します。",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "SSH は自宅からしか開けません：許可するには自宅のネットワークに戻ってください。",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "Pi にあなたの名前のアカウントが作られます。コンソールのパスワードを変えると、SSH のパスワードも変わります。",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "あなたは管理者です：sudo コマンドで、同じパスワードのまま Pi のすべての権限を使えます。",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "注意：Pi は現在 SSH でのパスワードを拒否しています（コマンドラインの設定「pia ssh mot-de-passe activer」）。",
+  "SSH est autorisé pour votre compte.": "あなたのアカウントで SSH が許可されました。",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "あなたのアカウントの SSH の許可をやめますか？ Pi 上のアカウントとそのフォルダーは削除されます。",
+  "SSH n'est plus autorisé pour votre compte.": "あなたのアカウントでは SSH が許可されなくなりました。"
 });

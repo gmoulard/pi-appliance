@@ -1085,6 +1085,14 @@ footer .language select {
   font-size: 1.1rem;
 }
 
+/* Commande de connexion SSH (« Mon compte ») : copiable d'un geste. */
+.ssh-command {
+  font-family: ui-monospace, monospace;
+  font-size: 1.1rem;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
 #inviteLink,
 #mobileLink {
   width: 100%;

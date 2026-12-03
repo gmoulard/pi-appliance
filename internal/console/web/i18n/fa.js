@@ -1056,5 +1056,18 @@ piTranslations("fa", {
   "Passer par l'autre Pi": "رفتن از طریق Pi دیگر",
   "Ne plus passer par l'autre Pi": "دیگر از طریق Pi دیگر نرود",
   "Validé": "تأییدشده",
-  "Bêta, à tester": "بتا، برای آزمایش"
+  "Bêta, à tester": "بتا، برای آزمایش",
+  "Connexion SSH": "اتصال SSH",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "برای کسانی که با خط فرمان آشنا هستند: از رایانه‌ای در خانه، با نام و گذرواژهٔ کنسول خود، از راه SSH روی Pi نشست باز کنید.",
+  "Autoriser SSH avec mon compte": "اجازهٔ SSH با حساب من",
+  "Ne plus autoriser SSH": "دیگر اجازهٔ SSH نده",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "SSH برای حساب شما مجاز است. در رایانه‌ای در خانه این فرمان را بنویسید، سپس گذرواژهٔ کنسول را:",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "SSH روی Pi متوقف است: برای روشن کردن دوباره، دوباره اجازه دهید.",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "SSH فقط از خانه باز می‌شود: برای اجازه دادن به شبکهٔ خانه برگردید.",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "حسابی به نام شما روی Pi ساخته می‌شود. اگر گذرواژهٔ کنسول را عوض کنید، گذرواژهٔ SSH هم عوض می‌شود.",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "شما مدیر هستید: فرمان sudo با همان گذرواژه همهٔ اختیارات Pi را به شما می‌دهد.",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "توجه: Pi فعلاً گذرواژه را از راه SSH نمی‌پذیرد (تنظیم خط فرمان، «pia ssh mot-de-passe activer»).",
+  "SSH est autorisé pour votre compte.": "SSH برای حساب شما مجاز است.",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "دیگر اجازهٔ SSH برای حساب شما داده نشود؟ حساب شما روی Pi و پوشه‌اش پاک می‌شوند.",
+  "SSH n'est plus autorisé pour votre compte.": "SSH دیگر برای حساب شما مجاز نیست."
 });

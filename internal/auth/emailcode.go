@@ -292,6 +292,13 @@ func (s *Store) SetLanguage(name, lang string) {
 	s.put(account)
 }
 
+// CheckOwnPassword vérifie le mot de passe de son propre compte, avec la
+// limitation des tentatives du compte (par exemple avant d'ouvrir SSH avec
+// ce mot de passe).
+func (s *Store) CheckOwnPassword(name, password string) (Account, error) {
+	return s.checkOwnPassword(name, password)
+}
+
 // checkOwnPassword : mot de passe de son propre compte, avec la limitation des
 // tentatives du compte ; verrou non tenu au retour.
 func (s *Store) checkOwnPassword(name, password string) (Account, error) {

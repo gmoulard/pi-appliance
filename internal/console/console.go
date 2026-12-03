@@ -46,6 +46,7 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/oidc"
 	"github.com/gmoulard/pi-appliance/internal/sdcard"
 	"github.com/gmoulard/pi-appliance/internal/services"
+	"github.com/gmoulard/pi-appliance/internal/sshlogin"
 	"github.com/gmoulard/pi-appliance/internal/stats"
 	"github.com/gmoulard/pi-appliance/internal/storage"
 	"github.com/gmoulard/pi-appliance/internal/system"
@@ -209,6 +210,9 @@ type Config struct {
 	// CockpitAccess : qui ouvre Cockpit (aussi depuis internet, aussi les
 	// utilisateurs ; TODO-3.4) ; nil : administrateurs, maison seulement.
 	CockpitAccess *cockpit.AccessFile
+	// SSHLogin : connexion SSH avec son compte de la console (« Mon compte ») ;
+	// nil : pas réglable ici.
+	SSHLogin *sshlogin.Client
 	// Stats : statistiques anonymes (spécification 8.4) ; nil : non réglables ici.
 	Stats *stats.Reporter
 	// Diagnostic : état du système et journaux (spécification 8.5) ; nil : pas de diagnostic ici.
@@ -350,6 +354,7 @@ func Handler(config Config) http.Handler {
 	mux.HandleFunc("POST "+BasePath+"/api/sdcard/write", c.adminOnly(c.sdcardWrite))
 	mux.HandleFunc("POST "+BasePath+"/api/sdcard/cancel", c.adminOnly(c.sdcardCancel))
 	c.accountRoutes(mux)
+	c.sshLoginRoutes(mux)
 	c.restoreRoutes(mux)
 	c.mailRoutes(mux)
 	c.alertRoutes(mux)
@@ -561,6 +566,7 @@ func (c *console) reset(w http.ResponseWriter, r *http.Request) {
 	}
 	c.notify(alerts.Event{Type: alerts.Password, Name: account.Name, Email: account.Email, Lang: account.Lang, Way: alerts.ByResetFile})
 	c.protectBackups(request.Password, false)
+	c.sshPasswordChanged(account.Name, request.Password)
 	openSession(w, r, c.Accounts.StartSession(account.Name))
 	writeJSON(w, http.StatusOK, account.Public())
 }

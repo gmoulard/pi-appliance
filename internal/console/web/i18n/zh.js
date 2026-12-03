@@ -1056,5 +1056,18 @@ piTranslations("zh", {
   "Passer par l'autre Pi": "经过另一台 Pi",
   "Ne plus passer par l'autre Pi": "不再经过另一台 Pi",
   "Validé": "已验证",
-  "Bêta, à tester": "测试版，待测试"
+  "Bêta, à tester": "测试版，待测试",
+  "Connexion SSH": "SSH 登录",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "适合熟悉命令行的用户：在家中的电脑上，用控制台的用户名和密码通过 SSH 登录 Pi。",
+  "Autoriser SSH avec mon compte": "允许用我的账户使用 SSH",
+  "Ne plus autoriser SSH": "不再允许 SSH",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "您的账户已允许 SSH。在家中的电脑上输入此命令，然后输入控制台密码：",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "Pi 上的 SSH 已停止：再次允许即可重新开启。",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "SSH 只能在家中开启：请回到家庭网络后再允许。",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "将在 Pi 上创建一个以您命名的账户。更改控制台密码后，SSH 密码也会随之更改。",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "您是管理员：sudo 命令以同一密码赋予您 Pi 的全部权限。",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "注意：Pi 目前拒绝通过 SSH 使用密码（命令行设置，“pia ssh mot-de-passe activer”）。",
+  "SSH est autorisé pour votre compte.": "您的账户已允许 SSH。",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "不再允许您的账户使用 SSH？您在 Pi 上的账户及其文件夹将被删除。",
+  "SSH n'est plus autorisé pour votre compte.": "您的账户不再允许 SSH。"
 });

@@ -1056,5 +1056,18 @@ piTranslations("en", {
   "Passer par l'autre Pi": "Go through the other Pi",
   "Ne plus passer par l'autre Pi": "Stop going through the other Pi",
   "Validé": "Validated",
-  "Bêta, à tester": "Beta, to be tested"
+  "Bêta, à tester": "Beta, to be tested",
+  "Connexion SSH": "SSH sign-in",
+  "Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.": "For people comfortable with the command line: open a session on the Pi over SSH, from a computer at home, with your console name and password.",
+  "Autoriser SSH avec mon compte": "Allow SSH with my account",
+  "Ne plus autoriser SSH": "Stop allowing SSH",
+  "SSH est autorisé pour votre compte. Depuis un ordinateur de la maison, tapez cette commande, puis votre mot de passe de la console :": "SSH is allowed for your account. From a computer at home, type this command, then your console password:",
+  "SSH est arrêté sur le Pi : autorisez-le de nouveau pour le rallumer.": "SSH is stopped on the Pi: allow it again to turn it back on.",
+  "SSH ne s'ouvre que depuis la maison : revenez sur le réseau de la maison pour l'autoriser.": "SSH only opens from home: go back to the home network to allow it.",
+  "Un compte à votre nom sera créé sur le Pi. Si vous changez votre mot de passe de la console, celui de SSH change aussi.": "An account in your name will be created on the Pi. If you change your console password, your SSH password changes too.",
+  "Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe.": "You are an administrator: the sudo command gives you full rights on the Pi, with the same password.",
+  "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "Warning: the Pi currently refuses passwords over SSH (command-line setting, “pia ssh mot-de-passe activer”).",
+  "SSH est autorisé pour votre compte.": "SSH is allowed for your account.",
+  "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "Stop allowing SSH for your account? Your account on the Pi and its folder will be deleted.",
+  "SSH n'est plus autorisé pour votre compte.": "SSH is no longer allowed for your account."
 });
