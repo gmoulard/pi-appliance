@@ -8,7 +8,7 @@ x-pi-appliance:
   subdomain: fichiers
   service: filebrowser
   port: 80
-  memory_mb: 128
+  memory_mb: 256
   disk_mb: 1024
   login: application
   access: users
@@ -40,7 +40,8 @@ services:
     # « fichiers », créé au démarrage), à côté de sa base : un volume neuf
     # monté sur /srv appartiendrait à root, et l'application, qui ne tourne
     # pas en root, ne pourrait rien y écrire.
-    entrypoint: ["sh", "-c", "mkdir -p /home/filebrowser/data/fichiers && exec ./filebrowser"]
+    # NE PAS retirer la règle : sans elle la source « Pi » (racine du Pi, denyByDefault) est fermée à tous, admin compris.
+    entrypoint: ["sh", "-c", "mkdir -p /home/filebrowser/data/fichiers && ./filebrowser set rule -s Pi -p / -r user -v admin --allow && exec ./filebrowser"]
     # Santé lue sous le chemin de base (celle de l'image lit /health, que
     # l'application renvoie maintenant vers /<nom>/).
     healthcheck:
@@ -54,6 +55,7 @@ services:
         target: /run/pi-appliance/config.yaml
     volumes:
       - data:/home/filebrowser/data
+      - /:/pi
 
 # Interface en français, pas d'inscription libre : l'administrateur crée les
 # comptes dans FileBrowser Quantum.
@@ -72,8 +74,27 @@ configs:
         trustProxyHeaders: true
       server:
         sources:
+          - path: /pi
+            name: Pi
+            config:
+              defaultEnabled: true
+              denyByDefault: true
+              private: true
+              rules:
+                - folderPath: /proc
+                  viewable: true
+                - folderPath: /sys
+                  viewable: true
+                - folderPath: /dev
+                  viewable: true
+                - folderPath: /run
+                  viewable: true
+                - folderPath: /var/lib/docker
+                  viewable: true
           - path: /home/filebrowser/data/fichiers
             name: Fichiers
+            config:
+              defaultEnabled: true
       auth:
         adminUsername: admin
         methods:
