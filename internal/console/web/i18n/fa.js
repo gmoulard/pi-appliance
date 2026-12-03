@@ -269,6 +269,8 @@ piTranslations("fa", {
   "Les graphiques se rempliront au fil des heures.": "نمودارها با گذشت ساعت‌ها پر می‌شوند.",
   "Mes services": "سرویس‌های من",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "هنوز هیچ سرویسی نصب نشده است: یکی را در پایین انتخاب کنید.",
+  "Chargement de vos services…": "در حال بارگذاری سرویس‌های شما…",
+  "Chargement des services de la marketplace…": "در حال بارگذاری سرویس‌های بازارچه…",
   "Adresse sur internet": "نشانی اینترنتی",
   "Enregistrer les réglages": "ذخیرهٔ تنظیمات",
   "Marketplace": "Marketplace",

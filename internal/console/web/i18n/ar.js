@@ -269,6 +269,8 @@ piTranslations("ar", {
   "Les graphiques se rempliront au fil des heures.": "ستمتلئ الرسوم البيانية مع مرور الساعات.",
   "Mes services": "خدماتي",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "لا توجد خدمة مثبتة حتى الآن: اختر واحدة أدناه.",
+  "Chargement de vos services…": "جارٍ تحميل خدماتك…",
+  "Chargement des services de la marketplace…": "جارٍ تحميل خدمات المتجر…",
   "Adresse sur internet": "عنوان الإنترنت",
   "Enregistrer les réglages": "حفظ الإعدادات",
   "Marketplace": "Marketplace",

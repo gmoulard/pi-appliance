@@ -269,6 +269,8 @@ piTranslations("de", {
   "Les graphiques se rempliront au fil des heures.": "Die Diagramme füllen sich im Laufe der Stunden.",
   "Mes services": "Meine Dienste",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "Noch kein Dienst installiert: Wählen Sie unten einen aus.",
+  "Chargement de vos services…": "Ihre Dienste werden geladen…",
+  "Chargement des services de la marketplace…": "Die Dienste des Marktplatzes werden geladen…",
   "Adresse sur internet": "Internetadresse",
   "Enregistrer les réglages": "Einstellungen speichern",
   "Marketplace": "Marketplace",

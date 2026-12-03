@@ -269,6 +269,8 @@ piTranslations("ja", {
   "Les graphiques se rempliront au fil des heures.": "時間がたつにつれてグラフが埋まっていきます。",
   "Mes services": "マイサービス",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "まだサービスがインストールされていません：下から選んでください。",
+  "Chargement de vos services…": "サービスを読み込んでいます…",
+  "Chargement des services de la marketplace…": "マーケットプレイスのサービスを読み込んでいます…",
   "Adresse sur internet": "インターネットアドレス",
   "Enregistrer les réglages": "設定を保存",
   "Marketplace": "Marketplace",

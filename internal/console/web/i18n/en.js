@@ -269,6 +269,8 @@ piTranslations("en", {
   "Les graphiques se rempliront au fil des heures.": "The charts will fill up as the hours go by.",
   "Mes services": "My services",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "No service installed yet: choose one below.",
+  "Chargement de vos services…": "Loading your services…",
+  "Chargement des services de la marketplace…": "Loading the marketplace services…",
   "Adresse sur internet": "Internet address",
   "Enregistrer les réglages": "Save settings",
   "Marketplace": "Marketplace",

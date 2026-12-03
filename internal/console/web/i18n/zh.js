@@ -269,6 +269,8 @@ piTranslations("zh", {
   "Les graphiques se rempliront au fil des heures.": "图表会随着时间逐渐填满。",
   "Mes services": "我的服务",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "暂未安装任何服务：请在下方选择一个。",
+  "Chargement de vos services…": "正在加载您的服务…",
+  "Chargement des services de la marketplace…": "正在加载市场中的服务…",
   "Adresse sur internet": "互联网地址",
   "Enregistrer les réglages": "保存设置",
   "Marketplace": "Marketplace",

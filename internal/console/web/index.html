@@ -541,6 +541,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </section>
 <section id="servicesSection" data-kind="services" hidden>
 <h2>Mes services</h2>
+<p id="servicesLoading" class="empty" role="status" hidden>Chargement de vos services…</p>
 <ul id="services" class="cards"></ul>
 <!-- Cockpit pour un utilisateur à qui un administrateur l'a ouvert (TODO-3.4). -->
 <ul id="cockpitUserList" class="cards" hidden>
@@ -558,6 +559,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <section id="catalogSection" data-kind="catalog" hidden>
 <h2>Marketplace</h2>
 <p id="catalogSource" class="meta" hidden></p>
+<p id="catalogLoading" class="empty" role="status" hidden>Chargement des services de la marketplace…</p>
 <ul id="catalog" class="cards">
 <!-- Cockpit (spécification 6.4) : installée sur le système, pas dans un conteneur ; carte remise par loadCatalog avant le Docker Compose libre, montrée seulement à l'administrateur. -->
 <li id="cockpitBox" class="card app" data-tags="administration beta" hidden>

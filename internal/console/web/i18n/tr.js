@@ -269,6 +269,8 @@ piTranslations("tr", {
   "Les graphiques se rempliront au fil des heures.": "Grafikler saatler geçtikçe dolacak.",
   "Mes services": "Hizmetlerim",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "Şimdilik kurulu hizmet yok: aşağıdan birini seçin.",
+  "Chargement de vos services…": "Hizmetleriniz yükleniyor…",
+  "Chargement des services de la marketplace…": "Pazar yeri hizmetleri yükleniyor…",
   "Adresse sur internet": "İnternet adresi",
   "Enregistrer les réglages": "Ayarları kaydet",
   "Marketplace": "Marketplace",

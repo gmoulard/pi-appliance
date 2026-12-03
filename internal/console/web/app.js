@@ -15,6 +15,8 @@ const status = document.getElementById("status");
 const toasts = document.getElementById("toasts");
 const servicesList = document.getElementById("services");
 const noServices = document.getElementById("noServices");
+const servicesLoading = document.getElementById("servicesLoading");
+const catalogLoading = document.getElementById("catalogLoading");
 const catalogList = document.getElementById("catalog");
 const catalogSource = document.getElementById("catalogSource");
 const footer = document.getElementById("version");
@@ -249,7 +251,13 @@ const INTERNET_REASONS = {
 };
 
 async function loadServices() {
-  const { services, internet } = await api("services");
+  let reply;
+  try {
+    reply = await api("services");
+  } finally {
+    servicesLoading.hidden = true;
+  }
+  const { services, internet } = reply;
   // Console ouverte depuis internet : « Ouvrir » mène à l'adresse internet.
   const outside = Boolean(internet) || !homeAddress(window.location.hostname);
   noServices.hidden = services.length > 0;
@@ -1079,7 +1087,13 @@ function serviceNameField(input, button) {
 }
 
 async function loadCatalog() {
-  const { apps, source } = await api("catalog");
+  let reply;
+  try {
+    reply = await api("catalog");
+  } finally {
+    catalogLoading.hidden = true;
+  }
+  const { apps, source } = reply;
   showCatalogSource(source);
   for (const app of apps) {
     icons[app.id] = app.icon;
@@ -6737,6 +6751,9 @@ async function showConsole(account, wizard) {
   logoutButton.hidden = false;
   servicesSection.hidden = false;
   catalogSection.hidden = account.role !== "admin";
+  // Listes remplies après les autres cartes (fin de showConsole) : « Chargement… » d'ici là.
+  servicesLoading.hidden = false;
+  catalogLoading.hidden = false;
   internetAddressSection.hidden = true;
   accessSection.hidden = true;
   resetWizardViews();

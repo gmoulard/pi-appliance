@@ -269,6 +269,8 @@ piTranslations("nl", {
   "Les graphiques se rempliront au fil des heures.": "De grafieken vullen zich naarmate de uren verstrijken.",
   "Mes services": "Mijn diensten",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "Nog geen dienst geïnstalleerd: kies er hieronder een.",
+  "Chargement de vos services…": "Uw diensten worden geladen…",
+  "Chargement des services de la marketplace…": "De diensten van de marketplace worden geladen…",
   "Adresse sur internet": "Internetadres",
   "Enregistrer les réglages": "Instellingen opslaan",
   "Marketplace": "Marketplace",

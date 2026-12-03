@@ -269,6 +269,8 @@ piTranslations("it", {
   "Les graphiques se rempliront au fil des heures.": "I grafici si riempiranno col passare delle ore.",
   "Mes services": "I miei servizi",
   "Aucun service installé pour l'instant : choisissez-en un ci-dessous.": "Nessun servizio installato per ora: scegline uno qui sotto.",
+  "Chargement de vos services…": "Caricamento dei suoi servizi…",
+  "Chargement des services de la marketplace…": "Caricamento dei servizi del marketplace…",
   "Adresse sur internet": "Indirizzo su Internet",
   "Enregistrer les réglages": "Salva impostazioni",
   "Marketplace": "Marketplace",
