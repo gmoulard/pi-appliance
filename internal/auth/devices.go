@@ -57,11 +57,12 @@ const (
 )
 
 var (
-	ErrPairingCode     = errors.New("code d'appairage inconnu, expiré ou déjà utilisé")
-	ErrDeviceUnknown   = errors.New("appareil inconnu ou retiré")
-	ErrDeviceClock     = errors.New("heure de l'appareil trop éloignée de celle du Pi")
-	ErrDeviceSignature = errors.New("signature ou message de l'appareil refusé")
-	ErrTooManyDevices  = errors.New("trop d'appareils appairés")
+	ErrPairingCode      = errors.New("code d'appairage inconnu, expiré ou déjà utilisé")
+	ErrPairingTwoFactor = errors.New("appairage depuis internet sans double authentification")
+	ErrDeviceUnknown    = errors.New("appareil inconnu ou retiré")
+	ErrDeviceClock      = errors.New("heure de l'appareil trop éloignée de celle du Pi")
+	ErrDeviceSignature  = errors.New("signature ou message de l'appareil refusé")
+	ErrTooManyDevices   = errors.New("trop d'appareils appairés")
 )
 
 // DeviceKey : clé publique P-256 d'un appareil, coordonnées en base64url sans « = ».
@@ -172,7 +173,7 @@ func (s *Store) PairingCode(owner string) (string, time.Time) {
 // a montré le code, si message vaut « appairer|<piID>|<code> » et que
 // signature (r‖s, base64url) le signe avec cette clé ; puis ouvre une session.
 // Le code ne sert qu'une fois, même refusé.
-func (s *Store) Pair(code, jwk, name, message, signature, piID, client string) (string, Account, error) {
+func (s *Store) Pair(code, jwk, name, message, signature, piID, client string, twoFactor bool) (string, Account, error) {
 	keys := []string{"client:" + client}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -196,6 +197,9 @@ func (s *Store) Pair(code, jwk, name, message, signature, piID, client string) (
 	account, ok := s.accounts[current.owner]
 	if !ok || !account.active(now) {
 		return "", Account{}, ErrNotFound
+	}
+	if twoFactor && !account.HasTwoFactor() {
+		return "", Account{}, ErrPairingTwoFactor
 	}
 	if _, exists := s.devices[id]; !exists && len(s.devices) >= maxDevices {
 		return "", Account{}, ErrTooManyDevices

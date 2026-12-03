@@ -11,7 +11,8 @@
 //
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-// La console du Pi (ou un service) dans l'application. Session ouverte par la
+// La console du Pi dans l'application (ses services s'ouvrent dans le
+// navigateur du téléphone). Session ouverte par la
 // clé du téléphone : son cookie est posé dans la vue web avant le chargement.
 // Pas encore appairé : bouton « Appairer ce téléphone », qui demande un code
 // d'appairage à la session ouverte par mot de passe (api/device/code), puis
@@ -39,22 +40,17 @@ class Console extends StatefulWidget {
     required this.base,
     this.token,
     this.title,
-    this.service,
     this.setup = false,
   });
 
   final Pi pi;
 
-  /// Adresse ouverte : la console (`…/pi-appliance`) ou un service.
+  /// Adresse de la console (`…/pi-appliance`).
   final String base;
 
   /// Cookie de session à poser avant le chargement.
   final String? token;
   final String? title;
-
-  /// Service ouvert (au lieu de la console) ; son adresse internet sert si
-  /// celle de la maison ne répond pas.
-  final Service? service;
 
   /// Installation d'un nouveau Pi, par son Wi-Fi de configuration : le
   /// téléphone le quitte en fermant l'écran.
@@ -67,14 +63,13 @@ class Console extends StatefulWidget {
 class _ConsoleState extends State<Console> {
   InAppWebViewController? _web;
   bool _ready = false;
-  bool _triedInternet = false;
   double _progress = 0;
   Veille? _veille;
 
   /// Le Pi a fermé son Wi-Fi de configuration (installation seulement).
   bool _fin = false;
 
-  String get _start => widget.service != null ? widget.base : '${widget.base}/';
+  String get _start => '${widget.base}/';
 
   @override
   void initState() {
@@ -163,7 +158,6 @@ class _ConsoleState extends State<Console> {
 
   @override
   Widget build(BuildContext context) {
-    final console = widget.service == null;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -185,7 +179,7 @@ class _ConsoleState extends State<Console> {
           ]),
           actions: [
             IconButton(tooltip: 'Recharger', icon: const Icon(Icons.refresh), onPressed: () => _web?.reload()),
-            if (console && widget.pi.services.isNotEmpty)
+            if (widget.pi.services.isNotEmpty)
               IconButton(tooltip: 'Services', icon: const Icon(Icons.apps), onPressed: () => showServices(context, widget.pi)),
           ],
           bottom: _progress < 1
@@ -211,7 +205,14 @@ class _ConsoleState extends State<Console> {
                   sharedCookiesEnabled: true,
                   thirdPartyCookiesEnabled: false,
                   supportZoom: false,
+                  useShouldOverrideUrlLoading: true,
                 ),
+                shouldOverrideUrlLoading: (_, action) async {
+                  final uri = action.request.url;
+                  if (uri == null || !opensInBrowser(uri, Uri.parse(widget.base))) return NavigationActionPolicy.ALLOW;
+                  if (context.mounted) await openInBrowser(context, uri.toString());
+                  return NavigationActionPolicy.CANCEL;
+                },
                 onWebViewCreated: (controller) => _web = controller,
                 onProgressChanged: (_, progress) => setState(() => _progress = progress / 100),
                 // Certificat fait par le Pi lui-même : accepté pour les seules
@@ -221,14 +222,8 @@ class _ConsoleState extends State<Console> {
                       ? ServerTrustAuthResponseAction.PROCEED
                       : ServerTrustAuthResponseAction.CANCEL,
                 ),
-                onReceivedError: (controller, request, error) async {
-                  final internet = widget.service?.internet;
-                  if (request.isForMainFrame != true || internet == null || _triedInternet) return;
-                  _triedInternet = true; // loin de la maison : adresse internet du service
-                  await controller.loadUrl(urlRequest: URLRequest(url: WebUri(internet)));
-                },
               ),
-        bottomNavigationBar: console && !widget.pi.paired && !_fin
+        bottomNavigationBar: !widget.pi.paired && !_fin
             ? SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),

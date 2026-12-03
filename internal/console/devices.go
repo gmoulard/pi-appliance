@@ -38,6 +38,8 @@ var mobileOrigins = []string{webApp, "https://gmoulard.github.io"}
 
 // Raisons d'un refus, passées à la console (?appareil=…) qui les dit en
 // langage courant dans la langue choisie ; « appaire » : appairage réussi.
+const internetPairingRefused = "Depuis internet, l'appairage demande la double authentification : activez-la dans « Mon compte », ou appairez le téléphone depuis la maison."
+
 const (
 	devicePaired  = "appaire"
 	deviceRevoked = "retire"
@@ -83,7 +85,11 @@ type DeviceCode struct {
 	Expires time.Time `json:"expires"`
 }
 
-func (c *console) deviceCode(w http.ResponseWriter, _ *http.Request, account auth.Account) {
+func (c *console) deviceCode(w http.ResponseWriter, r *http.Request, account auth.Account) {
+	if c.fromInternet(r) && !account.HasTwoFactor() {
+		writeError(w, http.StatusForbidden, internetPairingRefused)
+		return
+	}
 	id := DeviceID(c.DevicePublicKey)
 	if id == "" {
 		writeError(w, http.StatusServiceUnavailable, "La clé du Pi manque : l'appairage n'est pas possible.")
@@ -104,7 +110,11 @@ func (c *console) devicePairJSON(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &request) {
 		return
 	}
-	token, account, err := c.Accounts.Pair(request.Code, request.Key, request.Name, request.Message, request.Signature, DeviceID(c.DevicePublicKey), clientIP(r))
+	token, account, err := c.Accounts.Pair(request.Code, request.Key, request.Name, request.Message, request.Signature, DeviceID(c.DevicePublicKey), clientIP(r), c.fromInternet(r))
+	if errors.Is(err, auth.ErrPairingTwoFactor) {
+		writeError(w, http.StatusForbidden, internetPairingRefused)
+		return
+	}
 	if err != nil {
 		writeDeviceError(w, err)
 		return
@@ -160,7 +170,7 @@ func deviceReason(err error) (int, string) {
 		return http.StatusForbidden, deviceUnknown
 	case errors.Is(err, auth.ErrDeviceClock):
 		return http.StatusForbidden, deviceClock
-	case errors.Is(err, auth.ErrDeviceSignature), errors.Is(err, auth.ErrTooManyDevices):
+	case errors.Is(err, auth.ErrDeviceSignature), errors.Is(err, auth.ErrTooManyDevices), errors.Is(err, auth.ErrPairingTwoFactor):
 		return http.StatusForbidden, deviceRefused
 	default:
 		log.Printf("appareil : %v", err)
@@ -175,7 +185,7 @@ func (c *console) devicePair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	form := r.PostForm
-	token, _, err := c.Accounts.Pair(form.Get("code"), form.Get("cle"), form.Get("appareil"), form.Get("message"), form.Get("signature"), DeviceID(c.DevicePublicKey), clientIP(r))
+	token, _, err := c.Accounts.Pair(form.Get("code"), form.Get("cle"), form.Get("appareil"), form.Get("message"), form.Get("signature"), DeviceID(c.DevicePublicKey), clientIP(r), c.fromInternet(r))
 	if err != nil {
 		status, reason := deviceReason(err)
 		devicePage(w, status, reason)

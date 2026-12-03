@@ -86,7 +86,7 @@ func pair(t *testing.T, store *Store, p phone, owner string) string {
 	t.Helper()
 	code, _ := store.PairingCode(owner)
 	message := "appairer|" + piID + "|" + code
-	token, account, err := store.Pair(code, p.jwk(), "Téléphone de Marie", message, p.sign(t, message), piID, "192.168.1.20")
+	token, account, err := store.Pair(code, p.jwk(), "Téléphone de Marie", message, p.sign(t, message), piID, "192.168.1.20", false)
 	if err != nil || token == "" || account.Name != owner {
 		t.Fatalf("appairage : %q %+v %v", token, account, err)
 	}
@@ -211,7 +211,7 @@ func TestPairingCode(t *testing.T) {
 	try := func(code, piInMessage string, signer phone) error {
 		tries++
 		message := "appairer|" + piInMessage + "|" + code
-		_, _, err := store.Pair(code, p.jwk(), "", message, signer.sign(t, message), piID, fmt.Sprint("192.168.1.", tries))
+		_, _, err := store.Pair(code, p.jwk(), "", message, signer.sign(t, message), piID, fmt.Sprint("192.168.1.", tries), false)
 		return err
 	}
 	if err := try(code, piID, p); !errors.Is(err, ErrPairingCode) {
@@ -256,7 +256,7 @@ func TestPairBadKeys(t *testing.T) {
 	} {
 		code, _ := store.PairingCode("marie")
 		message := "appairer|" + piID + "|" + code
-		if _, _, err := store.Pair(code, jwk, "", message, p.sign(t, message), piID, jwk); !errors.Is(err, ErrDeviceSignature) {
+		if _, _, err := store.Pair(code, jwk, "", message, p.sign(t, message), piID, jwk, false); !errors.Is(err, ErrDeviceSignature) {
 			t.Errorf("clé %q : %v", jwk, err)
 		}
 	}

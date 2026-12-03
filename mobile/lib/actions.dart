@@ -15,6 +15,7 @@
 // s'il est appairé), appairer, désappairer, messages.
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'charte.dart';
@@ -175,7 +176,26 @@ Future<void> unpair(BuildContext context, Pi pi, {bool quiet = false}) async {
   if (done == true && context.mounted && !quiet) showInfo(context, 'Ce téléphone n\'est plus appairé à « ${pi.name} ».');
 }
 
-/// Liste des services de [pi] ; chacun s'ouvre dans l'application.
+// NE PAS ouvrir dans le navigateur la racine de l'adresse de la console : elle renvoie à /pi-appliance/ (adresse nue, pages d'erreur).
+bool opensInBrowser(Uri uri, Uri console) {
+  if (uri.scheme != 'http' && uri.scheme != 'https') return false;
+  if (uri.path == '/pi-appliance' || uri.path.startsWith('/pi-appliance/')) return false;
+  return uri.host != console.host || (uri.path != '' && uri.path != '/');
+}
+
+Future<void> openInBrowser(BuildContext context, String address) async {
+  final uri = Uri.tryParse(address);
+  var opened = false;
+  try {
+    opened = uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    opened = false;
+  }
+  if (!opened && context.mounted) {
+    showError(context, ApiError('autre', 0, "Le navigateur du téléphone n'a pas pu ouvrir $address."));
+  }
+}
+
 Future<void> showServices(BuildContext context, Pi pi) async {
   await showModalBottomSheet<void>(
     context: context,
@@ -189,12 +209,10 @@ Future<void> showServices(BuildContext context, Pi pi) async {
             ListTile(
               leading: Tuile(icon: Icons.open_in_new, couleur: teinte(s.name).$1, size: 44),
               title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Adresse(s.address),
+              subtitle: Adresse(s.internet ?? s.address),
               onTap: () {
                 Navigator.pop(sheet);
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => Console(pi: pi, base: s.address, title: s.name, service: s),
-                ));
+                openInBrowser(context, s.internet ?? s.address);
               },
             ),
         ],

@@ -9,7 +9,7 @@ L'application pi-appliance, pour Android et iPhone, installe un Pi qui vient d'�
 - **Installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi du Pi (« pi-appliance-… »), sans passer par les réglages, puis ouvre l'assistant de mise en route.
 - **Ajouter un Pi déjà installé** : en scannant le code QR de la carte « Application mobile » de « Mon Pi », en cherchant les Pi sur le réseau de la maison, ou en tapant son adresse.
 - **Ouvrir la console sans mot de passe** : une fois le téléphone appairé, une clé gardée dans la puce de sécurité du téléphone remplace le mot de passe. Elle ne quitte jamais le téléphone.
-- **Ouvrir vos services** (Nextcloud, site web…) à la maison et, s'ils y sont ouverts, depuis internet.
+- **Ouvrir vos services** (Nextcloud, site web…) dans le navigateur du téléphone, à la maison et, s'ils y sont ouverts, depuis internet.
 
 ## L'installer
 

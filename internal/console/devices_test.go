@@ -24,6 +24,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -298,4 +300,32 @@ func TestDeviceJSON(t *testing.T) {
 	if revoked.Code != http.StatusOK || len(f.accounts.Devices("marie")) != 0 {
 		t.Fatalf("retrait : code %d, %+v", revoked.Code, f.accounts.Devices("marie"))
 	}
+}
+
+func TestDevicePairingFromInternet(t *testing.T) {
+	f, id := mobileFixture(t, "controltower.local")
+	cookie := f.admin(t)
+	if err := os.WriteFile(filepath.Join(f.manager.Dir, "internet-console.json"), []byte(`{"enabled": true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	refused := f.fromOutside(http.MethodPost, "/pi-appliance/api/device/code", "{}", cookie)
+	if refused.Code != http.StatusForbidden || !strings.Contains(decode[map[string]string](t, refused)["error"], "double authentification") {
+		t.Fatalf("code depuis internet sans double authentification : %d", refused.Code)
+	}
+	home := decode[DeviceCode](t, f.do(http.MethodPost, "/pi-appliance/api/device/code", "application/json", "{}", cookie))
+	p := newTestPhone(t)
+	if response := f.fromOutside(http.MethodPost, "/pi-appliance/api/device/pair", deviceJSON(t, pairForm(t, p, id, home.Code), home.Code), nil); response.Code != http.StatusForbidden || len(f.accounts.Devices("marie")) != 0 {
+		t.Fatalf("appairage depuis internet sans double authentification : %d %s", response.Code, response.Body.String())
+	}
+
+	enableTOTP(t, f, cookie)
+	given := decode[DeviceCode](t, f.fromOutside(http.MethodPost, "/pi-appliance/api/device/code", "{}", cookie))
+	if given.Code == "" || given.PiID != id {
+		t.Fatalf("code depuis internet : %+v", given)
+	}
+	paired := f.fromOutside(http.MethodPost, "/pi-appliance/api/device/pair", deviceJSON(t, pairForm(t, p, id, given.Code), given.Code), nil)
+	if paired.Code != http.StatusOK || len(f.accounts.Devices("marie")) != 1 {
+		t.Fatalf("appairage depuis internet : %d %s", paired.Code, paired.Body.String())
+	}
+	sessionCookie(t, paired)
 }

@@ -69,6 +69,7 @@ func mobileFixture(t *testing.T, domain string) (fixture, string) {
 		Services:        manager,
 		Accounts:        accounts,
 		DevicePublicKey: keyFile,
+		InternetFile:    filepath.Join(dir, "internet-console.json"),
 		Hostname:        func() (string, error) { return "ControlTower", nil },
 	})
 	return fixture{handler: handler, accounts: accounts, manager: manager}, hex.EncodeToString(sum[:])[:16]
