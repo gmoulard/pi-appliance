@@ -17,9 +17,7 @@
 // Pas encore appairé : bouton « Appairer ce téléphone », qui demande un code
 // d'appairage à la session ouverte par mot de passe (api/device/code), puis
 // appaire (api/device/pair). Installation par le Wi-Fi de configuration :
-// pas de mise à jour à l'appairage (ce Wi-Fi n'a pas internet, l'assistant
-// met le Pi à jour d'office une fois sur le réseau de la maison) ; quand le Pi
-// ne répond plus (il a fermé ce Wi-Fi), écran « Le Pi a rejoint le réseau de
+// quand le Pi ne répond plus (il a fermé ce Wi-Fi), écran « Le Pi a rejoint le réseau de
 // la maison ».
 
 import 'package:flutter/material.dart';
@@ -28,7 +26,6 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'actions.dart';
 import 'api.dart';
 import 'charte.dart';
-import 'miseajour.dart';
 import 'natif.dart';
 import 'pi.dart';
 import 'veille.dart';
@@ -151,8 +148,6 @@ class _ConsoleState extends State<Console> {
     setState(() {});
     if (!mounted) return;
     showInfo(context, 'Téléphone appairé : la console s\'ouvrira désormais sans mot de passe.');
-    // NE PAS proposer la mise à jour pendant l'installation : le Wi-Fi de configuration n'a pas internet.
-    if (!widget.setup) await stepUpdate(context, widget.pi, widget.base, session.token);
     if (mounted) await _web?.reload();
   }
 

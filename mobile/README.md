@@ -7,7 +7,6 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 - **ouvrir la console sans mot de passe** une fois le téléphone appairé : clé P-256 gardée par le téléphone (Android Keystore, Secure Enclave de l'iPhone), messages signés envoyés à `api/device/login` ;
 - **« Appairer ce téléphone »** après une connexion par mot de passe dans la console (par exemple juste après la création du compte au premier démarrage) : code demandé à `api/device/code`, puis `api/device/pair` ; depuis internet, seulement pour un compte avec double authentification ;
 - **Services** ouverts dans le navigateur du téléphone (`openInBrowser` de `lib/actions.dart`), comme les liens de la console vers une page qui n'est pas la console (`opensInBrowser`) ;
-- **mettre le Pi à jour**, dernière étape de chaque appairage (bouton « Appairer ce téléphone » ou code QR), sauf pendant l'installation (Wi-Fi de configuration sans internet : l'assistant de la console s'en charge une fois à la maison) : le Pi cherche tout de suite la dernière version de pi-appliance sur son canal (`api/updates/check`, puis `api/updates` jusqu'à la fin de la recherche) ; s'il y en a une plus récente qu'il sait installer, « Mettre à jour vers vX.Y.Z » la lance (`api/updates/appliance`) et l'écran suit le téléchargement, l'installation et le redémarrage de la console jusqu'à ce qu'`api/health` rende la nouvelle version (comme l'assistant de la console) ; une installation déjà en cours (assistant du premier démarrage) est suivie au lieu d'être relancée ; « Plus tard », compte qui n'est pas administrateur, pas d'internet, version à flasher : l'étape se passe, la mise à jour reste dans « Mon Pi ».
 
 ## Charte graphique
 
@@ -22,7 +21,6 @@ Celle du site et de la console ([docs/charte-graphique.md](../docs/charte-graphi
 | `lib/nouveau.dart` | Installer un nouveau Pi par son Wi-Fi de configuration |
 | `lib/console.dart` | Console (ou service) dans une vue web, cookie de session posé, bouton « Appairer ce téléphone » |
 | `lib/veille.dart` | Fin de l'installation : le Pi ne répond plus sur son Wi-Fi de configuration |
-| `lib/miseajour.dart` | Dernière étape de l'appairage : mise à jour de pi-appliance sur le Pi |
 | `lib/charte.dart` | Charte graphique : couleurs, thème, symbole, boutons, cartes, bandeaux |
 | `lib/actions.dart` | Ouvrir, appairer, désappairer, messages |
 | `lib/api.dart` | Demandes à la console (`api/hello`, `api/device/…`, `api/health`, `api/updates…`), en-tête `X-Pi-Appliance` |

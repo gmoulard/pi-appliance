@@ -25,7 +25,6 @@ import 'api.dart';
 import 'charte.dart';
 import 'console.dart';
 import 'decouverte.dart';
-import 'miseajour.dart';
 import 'nouveau.dart';
 import 'pi.dart';
 
@@ -191,10 +190,6 @@ Future<void> addPi(BuildContext context, Pi pi, {String? code}) async {
   if (opened == null || !context.mounted) return;
   final (found, base, token) = opened;
   showInfo(context, found.paired ? 'Téléphone appairé à « ${found.name} ».' : '« ${found.name} » ajouté.');
-  if (token != null) {
-    await stepUpdate(context, found, base, token);
-    if (!context.mounted) return;
-  }
   await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
     builder: (_) => Console(pi: found, base: base, token: token),
   ));
