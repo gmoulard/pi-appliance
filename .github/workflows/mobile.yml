@@ -98,8 +98,14 @@ jobs:
           cache: true
       - run: flutter pub get
 
-      - name: Numéro de build
-        run: echo "NUMERO=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
+      - name: Numéro de build et version
+        run: |
+          set -euo pipefail
+          numero=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))
+          version=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml)
+          test -n "$version"
+          echo "NUMERO=$numero" >> "$GITHUB_ENV"
+          echo "NOM=pi-appliance-$version-build$numero" >> "$GITHUB_ENV"
 
       - name: Clé de signature
         id: cle
@@ -206,10 +212,10 @@ jobs:
           set -euo pipefail
           sortie=build/app/outputs
           mkdir -p livraison
-          cp "$sortie/flutter-apk/app-debug.apk" livraison/pi-appliance-essai.apk
+          cp "$sortie/flutter-apk/app-debug.apk" "livraison/$NOM-essai.apk"
           if [ "${{ steps.cle.outputs.signee }}" = true ]; then
-            cp "$sortie/flutter-apk/app-release.apk" livraison/pi-appliance.apk
-            cp "$sortie/bundle/release/app-release.aab" livraison/pi-appliance.aab
+            cp "$sortie/flutter-apk/app-release.apk" "livraison/$NOM.apk"
+            cp "$sortie/bundle/release/app-release.aab" "livraison/$NOM.aab"
           fi
           ls -l livraison
 
@@ -219,7 +225,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: pi-appliance-android-${{ env.NUMERO }}
+          name: ${{ env.NOM }}-android
           path: mobile/livraison/
           if-no-files-found: error
 
@@ -238,8 +244,14 @@ jobs:
           cache: true
       - run: flutter pub get
 
-      - name: Numéro de build
-        run: echo "NUMERO=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
+      - name: Numéro de build et version
+        run: |
+          set -euo pipefail
+          numero=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))
+          version=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml)
+          test -n "$version"
+          echo "NUMERO=$numero" >> "$GITHUB_ENV"
+          echo "NOM=pi-appliance-$version-build$numero" >> "$GITHUB_ENV"
 
       - name: Construction sans signature
         run: flutter build ios --release --no-codesign --build-number "$NUMERO"
@@ -249,12 +261,12 @@ jobs:
           set -euo pipefail
           mkdir -p livraison/Payload
           cp -R build/ios/iphoneos/Runner.app livraison/Payload/
-          (cd livraison && zip -qry pi-appliance-non-signe.ipa Payload && rm -rf Payload)
+          (cd livraison && zip -qry "$NOM-non-signe.ipa" Payload && rm -rf Payload)
           ls -l livraison
 
       - uses: actions/upload-artifact@v7
         with:
-          name: pi-appliance-iphone-${{ env.NUMERO }}
+          name: ${{ env.NOM }}-iphone
           path: mobile/livraison/
           if-no-files-found: error
 
@@ -279,27 +291,32 @@ jobs:
           set -euo pipefail
           numero=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))
           mkdir publie
-          # Nom fixe pour les liens de la page : l'APK signé seulement. Celui
-          # de la clé de débogage (clé propre à chaque machine) ne s'installe
-          # pas par-dessus un autre : jamais publié.
-          if [ ! -f artefacts/pi-appliance.apk ]; then
+          # NE PAS publier l'APK de la clé de débogage (clé propre à chaque machine) : il ne s'installe pas par-dessus un autre.
+          apk=$(find artefacts -maxdepth 1 -name 'pi-appliance-*-build*.apk' ! -name '*-essai.apk')
+          ipa=$(find artefacts -maxdepth 1 -name 'pi-appliance-*-build*-non-signe.ipa')
+          if [ -z "$apk" ] || [ "$(echo "$apk" | grep -c .)" -ne 1 ]; then
             echo "::error::Pas d'APK signé (secrets ANDROID_KEYSTORE…) : rien n'est publié."
             exit 1
           fi
-          cp artefacts/pi-appliance.apk publie/pi-appliance.apk
+          test "$(echo "$ipa" | grep -c .)" -eq 1 && test -n "$ipa"
+          cp "$apk" "$ipa" publie/
+          apk=$(basename "$apk")
+          ipa=$(basename "$ipa")
           signature="signée"
-          cp artefacts/pi-appliance-non-signe.ipa publie/pi-appliance-non-signe.ipa
           (cd publie && sha256sum * > SHA256SUMS)
           notes="Application mobile pi-appliance, build $numero (commit ${GITHUB_SHA::7}). Page : https://www.pi-appliance.com/app/
 
-          - pi-appliance.apk : Android 7.0 ou plus, version $signature. Une version d'essai 1.x (ancienne application) déjà installée est à désinstaller d'abord : autre clé de signature.
-          - pi-appliance-non-signe.ipa : iPhone (iOS 16 ou plus), non signée : à signer soi-même (AltStore, Sideloadly…).
+          - $apk : Android 7.0 ou plus, version $signature. Une version d'essai 1.x (ancienne application) déjà installée est à désinstaller d'abord : autre clé de signature.
+          - $ipa : iPhone (iOS 16 ou plus), non signée : à signer soi-même (AltStore, Sideloadly…).
 
           Mise à jour à chaque changement de l'application : ce n'est pas une version du Pi."
           if gh release view "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$ETIQUETTE" -f sha="$GITHUB_SHA" -F force=true > /dev/null
             gh release edit "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --notes "$notes"
             gh release upload "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --clobber publie/*
+            gh release view "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r ancien; do
+              [ -f "publie/$ancien" ] || gh release delete-asset "$ETIQUETTE" "$ancien" --repo "$GITHUB_REPOSITORY" --yes
+            done
           else
             gh release create "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Application mobile" --prerelease --latest=false --notes "$notes" publie/*
@@ -309,4 +326,4 @@ jobs:
           mkdir relu
           gh release download "$ETIQUETTE" --repo "$GITHUB_REPOSITORY" --dir relu
           (cd relu && sha256sum -c ../publie/SHA256SUMS)
-          echo "Publié : https://github.com/$GITHUB_REPOSITORY/releases/tag/$ETIQUETTE (build $numero, APK $signature)." >> "$GITHUB_STEP_SUMMARY"
+          echo "Publié : https://github.com/$GITHUB_REPOSITORY/releases/tag/$ETIQUETTE ($apk, $ipa, APK $signature)." >> "$GITHUB_STEP_SUMMARY"
