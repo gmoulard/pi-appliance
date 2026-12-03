@@ -132,6 +132,23 @@ func TestHello(t *testing.T) {
 
 // L'adresse provisoire de l'application (GitHub Pages) lit aussi api/hello ;
 // une autre origine reçoit l'adresse définitive, que son navigateur refuse.
+func TestHelloInternet(t *testing.T) {
+	f, _ := mobileFixture(t, "controltower.local")
+	settings := filepath.Join(f.manager.Dir, "internet-console.json")
+	if err := os.WriteFile(settings, []byte(`{"enabled": false, "domain": "vdl.example.org"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if hello := decode[Hello](t, f.do(http.MethodGet, "/pi-appliance/api/hello", "", "", nil)); hello.Internet != "" {
+		t.Fatalf("console fermée sur internet : %q", hello.Internet)
+	}
+	if err := os.WriteFile(settings, []byte(`{"enabled": true, "domain": "vdl.example.org"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if hello := decode[Hello](t, f.do(http.MethodGet, "/pi-appliance/api/hello", "", "", nil)); hello.Internet != "https://vdl.example.org/pi-appliance" {
+		t.Fatalf("console ouverte sur internet : %q", hello.Internet)
+	}
+}
+
 func TestHelloOrigins(t *testing.T) {
 	f, _ := mobileFixture(t, "controltower.local")
 	for origin, want := range map[string]string{

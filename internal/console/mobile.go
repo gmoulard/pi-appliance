@@ -55,6 +55,7 @@ type Hello struct {
 	Version  string         `json:"version"`
 	ID       string         `json:"id"`
 	Services []HelloService `json:"services"`
+	Internet string         `json:"internet,omitempty"`
 }
 
 // HelloService : un service qui a une page web, et son adresse complète.
@@ -156,7 +157,11 @@ func (c *console) helloServices() []HelloService {
 }
 
 func (c *console) hello() Hello {
-	return Hello{Name: c.piName(), Version: c.Version, ID: DeviceID(c.DevicePublicKey), Services: c.helloServices()}
+	hello := Hello{Name: c.piName(), Version: c.Version, ID: DeviceID(c.DevicePublicKey), Services: c.helloServices()}
+	if host := c.internetHost(); host != "" && c.internetEnabled() {
+		hello.Internet = "https://" + host + BasePath
+	}
+	return hello
 }
 
 // NE PAS élargir : api/hello est ouverte à tous, sans connexion, et sur

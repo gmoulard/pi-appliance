@@ -90,6 +90,7 @@ void applyHello(Pi pi, Hello hello) {
   if (hello.name.isNotEmpty) pi.name = hello.name;
   pi.version = hello.version;
   pi.services = hello.services;
+  if (hello.internet != null) pi.internet = hello.internet;
 }
 
 /// Ouvre la console de [pi] : connexion par la clé du téléphone s'il est

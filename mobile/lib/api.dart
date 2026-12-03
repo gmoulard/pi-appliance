@@ -73,11 +73,12 @@ class ApiError implements Exception {
 
 /// Réponse de api/hello.
 class Hello {
-  const Hello({required this.name, required this.version, required this.id, required this.services});
+  const Hello({required this.name, required this.version, required this.id, required this.services, this.internet});
   final String name;
   final String version;
   final String id;
   final List<Service> services;
+  final String? internet;
 
   static Hello fromJson(Map<String, Object?> m) => Hello(
         name: m['name'] as String? ?? '',
@@ -87,6 +88,7 @@ class Hello {
           for (final s in (m['services'] as List<Object?>? ?? const []))
             if (s is Map) Service.fromJson(s.cast<String, Object?>()),
         ],
+        internet: m['internet'] as String?,
       );
 }
 
