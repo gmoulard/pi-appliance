@@ -136,7 +136,7 @@ func (pi *fakePi) console(w http.ResponseWriter, r *http.Request) {
 		json.Unmarshal(body, &request)
 		if request["app"] == "portainer" && request["confirm_risks"] != true {
 			w.WriteHeader(http.StatusConflict)
-			io.WriteString(w, `{"error": "Ces options donnent la main sur tout le Pi : confirmez pour continuer.", "risks": ["accès à Docker"]}`)
+			io.WriteString(w, `{"error": "Ces options donnent la main sur tout le Pi : confirmez pour continuer.", "risks": [{"service": "portainer", "code": "docker_socket", "message": "accès à Docker"}]}`)
 			return
 		}
 		w.WriteHeader(http.StatusCreated)

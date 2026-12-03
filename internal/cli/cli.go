@@ -692,10 +692,16 @@ func install(env Env, args []string) error {
 	var failure apiError
 	if errors.As(err, &failure) && failure.status == http.StatusConflict {
 		var risks struct {
-			Risks []string `json:"risks"`
+			Risks []struct {
+				Message string `json:"message"`
+			} `json:"risks"`
 		}
 		if json.Unmarshal(failure.body, &risks) == nil && len(risks.Risks) > 0 {
-			return fmt.Errorf("%s\n  - %s\nRelancez avec --confirmer si vous acceptez.", failure.message, strings.Join(risks.Risks, "\n  - "))
+			var lines []string
+			for _, risk := range risks.Risks {
+				lines = append(lines, risk.Message)
+			}
+			return fmt.Errorf("%s\n  - %s\nRelancez avec --confirmer si vous acceptez.", failure.message, strings.Join(lines, "\n  - "))
 		}
 	}
 	if err != nil {

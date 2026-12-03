@@ -81,11 +81,9 @@ func (c *console) notify(event alerts.Event) {
 func InternetHosts(config Config) []string {
 	c := &console{Config: config}
 	hosts := c.internetHosts()
-	var subdomains []string
+	subdomains := c.relayedDomains()
 	for _, publication := range c.publications() {
-		if publication.Subdomain != "" {
-			subdomains = append(subdomains, publication.Subdomain)
-		}
+		subdomains = append(subdomains, publication.Subdomains()...)
 	}
 	slices.Sort(subdomains)
 	return append(hosts, subdomains...)

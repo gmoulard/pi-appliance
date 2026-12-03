@@ -37,6 +37,12 @@ entryPoints:
           priority: 1
   websecure:
     address: ":443"
+    # NE PAS ajouter d'adresse publique : un visiteur d'internet se dirait de la maison (spécification 7.4).
+    proxyProtocol:
+      trustedIPs:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
     http:
       tls: {}
 
@@ -61,3 +67,8 @@ certificatesResolvers:
       storage: /var/lib/traefik/acme.json
       httpChallenge:
         entryPoint: web
+  # NE PAS passer au défi HTTP : le port 80 de la box mène à l'autre Pi, qui répond lui-même à tous les défis HTTP (spécification 7.4).
+  letsencryptalpn:
+    acme:
+      storage: /var/lib/traefik/acme.json
+      tlsChallenge: {}

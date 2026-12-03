@@ -244,6 +244,15 @@ Dans la carte **Accès depuis internet**, touchez **Tester l'accès depuis inter
 
 Le Pi ne peut pas se tester lui-même depuis internet : depuis la maison, son adresse passe par la box sans sortir sur internet, ce qui ne prouve rien. L'essai qui fait foi : **coupez le Wi-Fi de votre téléphone** et ouvrez en 4G l'adresse donnée par le test, par exemple `https://monpi.pi-appliance.com/pi-appliance/`. Si la page de connexion de la console s'affiche (ou une page « introuvable » de pi-appliance tant que la console n'est pas ouverte sur internet), l'accès marche.
 
+### Plusieurs Pi dans la maison {#plusieurs-pi-internet}
+
+La box ne fait suivre le port 443 que vers un seul Pi. Si vous en avez plusieurs, ouvrez les ports vers l'un d'eux, celui qui a l'adresse sur internet (par exemple `pi-issy1.pi-appliance.com`) : il fera suivre aux autres ce qui leur est destiné.
+
+1. Sur ce Pi, dans **Accès depuis internet**, carte **Autres Pi de la maison**, touchez **Publier un autre Pi de la maison**. Il affiche son adresse sur votre réseau et un code, valable une heure.
+2. Sur l'autre Pi (par exemple `pi-issy2`), même carte : tapez cette adresse et ce code, puis **Passer par l'autre Pi**.
+
+Les services de `pi-issy2` ouverts à tous s'ouvrent alors depuis internet à `https://<service>.pi-issy2.pi-issy1.pi-appliance.com/`. Avec votre propre domaine (par exemple `issy.moulard.org`, alias de `pi-issy1.pi-appliance.com`), ajoutez chez votre fournisseur de domaine un deuxième alias, `*.issy`, vers la même adresse : ils s'ouvrent aussi à `https://<service>.pi-issy2.issy.moulard.org/`. Les services « maison seulement » de `pi-issy2` restent fermés depuis internet. Donnez à chaque Pi une adresse fixe dans la box (**DHCP**, ci-dessus) : si l'adresse du premier Pi change, il faut refaire ces deux étapes.
+
 ## Changer de version de pi-appliance {#versions-de-la-console}
 
 Dans « Mon Pi », thème « Entretien », la carte **Versions de la console** (administrateurs seulement) montre la version installée sur le Pi, sa date et son commit. Touchez **Voir les versions publiées** : la liste donne les versions du canal choisi dans « Mises à jour » (stables, ou stables et bêta), la plus récente en premier, avec leur date, un court résumé quand il existe et un lien vers leurs notes sur GitHub.

@@ -136,7 +136,7 @@ func (c *console) consoleBase(r *http.Request) string {
 	name = strings.TrimSuffix(strings.Trim(name, "[]"), ".")
 	local := c.piName()
 	switch {
-	case slices.Contains(c.internetHosts(), name):
+	case slices.Contains(c.internetHosts(), name), slices.Contains(c.relayedDomains(), name):
 		return "https://" + host
 	case name == local+".local" || name == local:
 	case net.ParseIP(name) != nil:

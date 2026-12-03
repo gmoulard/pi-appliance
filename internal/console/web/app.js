@@ -1361,9 +1361,21 @@ async function withRisks(send) {
   try {
     return await send(false);
   } catch (error) {
-    const risks = error.body && error.body.risks;
+    let risks = error.body && error.body.risks;
     if (error.status !== 409 || !risks) {
       throw error;
+    }
+    // Mémoire libre du Pi trop juste (jauge rouge) : confirmée, pas refusée.
+    const memory = risks.filter((risk) => risk.code === "memory");
+    if (memory.length > 0) {
+      const lines = memory.map((risk) => risk.message).join("\n");
+      if (!window.confirm(t("Ce Pi n'a pas assez de mémoire libre pour ce service :\n\n{0}\n\nVous pouvez l'installer quand même, ou d'abord arrêter un service dont vous ne vous servez pas. Installer quand même ?", lines))) {
+        return null;
+      }
+      risks = risks.filter((risk) => risk.code !== "memory");
+      if (risks.length === 0) {
+        return send(true);
+      }
     }
     // Caméras du Pi (« Caméra et timelapse ») : confirmation de vie privée,
     // l'application n'a pas la main sur tout le Pi.
@@ -4434,6 +4446,101 @@ accessTestButton.addEventListener("click", async () => {
   }
 });
 
+const relayStateLine = document.getElementById("relayState");
+const relayList = document.getElementById("relayList");
+const relayHost = document.getElementById("relayHost");
+const relayCodeButton = document.getElementById("relayCodeButton");
+const relayCodeNote = document.getElementById("relayCode");
+const relayForm = document.getElementById("relayForm");
+const relayLeave = document.getElementById("relayLeave");
+let relayCodeText = "";
+
+function showRelay(status) {
+  const entry = status.entry;
+  relayHost.hidden = Boolean(entry);
+  relayForm.hidden = Boolean(entry) || status.pis.length > 0;
+  relayLeave.hidden = !entry;
+  relayCodeButton.disabled = status.hosts.length === 0;
+  relayCodeNote.hidden = !status.code_expires || !relayCodeText;
+  relayCodeNote.textContent = relayCodeNote.hidden ? "" : relayCodeText;
+  let dot = "";
+  let text = "";
+  if (entry) {
+    dot = entry.error ? "red" : "green";
+    text = entry.domains.length
+      ? t("Ce Pi est publié sur internet par {0} ({1}), sous : {2}.", entry.name, entry.address, entry.domains.join(", "))
+      : t("Ce Pi n'est plus publié sur internet par {0} ({1}).", entry.name, entry.address);
+    if (entry.error) text = `${entry.error} ${text}`;
+  } else if (status.pis.length > 0) {
+    dot = "green";
+    text = t("Ce Pi publie sur internet les autres Pi ci-dessous.");
+  } else if (status.hosts.length === 0) {
+    text = t("Pour publier un autre Pi, ce Pi doit d'abord avoir une adresse sur internet (« Adresse sur internet »).");
+  }
+  relayStateLine.hidden = !text;
+  relayStateLine.replaceChildren(element("span", undefined, `dot ${dot}`), element("span", text));
+  relayList.replaceChildren(...status.pis.map((pi) => {
+    const item = element("li");
+    item.append(element("span", t("{0} (à {1}) : {2}", pi.name, pi.ip, pi.domains.join(", "))));
+    const remove = element("button", t("Ne plus publier"), "secondary");
+    remove.type = "button";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(t("Ne plus publier {0} ? Ses services ne s'ouvriront plus depuis internet par ce Pi.", pi.name))) return;
+      try {
+        showRelay(await api(`home-relay/pis/${encodeURIComponent(pi.name)}`, { method: "DELETE" }));
+      } catch (error) {
+        showMessage([error.message], "error");
+      }
+    });
+    item.append(remove);
+    return item;
+  }));
+}
+
+async function loadRelay() {
+  try {
+    showRelay(await api("home-relay"));
+  } catch (error) {
+    relayStateLine.hidden = false;
+    relayStateLine.replaceChildren(element("span", undefined, "dot red"), element("span", error.message));
+  }
+}
+
+relayCodeButton.addEventListener("click", async () => {
+  relayCodeButton.disabled = true;
+  try {
+    const reply = await api("home-relay/code", { method: "POST" });
+    relayCodeText = reply.address
+      ? t("Sur l'autre Pi, dans « Accès depuis internet », tapez l'adresse {0} et le code {1}. Le code vaut une heure, une seule fois.", reply.address, reply.code)
+      : t("Sur l'autre Pi, dans « Accès depuis internet », tapez l'adresse de ce Pi sur votre réseau et le code {0}. Le code vaut une heure, une seule fois.", reply.code);
+    await loadRelay();
+  } catch (error) {
+    showMessage([error.message], "error");
+    relayCodeButton.disabled = false;
+  }
+});
+
+relayForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = relayForm.elements;
+  try {
+    showRelay(await api("home-relay/entry", jsonBody("PUT", { address: fields.address.value, code: fields.code.value })));
+    fields.code.value = "";
+    showMessage([t("C'est fait : les services de ce Pi s'ouvrent depuis internet par l'autre Pi.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+});
+
+relayLeave.addEventListener("click", async () => {
+  if (!window.confirm(t("Ne plus passer par l'autre Pi ? Les services de ce Pi ne s'ouvriront plus depuis internet par lui."))) return;
+  try {
+    showRelay(await api("home-relay/entry", { method: "DELETE" }));
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+});
+
 // Assistant de premier démarrage (spécification 5.1) : compte administrateur,
 // langue, réseau de la maison et son test, adresse sur internet, accès depuis
 // internet, autres comptes, puis redémarrage. Chaque étape se passe et se
@@ -4821,6 +4928,7 @@ async function accessStep() {
   wizardSkip.hidden = false;
   wizardContinue.hidden = false;
   await loadAccess();
+  await loadRelay();
 }
 
 async function usersStep() {
@@ -6671,6 +6779,7 @@ async function showConsole(account, wizard) {
     await loadInternet();
     accessSection.hidden = false;
     await loadAccess();
+    await loadRelay();
     internetAddressTimer = setInterval(loadAddress, 15000);
     await loadStats();
     await loadNetwork();

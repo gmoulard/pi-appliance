@@ -120,6 +120,7 @@ func main() {
 	cliTokenFile := flag.String("cli-token-file", cli.DefaultTokenFile, "jeton de la ligne de commande du Pi, lisible par root seul (vide : pas de ligne de commande)")
 	traefikServices := flag.String("traefik-services", "/etc/pi-appliance/traefik/dynamic/services-internet.yml", "configuration dynamique de Traefik des services ouverts sur internet, sous un chemin de l'adresse internet du Pi (vide : aucun)")
 	traefikHome := flag.String("traefik-home", "/etc/pi-appliance/traefik/dynamic/home.yml", "configuration dynamique de Traefik des plages de la maison (pi-appliance-home), réécrite avec le préfixe IPv6 global de la maison (vide : aucune)")
+	traefikHomeRelay := flag.String("traefik-home-relay", "/etc/pi-appliance/traefik/dynamic/home-relay.yml", "configuration dynamique de Traefik des Pi de la maison publiés par ce Pi, ou du Pi publié par un autre (vide : pas de jumelage)")
 	traefikInternet := flag.String("traefik-internet", "/etc/pi-appliance/traefik/dynamic/console-internet.yml", "configuration dynamique de Traefik écrite quand la console est ouverte sur internet (vide : jamais ouverte)")
 	addressesURL := flag.String("addresses-url", addresses.DefaultServiceURL, "service d'adresses du projet, pour <nom>.pi-appliance.com (vide : pas de réservation)")
 	upnpEnabled := flag.Bool("upnp", true, "ouverture des ports de la box par UPnP, avec l'accord de l'administrateur (false : à la main seulement)")
@@ -231,8 +232,10 @@ func main() {
 	host := backup.Hostname()
 	backups := &backup.Manager{Dir: *data, Services: manager, Target: backup.DiskTarget(backup.DiskMount, host), Hosted: backup.HostedTarget(backup.DiskMount), Host: host, Logf: log.Printf}
 	// Sauvegarde croisée : demandes signées par la clé de l'appliance (spécification 9.1).
+	var relayKey *addresses.Key
 	if peerKey, err := addresses.LoadOrCreateKey(filepath.Join(*data, "address-key")); err == nil {
 		backups.PeerKey = peerKey
+		relayKey = peerKey
 	} else {
 		log.Printf("sauvegarde chez un proche : %v", err)
 	}
@@ -389,6 +392,11 @@ func main() {
 		config.TraefikInternetFile = *traefikInternet
 	}
 	config.ServicesInternetFile = *traefikServices
+	if *traefikHomeRelay != "" && relayKey != nil {
+		config.HomeRelayFile = filepath.Join(*data, "home-relay.json")
+		config.HomeRelayTraefikFile = *traefikHomeRelay
+		config.HomeRelayKey = relayKey
+	}
 	// Alertes par e-mail aux administrateurs (spécification 8.6), par le SMTP du Pi.
 	monitor := &alerts.Monitor{
 		Path:       filepath.Join(*data, "alerts.json"),
@@ -414,8 +422,11 @@ func main() {
 		config.OIDC = &oidc.Provider{Signer: signer, Clients: &oidc.Clients{Path: filepath.Join(*data, "oidc-clients.json")}}
 	}
 	go monitor.Run(ctx, 2*time.Minute, alerts.Every)
-	if config.TraefikInternetFile != "" || config.ServicesInternetFile != "" {
+	if config.TraefikInternetFile != "" || config.ServicesInternetFile != "" || config.HomeRelayTraefikFile != "" {
 		go console.RunInternet(ctx, config, time.Minute)
+	}
+	if config.HomeRelayFile != "" {
+		go console.RunHomeRelay(ctx, config, 5*time.Minute)
 	}
 	handler := console.Handler(config)
 	server := &http.Server{

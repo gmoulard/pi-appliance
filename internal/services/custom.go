@@ -50,6 +50,9 @@ type Risk struct {
 	Message string `json:"message"`
 }
 
+// MemoryRisk : le Pi n'a pas assez de mémoire libre pour le service (console).
+const MemoryRisk = "memory"
+
 // RisksError : options dangereuses à confirmer avant d'installer ou d'appliquer.
 type RisksError struct {
 	Risks []Risk

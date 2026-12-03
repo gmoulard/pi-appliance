@@ -85,7 +85,7 @@ Pour tout le monde : aucune connaissance technique n'est nécessaire. Tout se fa
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Logiciel du Pi (console, socle ; mise à jour proposée aux Pi installés) | [0.2.15](https://github.com/gmoulard/pi-appliance/releases/tag/v0.2.15) | Service d'adresses du projet dans la marketplace, réservé au responsable du projet (pi-manager.pi-appliance.com) ; RaspiSMS dans la marketplace |
+| Logiciel du Pi (console, socle ; mise à jour proposée aux Pi installés) | [0.3.0](https://github.com/gmoulard/pi-appliance/releases/tag/v0.3.0) | Un Pi de la maison publie sur internet les services d'un autre Pi de la maison, sous ses adresses ; installation à confirmer quand la mémoire du Pi est juste |
 | Image de carte SD | [0.2.4](https://github.com/gmoulard/pi-appliance/releases/tag/v0.2.4) | Depuis internet, tout ce qu'un compte fait à la maison, confirmé par mot de passe et double authentification ; le Pi se met ensuite à jour tout seul vers la dernière version du logiciel |
 | Application mobile (Android, iPhone) | [2.1.0](https://www.pi-appliance.com/app/) | Même logo, mêmes couleurs et mêmes boutons que le site et la console ; dernière étape de l'appairage : le Pi prend la dernière version de pi-appliance. 2.0.0 : application Flutter qui remplace l'application web (installe un nouveau Pi par son Wi-Fi, ajoute un Pi par le code QR de « Mon Pi », ouvre la console sans mot de passe ; téléchargement sur le site seulement, APK signé, IPA à signer soi-même) |
 

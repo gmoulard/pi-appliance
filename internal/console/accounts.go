@@ -654,8 +654,8 @@ func (c *console) serviceHosts() map[string]bool {
 	}
 	// Adresse propre sur internet, <service>.<nom>.pi-appliance.com (TODO-5.10).
 	for _, publication := range c.publications() {
-		if publication.Subdomain != "" {
-			hosts[publication.Subdomain] = publication.Access == services.AccessUsers || publication.Access == services.AccessAdmins
+		for _, host := range publication.Subdomains() {
+			hosts[host] = publication.Access == services.AccessUsers || publication.Access == services.AccessAdmins
 		}
 	}
 	return hosts

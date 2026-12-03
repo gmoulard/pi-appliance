@@ -191,7 +191,7 @@ func traefikInternet(enabled bool, hosts []string, cockpit, peer bool) string {
 // selon les réglages, les adresses et les services du moment ; rien n'est
 // réécrit si le contenu ne change pas.
 func (c *console) syncTraefik() error {
-	if c.TraefikInternetFile == "" && c.ServicesInternetFile == "" {
+	if c.TraefikInternetFile == "" && c.ServicesInternetFile == "" && c.HomeRelayTraefikFile == "" {
 		return nil
 	}
 	internetMu.Lock()
@@ -200,7 +200,10 @@ func (c *console) syncTraefik() error {
 	if err := writeDynamic(c.TraefikInternetFile, traefikInternet(c.internetEnabled(), hosts, c.cockpitOnInternet(), c.Backups != nil && c.Backups.Hosting())); err != nil {
 		return err
 	}
-	return writeDynamic(c.ServicesInternetFile, traefikServices(hosts, c.publications()))
+	if err := writeDynamic(c.ServicesInternetFile, traefikServices(hosts, c.publications())); err != nil {
+		return err
+	}
+	return writeDynamic(c.HomeRelayTraefikFile, c.traefikHomeRelay())
 }
 
 // syncTraefikNow : après un changement (accès d'un service, installation,

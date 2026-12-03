@@ -27,6 +27,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -248,6 +249,10 @@ type Config struct {
 	// ouverts sur internet, sous un chemin de l'adresse internet du Pi
 	// (services_internet.go) ; vide : aucun service publié ainsi.
 	ServicesInternetFile string
+	HomeRelayFile        string
+	HomeRelayTraefikFile string
+	HomeRelayKey         RelaySigner
+	HomeRelayHTTP        *http.Client
 	// CLIToken : jeton de la ligne de commande du Pi (pi-appliance <commande>),
 	// tiré à chaque démarrage et gardé dans un fichier lisible par root seul ;
 	// vide : pas de ligne de commande.
@@ -350,6 +355,7 @@ func Handler(config Config) http.Handler {
 	c.alertRoutes(mux)
 	c.oidcRoutes(mux)
 	c.deviceRoutes(mux)
+	c.homeRelayRoutes(mux)
 	if c.Backups != nil {
 		c.Backups.Routes(mux, BasePath, c.adminOnly)
 	}
@@ -856,7 +862,7 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		}
 		view := ServiceView{Instance: instance, Status: status, UsesDatabase: c.Services.UsesDatabase(instance.Name)}
 		view.InternetAddress, view.InternetReason = published[instance.Name].InternetAddress(), published[instance.Name].Reason
-		if published[instance.Name].Subdomain != "" {
+		if published[instance.Name].Subdomain != "" || len(published[instance.Name].Relayed) > 0 {
 			view.InternetReason = ""
 		}
 		if app, ok := c.Catalog.Get(instance.App); ok {
@@ -939,6 +945,9 @@ func (c *console) install(w http.ResponseWriter, r *http.Request) {
 		app.Access = request.Access
 	}
 	risks, err := services.MarketplaceRisks(app)
+	if err == nil {
+		risks = append(risks, c.memoryRisks(app)...)
+	}
 	if err == nil && len(risks) > 0 && !request.ConfirmRisks {
 		err = services.RisksError{Risks: risks}
 	}
@@ -954,6 +963,19 @@ func (c *console) install(w http.ResponseWriter, r *http.Request) {
 	c.syncTraefikNow()
 	c.wakePorts()
 	writeJSON(w, http.StatusCreated, result)
+}
+
+// memoryRisks : le service demande plus de mémoire qu'il n'en reste de libre
+// sur le Pi (jauge rouge, spécification 6.2) : installation à confirmer, pas refusée.
+func (c *console) memoryRisks(app marketplace.App) []services.Risk {
+	if c.Resources == nil {
+		return nil
+	}
+	memory := c.Resources().Memory
+	if memory == nil || int64(app.MemoryMB) <= memory.FreeMB {
+		return nil
+	}
+	return []services.Risk{{Service: app.ID, Code: services.MemoryRisk, Message: fmt.Sprintf("Il reste %d Mo de mémoire libre sur le Pi et %s en demande %d Mo : il risque d'être lent, et les autres services aussi.", memory.FreeMB, app.Name, app.MemoryMB)}}
 }
 
 // installProgress : avancement de l'installation lancée par POST api/services
@@ -1265,7 +1287,11 @@ func writeServiceError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.As(err, &risks):
 		// À confirmer, pas bloqué (spécification 6.4) : la console redemande avec confirm_risks.
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "Ces options donnent la main sur tout le Pi : confirmez pour continuer.", "risks": risks.Risks})
+		message := "Ces options donnent la main sur tout le Pi : confirmez pour continuer."
+		if !slices.ContainsFunc(risks.Risks, func(risk services.Risk) bool { return risk.Code != services.MemoryRisk }) {
+			message = "Le Pi n'a pas assez de mémoire libre pour ce service : confirmez pour l'installer quand même."
+		}
+		writeJSON(w, http.StatusConflict, map[string]any{"error": message, "risks": risks.Risks})
 	case errors.Is(err, services.ErrEnvRestored):
 		writeError(w, http.StatusConflict, "Avec ce fichier .env, le service ne démarre pas : l'ancien fichier .env est remis. "+strings.TrimPrefix(err.Error(), services.ErrEnvRestored.Error()+" : "))
 	case errors.Is(err, services.ErrSettingsRestored):

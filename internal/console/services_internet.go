@@ -67,13 +67,22 @@ type servicePublication struct {
 	// Subdomain : adresse propre du service sur internet,
 	// <service>.<nom>.pi-appliance.com (TODO-5.10) ; vide sinon.
 	Subdomain string
+	Relayed   []string
+}
+
+func (p servicePublication) Subdomains() []string {
+	var hosts []string
+	if p.Subdomain != "" {
+		hosts = append(hosts, p.Subdomain)
+	}
+	return append(hosts, p.Relayed...)
 }
 
 // InternetAddress : adresse du service donnée par la console, sa propre
 // adresse sur internet d'abord, sinon le chemin sous l'adresse du Pi.
 func (p servicePublication) InternetAddress() string {
-	if p.Subdomain != "" {
-		return "https://" + p.Subdomain + "/"
+	if hosts := p.Subdomains(); len(hosts) > 0 {
+		return "https://" + hosts[0] + "/"
 	}
 	return p.Address
 }
@@ -90,7 +99,7 @@ func (c *console) publications() map[string]servicePublication {
 		log.Printf("services sur internet : %v", err)
 		return result
 	}
-	enabled, hosts := c.internetEnabled(), c.internetHosts()
+	enabled, hosts, relayed := c.internetEnabled(), c.internetHosts(), c.relayedDomains()
 	for _, instance := range instances {
 		if instance.NoWebPage {
 			continue
@@ -113,8 +122,16 @@ func (c *console) publications() map[string]servicePublication {
 		// capable d'y marcher : sa propre adresse (TODO-5.10).
 		if publication.Reason != reasonHome && publication.Reason != reasonConsole {
 			publication.Subdomain = c.Services.PublicAddress(instance)
-			if hostname := c.fixedHostname(instance.App); hostname != "" {
+			hostname := c.fixedHostname(instance.App)
+			if hostname != "" {
 				publication.Subdomain = hostname
+			}
+			if hostname == "" && !slices.Contains(services.ReservedNames, instance.Name) && marketplace.ValidLabel(instance.Name) {
+				for _, domain := range relayed {
+					if host := instance.Name + "." + domain; validRedirectHost(host) {
+						publication.Relayed = append(publication.Relayed, host)
+					}
+				}
 			}
 		}
 		result[instance.Name] = publication
@@ -230,7 +247,7 @@ func (c *console) subdomainService(host string) (string, servicePublication, boo
 		return "", servicePublication{}, false
 	}
 	for name, publication := range c.publications() {
-		if publication.Subdomain != "" && publication.Subdomain == host {
+		if slices.Contains(publication.Subdomains(), host) {
 			return name, publication, true
 		}
 	}

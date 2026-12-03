@@ -374,6 +374,26 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <ul id="accessChecks" class="checks" hidden></ul>
 <div id="accessPhone" class="note" hidden></div>
 </div>
+<div id="relayCard" class="card">
+<h3>Autres Pi de la maison</h3>
+<p>Votre box ne fait suivre le port 443 que vers un seul Pi. Ce Pi peut faire suivre à un autre Pi de la maison ce qui lui est destiné : les services de l'autre Pi s'ouvrent alors depuis internet, sous l'adresse de ce Pi.</p>
+<p id="relayState" class="state" aria-live="polite" hidden></p>
+<ul id="relayList" class="backup-list"></ul>
+<div id="relayHost">
+<div class="controls">
+<button id="relayCodeButton" class="secondary" type="button">Publier un autre Pi de la maison</button>
+</div>
+<p id="relayCode" class="note" hidden></p>
+<p class="meta">Avec votre propre domaine (par exemple issy.moulard.org), ajoutez aussi chez votre fournisseur de domaine un alias pour tous les noms en dessous (*.issy.moulard.org), vers la même adresse que lui.</p>
+</div>
+<form id="relayForm">
+<p class="meta">Ce Pi n'a pas l'accès depuis internet ? Sur le Pi de la maison qui l'a, choisissez « Publier un autre Pi de la maison », puis tapez ici ce qu'il affiche.</p>
+<label>Adresse de l'autre Pi (par exemple 192.168.1.196)<input name="address" autocomplete="off" required></label>
+<label>Code affiché sur l'autre Pi<input name="code" autocomplete="off" required></label>
+<button class="secondary">Passer par l'autre Pi</button>
+</form>
+<button id="relayLeave" class="secondary" type="button" hidden>Ne plus passer par l'autre Pi</button>
+</div>
 </section>
 <section id="mailSection" data-kind="pi" data-theme="entretien" hidden>
 <h2>Envoi des e-mails</h2>
