@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M4 5h16v11H9l-5 4zM8 9h8M8 12h5
   category: Communication
   tags: [maison, collaboration]
+  status: beta
   license: GPL-3.0-or-later
   subdomain: sms
   service: app

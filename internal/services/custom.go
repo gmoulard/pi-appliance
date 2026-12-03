@@ -38,6 +38,7 @@ const CustomApp = "compose-libre"
 const (
 	CustomTag      = "docker-custom"
 	CustomCategory = "Docker Custom"
+	CustomStatus   = "valide"
 )
 
 // Unsupported : avertissement de tout service installé hors marketplace.

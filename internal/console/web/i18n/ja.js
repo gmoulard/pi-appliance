@@ -1046,5 +1046,7 @@ piTranslations("ja", {
   "Adresse de l'autre Pi (par exemple 192.168.1.196)": "もう一方の Pi のアドレス（例：192.168.1.196）",
   "Code affiché sur l'autre Pi": "もう一方の Pi に表示されたコード",
   "Passer par l'autre Pi": "もう一方の Pi を経由する",
-  "Ne plus passer par l'autre Pi": "もう一方の Pi を経由するのをやめる"
+  "Ne plus passer par l'autre Pi": "もう一方の Pi を経由するのをやめる",
+  "Validé": "検証済み",
+  "Bêta, à tester": "ベータ版・テスト中"
 });

@@ -17,6 +17,7 @@ x-pi-appliance:
   icon: M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18
   category: Réseau
   tags: [reseau, administration]
+  status: beta
   license: CC-BY-NC-ND-4.0
   subdomain: pi-manager
   service: adresses

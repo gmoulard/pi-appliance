@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6z
   category: Maison
   tags: [maison]
+  status: beta
   license: GPL-3.0
   subdomain: camera
   service: motioneye

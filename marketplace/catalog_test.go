@@ -31,6 +31,7 @@ const valid = `x-pi-appliance:
   icon: M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5
   category: Documents
   tags: [documents]
+  status: beta
   license: GPL-2.0
   subdomain: wiki
   service: web
@@ -163,6 +164,7 @@ func TestParseRejects(t *testing.T) {
 		"étiquette inconnue":     {"tags: [documents]", "tags: [jeux]", "étiquette \"jeux\" inconnue"},
 		"étiquette en double":    {"tags: [documents]", "tags: [documents, documents]", "en double"},
 		"trop d'étiquettes":      {"tags: [documents]", "tags: [documents, fichiers, reseau, maison, donnees]", "tags : de 1 à 4"},
+		"état inconnu":           {"status: beta", "status: stable", "status \"stable\" inconnu"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -351,6 +353,49 @@ func TestPublishedTags(t *testing.T) {
 		}
 	}
 	refused := strings.Replace(string(data), `"tags":["site-web"]`, `"tags":["jeux"]`, 1)
+	manifests, err = ReadDocument([]byte(refused))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := 0
+	for _, manifest := range manifests {
+		if manifest.Err != nil {
+			bad++
+		}
+	}
+	if bad != 1 {
+		t.Fatalf("%d manifestes refusés, attendu 1", bad)
+	}
+}
+
+func TestPublishedStatus(t *testing.T) {
+	catalog, err := Builtin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]string{"filebrowser": "valide", "wordpress-markdown": "valide", "nextcloud": "beta"} {
+		if app, _ := catalog.Get(id); app.Status != want {
+			t.Errorf("%s : status %q, attendu %q", id, app.Status, want)
+		}
+	}
+	data, err := json.Marshal(Publish(catalog, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifests, err := ReadDocument(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, manifest := range manifests {
+		builtin, _ := catalog.Get(manifest.ID)
+		if manifest.Err != nil || manifest.App.Status != builtin.Status {
+			t.Errorf("%s : %v, status %q", manifest.ID, manifest.Err, manifest.App.Status)
+		}
+		if strings.Contains(string(manifest.App.Compose), "status:") {
+			t.Errorf("%s : status dans le fichier Compose publié", manifest.ID)
+		}
+	}
+	refused := strings.Replace(string(data), `"status":"valide"`, `"status":"stable"`, 1)
 	manifests, err = ReadDocument([]byte(refused))
 	if err != nil {
 		t.Fatal(err)

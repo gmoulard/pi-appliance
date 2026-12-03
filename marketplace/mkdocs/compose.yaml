@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z
   category: Site web
   tags: [site-web]
+  status: beta
   license: BSD-2-Clause (MkDocs, nginx) et MIT (Material for MkDocs)
   subdomain: docs
   service: web

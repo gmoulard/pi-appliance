@@ -438,6 +438,7 @@ Un manifeste est un fichier `marketplace/<identifiant>/compose.yaml` : un fichie
 |-----|------|
 | `name`, `description`, `category`, `license` | Présentation dans la marketplace |
 | `tags` | Étiquettes, de 1 à 4, pour filtrer le catalogue, choisies dans une liste fermée (`marketplace/tags.go`) : `site-web`, `fichiers`, `documents`, `collaboration` (travail à plusieurs), `donnees` (base de données), `administration`, `reseau`, `maison` |
+| `status` | État de l'application, montré comme une étiquette et filtrable comme elles (demande de l'utilisateur du 2026-12-03, TODO-2.93) : `valide` (« Validé ») ou `beta` (« Bêta, à tester »), obligatoire. Validées le 2026-12-03 : FileBrowser Quantum, WordPress vers Markdown, et le Docker Compose libre (hors catalogue, étiquette posée par la console) ; toutes les autres, et Cockpit, en bêta. Comme `tags`, publié à côté du fichier Compose (champ `status` du catalogue publié, liste `statuses` des libellés) et retiré de son `x-pi-appliance` : les consoles 0.3.2 et avant refuseraient la clé, et l'ignorent à côté. |
 | `icon` | Icône : tracé SVG (attribut `d`) sur 24 × 24, dessiné en trait blanc sur la couleur de l'application (charte graphique) |
 | `subdomain` | Nom proposé pour le service, donc son adresse (`<nom>-<nom du Pi>.local`, ou sous-domaine d'un vrai nom de domaine) |
 | `service`, `port` | Service Compose publié par Traefik et son port interne |

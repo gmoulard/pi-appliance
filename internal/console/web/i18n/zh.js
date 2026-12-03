@@ -1046,5 +1046,7 @@ piTranslations("zh", {
   "Adresse de l'autre Pi (par exemple 192.168.1.196)": "另一台 Pi 的地址（例如 192.168.1.196）",
   "Code affiché sur l'autre Pi": "另一台 Pi 上显示的代码",
   "Passer par l'autre Pi": "经过另一台 Pi",
-  "Ne plus passer par l'autre Pi": "不再经过另一台 Pi"
+  "Ne plus passer par l'autre Pi": "不再经过另一台 Pi",
+  "Validé": "已验证",
+  "Bêta, à tester": "测试版，待测试"
 });

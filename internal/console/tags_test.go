@@ -27,7 +27,7 @@ func TestCustomCategory(t *testing.T) {
 	installedApp(t, f, "perso", services.CustomApp, services.AccessPublic, "services: {}")
 	installedApp(t, f, "www", "site-web", services.AccessPublic, "")
 	views := internetViews(t, f, f.admin(t))
-	if view := views["perso"]; view.Category != "Docker Custom" || !slices.Equal(view.Tags, []string{"docker-custom"}) {
+	if view := views["perso"]; view.Category != "Docker Custom" || !slices.Equal(view.Tags, []string{"docker-custom", "valide"}) {
 		t.Fatalf("Docker Compose libre : catégorie %q, étiquettes %v", view.Category, view.Tags)
 	}
 	if view := views["www"]; view.Category == "Docker Custom" || view.Category == "" || slices.Contains(view.Tags, "docker-custom") {

@@ -80,6 +80,7 @@ type App struct {
 	Icon        string      `yaml:"icon" json:"icon"`
 	Category    string      `yaml:"category" json:"category"`
 	Tags        []string    `yaml:"tags" json:"tags"`
+	Status      string      `yaml:"status" json:"status,omitempty"`
 	License     string      `yaml:"license" json:"license"`
 	Subdomain   string      `yaml:"subdomain" json:"subdomain"`
 	Service     string      `yaml:"service" json:"-"`
@@ -212,6 +213,9 @@ func Load(fsys fs.FS) (Catalog, error) {
 		if app.Tags == nil {
 			return Catalog{}, fmt.Errorf("manifeste %s : %s", app.ID, strings.Join(checkTags(nil), " ; "))
 		}
+		if app.Status == "" {
+			return Catalog{}, fmt.Errorf("manifeste %s : status manquant (valide ou beta)", app.ID)
+		}
 		catalog.apps[app.ID] = app
 	}
 	return catalog, nil
@@ -262,6 +266,9 @@ func check(app App, file composeFile) []string {
 	}
 	if app.Tags != nil {
 		problems = append(problems, checkTags(app.Tags)...)
+	}
+	if app.Status != "" {
+		problems = append(problems, checkStatus(app.Status)...)
 	}
 	if len(app.Icon) > 2000 || !iconPattern.MatchString(app.Icon) {
 		fail("icon invalide (tracé SVG sur 24 × 24 : lettres de commande, chiffres, espaces, virgules, points, tirets)")

@@ -49,9 +49,9 @@
     const catalog = await response.json();
     if (!Array.isArray(catalog.apps)) throw new Error("Format du catalogue invalide.");
     return {
-      apps: catalog.apps,
+      apps: catalog.apps.map((app) => ({ ...app, tags: [...(app.tags || []), app.status].filter(Boolean) })),
       planned: Array.isArray(catalog.planned) ? catalog.planned : [],
-      tags: Array.isArray(catalog.tags) ? catalog.tags : [],
+      tags: [...(Array.isArray(catalog.tags) ? catalog.tags : []), ...(Array.isArray(catalog.statuses) ? catalog.statuses : [])],
     };
   }
 

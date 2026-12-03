@@ -57,10 +57,11 @@ type PublishedApp struct {
 
 // Document : le catalogue publié sur le site et lu en ligne par les consoles.
 type Document struct {
-	Format  int            `json:"format"`
-	Apps    []PublishedApp `json:"apps"`
-	Planned []Planned      `json:"planned"`
-	Tags    []Tag          `json:"tags"`
+	Format   int            `json:"format"`
+	Apps     []PublishedApp `json:"apps"`
+	Planned  []Planned      `json:"planned"`
+	Tags     []Tag          `json:"tags"`
+	Statuses []Tag          `json:"statuses"`
 }
 
 // BuiltinPlanned : les applications prévues (planned.yaml), vérifiées contre
@@ -112,7 +113,7 @@ func PublishableInFormat1(app App) bool {
 // Publish : le document publié pour un catalogue.
 func Publish(catalog Catalog, planned []Planned) Document {
 	apps := catalog.Apps()
-	document := Document{Format: DocumentFormat, Apps: make([]PublishedApp, 0, len(apps)), Planned: planned, Tags: Tags}
+	document := Document{Format: DocumentFormat, Apps: make([]PublishedApp, 0, len(apps)), Planned: planned, Tags: Tags, Statuses: Statuses}
 	for _, app := range apps {
 		if !PublishableInFormat1(app) {
 			continue
@@ -140,6 +141,7 @@ func ReadDocument(data []byte) ([]Manifest, error) {
 			ID      string   `json:"id"`
 			Compose string   `json:"compose"`
 			Tags    []string `json:"tags"`
+			Status  string   `json:"status"`
 
 			LocalCertificate *LocalCertificate `json:"local_certificate"`
 		} `json:"apps"`
@@ -164,6 +166,12 @@ func ReadDocument(data []byte) ([]Manifest, error) {
 		if err == nil && app.Tags == nil {
 			app.Tags = entry.Tags
 			if problems := checkTags(app.Tags); len(problems) > 0 {
+				err = fmt.Errorf("manifeste %s : %s", entry.ID, strings.Join(problems, " ; "))
+			}
+		}
+		if err == nil && app.Status == "" && entry.Status != "" {
+			app.Status = entry.Status
+			if problems := checkStatus(app.Status); len(problems) > 0 {
 				err = fmt.Errorf("manifeste %s : %s", entry.ID, strings.Join(problems, " ; "))
 			}
 		}

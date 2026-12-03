@@ -755,6 +755,8 @@ const TAG_LABELS = {
   reseau: t("Réseau"),
   maison: t("Maison"),
   "docker-custom": "Docker Custom",
+  valide: t("Validé"),
+  beta: t("Bêta, à tester"),
 };
 function labelList(labels) {
   const list = element("ul", undefined, "app-tags");
@@ -1085,8 +1087,9 @@ async function loadCatalog() {
   const cards = apps.map((app) => {
     const card = element("li", undefined, "card app");
     tint(card, app.id);
-    card.dataset.tags = (app.tags || []).join(" ");
-    card.append(cardHead(app.id, app.name, element("p", app.description), app.tags || []));
+    const appTags = [...(app.tags || []), app.status].filter(Boolean);
+    card.dataset.tags = appTags.join(" ");
+    card.append(cardHead(app.id, app.name, element("p", app.description), appTags));
     const details = element("details", undefined, "install-details");
     const summary = element("summary", t("Installer"));
     details.append(summary);
@@ -1954,8 +1957,9 @@ function guessComposeService(text) {
 function customComposeCard() {
   const card = element("li", undefined, "card app");
   tint(card, CUSTOM_APP);
+  card.dataset.tags = "docker-custom valide";
   card.append(cardHead(CUSTOM_APP, t("Docker Compose libre"),
-    element("p", t("Pour les personnes qui connaissent Docker : installez votre propre fichier Docker Compose, hors marketplace."))));
+    element("p", t("Pour les personnes qui connaissent Docker : installez votre propre fichier Docker Compose, hors marketplace.")), ["docker-custom", "valide"]));
   const details = element("details");
   details.append(element("summary", t("Installer un fichier Docker Compose")));
   const form = element("form");

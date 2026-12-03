@@ -40,6 +40,24 @@ var Tags = []Tag{
 	{"maison", "Maison"},
 }
 
+// Statuses : état d'une application, montré comme une étiquette (demande de
+// l'utilisateur du 2026-12-03). Clé status du manifeste, publiée à côté du
+// fichier Compose (withoutPublishedKeys) : les consoles 0.3.2 et avant la
+// refuseraient dans x-pi-appliance, et leurs étiquettes forment une liste fermée.
+var Statuses = []Tag{
+	{"valide", "Validé"},
+	{"beta", "Bêta, à tester"},
+}
+
+func checkStatus(status string) []string {
+	for _, known := range Statuses {
+		if known.ID == status {
+			return nil
+		}
+	}
+	return []string{fmt.Sprintf("status %q inconnu (valide ou beta)", status)}
+}
+
 // KnownTag : l'étiquette est dans la liste fermée Tags.
 func KnownTag(id string) bool {
 	return knownTag(id)
@@ -90,7 +108,7 @@ func withoutPublishedKeys(data []byte) []byte {
 				keyIndent = indent
 			}
 			if indent == keyIndent && !strings.HasPrefix(trimmed, "- ") {
-				skipping = strings.HasPrefix(trimmed, "tags:") || strings.HasPrefix(trimmed, "local_certificate:")
+				skipping = strings.HasPrefix(trimmed, "tags:") || strings.HasPrefix(trimmed, "local_certificate:") || strings.HasPrefix(trimmed, "status:")
 			}
 		}
 		if inMeta && skipping && (blank || indent >= keyIndent) {

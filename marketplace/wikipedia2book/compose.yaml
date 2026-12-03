@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5A2.5 2.5 0 0 0 6.5 22H20M9 7h7M9 11h5
   category: Documents
   tags: [documents]
+  status: beta
   license: AGPL-3.0
   subdomain: livre
   service: livre

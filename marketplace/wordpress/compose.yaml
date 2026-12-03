@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM6.5 9l3 8l2.5-6l2.5 6l3-8M5 9h3M16 9h3
   category: Site web
   tags: [site-web, documents]
+  status: beta
   license: GPL-2.0-or-later
   subdomain: wordpress
   service: app

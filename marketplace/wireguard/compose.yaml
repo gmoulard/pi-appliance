@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4
   category: Réseau
   tags: [reseau]
+  status: beta
   license: GPL-3.0
   subdomain: vpn
   # Pas de page web : rien n'est publié par Traefik. La console ouvre le port

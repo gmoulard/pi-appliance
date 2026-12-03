@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M4 10h16v10H4zM7 10V6h10v4M10 14h4
   category: Administration
   tags: [administration]
+  status: beta
   license: Zlib
   subdomain: portainer
   service: portainer

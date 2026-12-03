@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M6 3h8l4 4v14H6zM14 3v4h4M12 10v7M9 14l3 3l3-3
   category: Documents
   tags: [documents, site-web]
+  status: valide
   license: MIT
   subdomain: markdown
   service: convertisseur

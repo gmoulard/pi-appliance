@@ -1046,5 +1046,7 @@ piTranslations("pt", {
   "Adresse de l'autre Pi (par exemple 192.168.1.196)": "Endereço do outro Pi (por exemplo 192.168.1.196)",
   "Code affiché sur l'autre Pi": "Código mostrado no outro Pi",
   "Passer par l'autre Pi": "Passar pelo outro Pi",
-  "Ne plus passer par l'autre Pi": "Deixar de passar pelo outro Pi"
+  "Ne plus passer par l'autre Pi": "Deixar de passar pelo outro Pi",
+  "Validé": "Validado",
+  "Bêta, à tester": "Beta, a testar"
 });

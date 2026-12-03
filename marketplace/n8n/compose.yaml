@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M3 9h5v6H3zM16 4h5v6h-5zM16 14h5v6h-5zM8 12h4M12 7v10M12 7h4M12 17h4
   category: Automatisation
   tags: [administration, maison]
+  status: beta
   license: Sustainable Use License
   subdomain: n8n
   service: n8n

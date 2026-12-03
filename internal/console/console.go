@@ -868,11 +868,14 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		if app, ok := c.Catalog.Get(instance.App); ok {
 			view.UpdateAvailable = c.Services.UpdateAvailable(app, instance.Name)
 			view.Tags = app.Tags
+			if app.Status != "" {
+				view.Tags = append(slices.Clone(app.Tags), app.Status)
+			}
 			view.Category = app.Category
 			view.Passwords = services.HasPasswords(app)
 		}
 		if instance.App == services.CustomApp {
-			view.Tags, view.Category = []string{services.CustomTag}, services.CustomCategory
+			view.Tags, view.Category = []string{services.CustomTag, services.CustomStatus}, services.CustomCategory
 		}
 		views = append(views, view)
 	}

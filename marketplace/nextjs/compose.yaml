@@ -4,6 +4,7 @@ x-pi-appliance:
   icon: M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9 16V8l6 8V8
   category: Site web
   tags: [site-web]
+  status: beta
   license: MIT (Next.js, Node.js) et BSD-2-Clause (nginx)
   subdomain: next
   service: web
