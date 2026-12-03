@@ -161,6 +161,10 @@ func TestLogo(t *testing.T) {
 			t.Fatalf("%s : code %d, type %q", path, response.Code, response.Header().Get("Content-Type"))
 		}
 	}
+	// Icône des pages sans icône (/favicon.ico, Traefik dynamic/console.yml, TODO-2.96).
+	if response := get(t, "/pi-appliance/favicon.png"); response.Code != http.StatusOK || response.Header().Get("Content-Type") != "image/png" {
+		t.Fatalf("favicon.png : code %d, type %q", response.Code, response.Header().Get("Content-Type"))
+	}
 }
 
 func TestRedirectWithoutSlash(t *testing.T) {

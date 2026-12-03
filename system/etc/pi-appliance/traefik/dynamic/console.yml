@@ -72,6 +72,17 @@ http:
       middlewares: [pi-appliance-root]
       service: pi-appliance-errors
       tls: {}
+    # Icône de l'onglet (TODO-2.96) : /favicon.ico que le navigateur demande à
+    # la racine pour une page sans icône (service sous l'adresse internet du
+    # Pi, https://<adresse>/<nom>/) : logo pi-appliance. Priorité 2 : sous les
+    # routeurs des services, qui gardent leur icône sur leur propre adresse.
+    pi-appliance-favicon:
+      entryPoints: [websecure]
+      rule: "Path(`/favicon.ico`)"
+      priority: 2
+      middlewares: [pi-appliance-favicon]
+      service: pi-appliance-errors
+      tls: {}
     # Portail captif : sur le point d'accès Wi-Fi (10.42.0.0/24), toute page
     # demandée en HTTP mène à la console. Les téléphones ouvrent alors d'eux-mêmes
     # la page de connexion au réseau.
@@ -98,6 +109,9 @@ http:
     pi-appliance-root:
       replacePath:
         path: "/pi-appliance/erreur/racine"
+    pi-appliance-favicon:
+      replacePath:
+        path: "/pi-appliance/favicon.png"
     pi-appliance-captive:
       redirectRegex:
         regex: ".*"
