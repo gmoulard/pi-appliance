@@ -74,6 +74,8 @@ piTranslations("tr", {
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "Sitenin dosyalarını, bir Nextcloud yönetici hesabıyla Nextcloud'daki “{0}” klasörüne koyun.",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "“{0}” klasörü birkaç dakika içinde Nextcloud'da görünecek.",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "Sitenin dosyalarını koymak için marketten Nextcloud'u kurun: içinde “{0}” klasörü görünecek.",
+  "Ou dans le dossier « {0} » de FileBrowser Quantum, avec son compte admin.": "Ya da FileBrowser Quantum'un «{0}» klasörüne, admin hesabıyla.",
+  "Sur le Pi, en ligne de commande : {0} (avec sudo, fichiers à l'utilisateur www-data).": "Pi'de, komut satırından: {0} (sudo ile, dosyalar www-data kullanıcısına ait).",
   "Téléchargement de pi-appliance {0}…": "pi-appliance {0} indiriliyor…",
   "Installation de pi-appliance {0}… La console va redémarrer : cette page se rechargera toute seule.": "pi-appliance {0} kuruluyor… Konsol yeniden başlayacak: bu sayfa kendiliğinden yenilenecek.",
   "L'installation de pi-appliance {0} a échoué : l'ancienne version a été remise, vos services n'ont pas changé.": "pi-appliance {0} kurulumu başarısız oldu: önceki sürüm geri yüklendi, hizmetleriniz değişmedi.",

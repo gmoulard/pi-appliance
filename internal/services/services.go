@@ -85,6 +85,10 @@ type Instance struct {
 	// NextcloudPending : Nextcloud installé, dossier pas encore créé.
 	NextcloudFolder  string `json:"nextcloud_folder,omitempty"`
 	NextcloudPending bool   `json:"nextcloud_pending,omitempty"`
+	// SiteDir : dossier des fichiers du site sur le Pi (chemin absolu) ;
+	// FileBrowserFolder : le même dans la source « Sites » de FileBrowser Quantum, s'il est installé.
+	SiteDir           string `json:"site_dir,omitempty"`
+	FileBrowserFolder string `json:"filebrowser_folder,omitempty"`
 	// SubPath : Docker Compose libre qui marche sous le chemin /<nom>/,
 	// publié sur internet avec ce chemin gardé (SetSubPath, TODO-2.72).
 	SubPath bool `json:"sub_path,omitempty"`
@@ -324,7 +328,7 @@ func (m *Manager) install(ctx context.Context, app marketplace.App, name string,
 	if err := writeJSON(filepath.Join(dir, stateName), instance, 0o600); err != nil {
 		return Result{}, err
 	}
-	if app.SiteFiles || app.ID == NextcloudApp {
+	if app.SiteFiles || app.ID == NextcloudApp || app.ID == FileBrowserApp {
 		m.WakeNextcloud()
 	}
 	return Result{Instance: instance, Warnings: warnings, Secrets: secrets}, nil
@@ -471,6 +475,9 @@ func (m *Manager) override(app marketplace.App, name, address string) map[string
 	if app.ID == "nextcloud" {
 		service["volumes"] = []string{filepath.Join(m.Dir, "services") + ":" + nextcloudSitesMount}
 	}
+	if app.ID == FileBrowserApp {
+		m.fileBrowserOverride(service)
+	}
 	services := map[string]any{app.Service: service}
 	// Dossier des fichiers du site (Nextcloud), dans chaque service qui le lit.
 	for _, mount := range app.Files {
@@ -540,9 +547,14 @@ func (m *Manager) List() ([]Instance, error) {
 		instances = append(instances, instance)
 	}
 	linked, cloud := m.linkedSites(instances)
+	browser := slices.ContainsFunc(instances, func(instance Instance) bool { return instance.App == FileBrowserApp })
 	for i := range instances {
 		if !instances[i].SiteFiles {
 			continue
+		}
+		instances[i].SiteDir = m.siteDirPath(instances[i].Name)
+		if browser {
+			instances[i].FileBrowserFolder = FileBrowserFolder(instances[i].Name)
 		}
 		if linked[instances[i].Name] {
 			instances[i].NextcloudFolder = NextcloudFolder(instances[i].Name)

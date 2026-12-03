@@ -43,7 +43,8 @@ services:
     # pas en root, ne pourrait rien y écrire.
     # NE PAS retirer la règle : sans elle la source « Pi » (racine du Pi, denyByDefault) est fermée à tous, admin compris.
     # NE PAS enchaîner la règle par && seul : dès le 2e démarrage elle existe déjà, la commande échoue et le conteneur redémarrait en boucle.
-    entrypoint: ["sh", "-c", "mkdir -p /home/filebrowser/data/fichiers && { ./filebrowser set rule -s Pi -p / -r user -v admin --allow || echo 'pi-appliance : règle admin de la source Pi déjà posée'; } && exec ./filebrowser"]
+    # Source « Sites » : un dossier par site web du Pi, monté par la console (groupe www-data ajouté) ; vide sur une console qui ne les monte pas.
+    entrypoint: ["sh", "-c", "mkdir -p /home/filebrowser/data/fichiers /home/filebrowser/data/sites && { ./filebrowser set rule -s Pi -p / -r user -v admin --allow || echo 'pi-appliance : règle admin de la source Pi déjà posée'; } && { ./filebrowser set rule -s Sites -p / -r user -v admin --allow || echo 'pi-appliance : règle admin de la source Sites déjà posée'; } && exec ./filebrowser"]
     # Santé lue sous le chemin de base (celle de l'image lit /health, que
     # l'application renvoie maintenant vers /<nom>/).
     healthcheck:
@@ -93,6 +94,13 @@ configs:
                   viewable: true
                 - folderPath: /var/lib/docker
                   viewable: true
+          # Fichiers des sites web du Pi (site-web, Jekyll, Hugo…), comme leurs dossiers « Site <nom> » de Nextcloud : admin seulement.
+          - path: /home/filebrowser/data/sites
+            name: Sites
+            config:
+              defaultEnabled: true
+              denyByDefault: true
+              private: true
           - path: /home/filebrowser/data/fichiers
             name: Fichiers
             config:

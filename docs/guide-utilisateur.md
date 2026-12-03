@@ -16,6 +16,7 @@ pi-appliance, ce sont trois parties qui portent le même nom :
    - [Ce qui se passe au premier démarrage](#premier-demarrage)
    - [Retrouver la console sur le réseau de la maison](#retrouver-la-console)
    - [Retrouver son Pi sur son téléphone : l'application mobile](#application-mobile)
+   - [Déposer les fichiers d'un site](#fichiers-site)
 4. [Envoi des e-mails et double authentification](#envoi-des-e-mails)
    - [Régler l'envoi des e-mails](#envoi-des-e-mails)
    - [Protéger son compte : la double authentification](#double-authentification)
@@ -183,6 +184,16 @@ Sur la fiche du service (« Mes services »), la ligne « Depuis internet » don
 Plusieurs applications de la Marketplace (FileBrowser Quantum, WordPress, Portainer, DokuWiki, Nextcloud, n8n, Etherpad, Caméra et timelapse, PostgreSQL) ont leur propre compte administrateur, différent de votre compte de la console : par exemple, FileBrowser Quantum demande l'identifiant `admin`, pas votre identifiant du Pi. La console choisit son mot de passe au hasard à l'installation. Pour le retrouver, administrateur : dans « Mes services », sur la fiche de l'application, touchez **Réglages avancés**. En haut, la partie **Compte de l'application** donne l'**identifiant** à taper dans l'application (par exemple `admin`), puis le **mot de passe**, masqué. Touchez **Afficher** pour le lire, ou **Copier** à côté de l'identifiant puis du mot de passe pour les coller dans la page de connexion de l'application.
 
 Vous pouvez aussi **changer le mot de passe** : tapez le nouveau (au moins 12 caractères) à la place de l'ancien, puis touchez **Changer le mot de passe**. L'application redémarre quelques secondes pour le prendre (pour PostgreSQL, les services qui y ont leur base se reconnectent tout seuls). Si quelque chose ne marche pas, l'ancien mot de passe reste. Si vous changez un mot de passe dans l'application elle-même, la console ne le sait pas et continue d'afficher l'ancien : changez-le plutôt ici. Depuis internet, la console vous demande d'abord le mot de passe de votre compte. Ne montrez ces mots de passe qu'à des personnes de confiance.
+
+## Déposer les fichiers d'un site {#fichiers-site}
+
+Un site de la Marketplace (Site web, Hugo, MkDocs, Jekyll, Astro, Next.js) affiche « Site en construction » tant que son dossier est vide. La fiche du site, dans « Mes services », dit où sont ses fichiers. Trois façons d'y déposer les vôtres :
+
+- **Avec Nextcloud** : ouvrez Nextcloud avec un compte administrateur de Nextcloud, puis le dossier **« Site <nom> »** (par exemple « Site blog »).
+- **Avec FileBrowser Quantum** : ouvrez-le avec son compte `admin`, choisissez la source **« Sites »**, puis le dossier du site (par exemple `blog`), et glissez-y vos fichiers. Le dossier apparaît quelques minutes après l'installation de FileBrowser Quantum ou du site.
+- **Directement sur le Pi**, en ligne de commande : le dossier est `/var/lib/pi-appliance/services/<nom>/www` (par exemple `/var/lib/pi-appliance/services/blog/www`). Copiez-y les fichiers avec `sudo`, puis donnez-les à l'utilisateur `www-data` : `sudo chown -R www-data:www-data /var/lib/pi-appliance/services/blog/www`.
+
+C'est le même dossier dans les trois cas : un fichier déposé par FileBrowser Quantum se modifie aussi dans Nextcloud, quelques minutes plus tard au plus. Déposez le contenu du site (par exemple `_config.yml` et `_posts` pour Jekyll), pas une archive ZIP.
 
 ## Installer une application hors du catalogue : le Docker Compose libre {#docker-compose-libre}
 

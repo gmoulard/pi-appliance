@@ -48,6 +48,9 @@ services:
       SITE_GENERATOR: Next.js
       # Dossier Nextcloud du site, nommé dans la page d'attente.
       SITE_FOLDER: Site ${PI_INSTANCE}
+      # Même dossier dans FileBrowser Quantum (source « Sites ») et sur le Pi, nommés dans la page d'attente.
+      SITE_NAME: ${PI_INSTANCE}
+      SITE_DIR: /var/lib/pi-appliance/services/${PI_INSTANCE}/www
       NEXT_TELEMETRY_DISABLED: "1"
     entrypoint:
       - sh
@@ -155,6 +158,19 @@ services:
         <li>En cas d'échec, le fichier <code>.pi-appliance-build.log</code>, dans le même dossier, explique ce qui ne va pas. C'est un fichier caché : dans Nextcloud, ouvrez « Paramètres des fichiers » et cochez « Afficher les fichiers cachés ».</li>
         <li>Une fois le site en ligne, une erreur dans une modification ne le casse pas : la version précédente reste affichée tant que la nouvelle ne se construit pas.</li>
         </ul>
+        </section>
+        <section>
+        <h2>Autres façons de déposer les fichiers</h2>
+        <h3>Avec FileBrowser Quantum</h3>
+        <ol>
+        <li><strong>Ouvrez FileBrowser Quantum</strong> sur votre Pi, avec son compte <code>admin</code>. Pas encore installé ? Installez-le depuis la marketplace de la console.</li>
+        <li><strong>Choisissez la source « Sites »</strong>, puis le dossier « $$SITE_NAME » : c'est le même dossier que « $$SITE_FOLDER » dans Nextcloud. Il apparaît quelques minutes après l'installation de FileBrowser Quantum ou de ce site.</li>
+        <li><strong>Envoyez-y les fichiers du site</strong> : glissez-les dans la fenêtre de FileBrowser Quantum, ou utilisez son bouton d'envoi.</li>
+        </ol>
+        <h3>Directement sur le Pi</h3>
+        <p>Pour les personnes qui utilisent la ligne de commande : le dossier de ce site sur le Pi est <code>$$SITE_DIR</code>. Il appartient à l'utilisateur <code>www-data</code> : copiez-y les fichiers avec <code>sudo</code>, puis rendez-les-lui.</p>
+        <pre><code>sudo cp -r mon-site/. $$SITE_DIR/
+        sudo chown -R www-data:www-data $$SITE_DIR</code></pre>
         </section>
         </main>
         </body>

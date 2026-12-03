@@ -60,7 +60,8 @@ func (m *Manager) prepareSiteDir(name string) error {
 			return err
 		}
 	}
-	if err := os.Chmod(dir, 0o775); err != nil {
+	// Setgid : ce que Nextcloud ou FileBrowser Quantum y crée reste au groupe www-data (sitegroup_linux.go).
+	if err := os.Chmod(dir, 0o775|os.ModeSetgid); err != nil {
 		return err
 	}
 	if os.Geteuid() == 0 {
@@ -86,6 +87,9 @@ func (m *Manager) RunNextcloud(ctx context.Context, every time.Duration, logf fu
 	for {
 		if err := m.LinkNextcloud(ctx); err != nil {
 			logf("Nextcloud : %v", err)
+		}
+		if err := m.LinkFileBrowser(ctx); err != nil {
+			logf("FileBrowser Quantum : %v", err)
 		}
 		select {
 		case <-ctx.Done():

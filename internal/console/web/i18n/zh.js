@@ -74,6 +74,8 @@ piTranslations("zh", {
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "请使用 Nextcloud 管理员账户，将网站文件放入 Nextcloud 中的“{0}”文件夹。",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "“{0}”文件夹将在几分钟内出现在 Nextcloud 中。",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "要放入网站文件，请从应用市场安装 Nextcloud：其中会出现“{0}”文件夹。",
+  "Ou dans le dossier « {0} » de FileBrowser Quantum, avec son compte admin.": "或放入 FileBrowser Quantum 的“{0}”文件夹，使用其 admin 账户。",
+  "Sur le Pi, en ligne de commande : {0} (avec sudo, fichiers à l'utilisateur www-data).": "在 Pi 上用命令行：{0}（使用 sudo，文件归 www-data 用户所有）。",
   "Téléchargement de pi-appliance {0}…": "正在下载 pi-appliance {0}…",
   "Installation de pi-appliance {0}… La console va redémarrer : cette page se rechargera toute seule.": "正在安装 pi-appliance {0}… 控制台将重启：此页面会自动重新加载。",
   "L'installation de pi-appliance {0} a échoué : l'ancienne version a été remise, vos services n'ont pas changé.": "pi-appliance {0} 安装失败：已恢复旧版本，您的服务没有变化。",

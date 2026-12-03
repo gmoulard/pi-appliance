@@ -74,6 +74,8 @@ piTranslations("ja", {
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "Nextcloud の管理者アカウントで、Nextcloud の「{0}」フォルダーにサイトのファイルを置いてください。",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "「{0}」フォルダーは数分以内に Nextcloud に表示されます。",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "サイトのファイルを置くには、マーケットプレイスから Nextcloud をインストールしてください。「{0}」フォルダーが表示されます。",
+  "Ou dans le dossier « {0} » de FileBrowser Quantum, avec son compte admin.": "または FileBrowser Quantum の「{0}」フォルダーに、admin アカウントで。",
+  "Sur le Pi, en ligne de commande : {0} (avec sudo, fichiers à l'utilisateur www-data).": "Pi 上でコマンドラインから：{0}（sudo を使い、ファイルの所有者は www-data ユーザー）。",
   "Téléchargement de pi-appliance {0}…": "pi-appliance {0} をダウンロードしています…",
   "Installation de pi-appliance {0}… La console va redémarrer : cette page se rechargera toute seule.": "pi-appliance {0} をインストールしています… コンソールが再起動します。このページは自動で再読み込みされます。",
   "L'installation de pi-appliance {0} a échoué : l'ancienne version a été remise, vos services n'ont pas changé.": "pi-appliance {0} のインストールに失敗しました。以前のバージョンに戻したので、サービスは変わっていません。",

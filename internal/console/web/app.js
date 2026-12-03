@@ -353,6 +353,12 @@ async function loadServices() {
     }
     if (service.site_files) {
       detail.append(element("p", siteFilesText(service), "meta"));
+      if (service.filebrowser_folder) {
+        detail.append(element("p", t("Ou dans le dossier « {0} » de FileBrowser Quantum, avec son compte admin.", service.filebrowser_folder), "meta"));
+      }
+      if (service.site_dir) {
+        detail.append(element("p", t("Sur le Pi, en ligne de commande : {0} (avec sudo, fichiers à l'utilisateur www-data).", service.site_dir), "meta"));
+      }
     }
     if (service.site_files && service.app !== "site-web") {
       detail.append(element("p", buildText(service.build), "meta"));
