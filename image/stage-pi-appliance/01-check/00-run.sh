@@ -47,6 +47,9 @@ fi
 if [ "$(readlink "${ROOTFS_DIR}/usr/local/bin/pia" || true)" != pi-appliance ]; then
 	fail "/usr/local/bin/pia n'est pas le lien vers pi-appliance (ligne de commande du Pi)"
 fi
+if [ ! -s "${ROOTFS_DIR}/usr/local/share/man/man1/pia.1" ] || [ ! -s "${ROOTFS_DIR}/usr/local/share/man/man1/pi-appliance.1" ]; then
+	fail "page de manuel de pia absente (/usr/local/share/man/man1)"
+fi
 # NE PAS tester avec -e : les liens de systemd sont absolus (/usr/lib/...) et -e
 # les suivrait dans le conteneur de pi-gen, pas dans l'image ; -L teste le lien.
 for unit in docker pi-appliance-secrets pi-appliance-traefik pi-appliance-firewall pi-appliance-ap pi-appliance pi-appliance-mdns; do

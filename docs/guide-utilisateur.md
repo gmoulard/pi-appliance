@@ -265,6 +265,7 @@ Pour les personnes à l'aise avec SSH, le Pi a une commande `pia` (nom long : `p
 
 ```sh
 pia aide                             # toutes les commandes
+man pia                              # le manuel complet : chaque commande et ses options
 pia version                          # version du socle : pi-appliance, système, Docker, Traefik
 pia update                           # installer la dernière version de pi-appliance
 pia update list                      # versions publiées, celle du Pi signalée

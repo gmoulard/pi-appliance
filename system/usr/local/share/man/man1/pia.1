@@ -1,0 +1,328 @@
+.\" -*- coding: UTF-8 -*-
+.\" This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+.\" Copyright (c) 2026 Guillaume Moulard.
+.\"
+.\" Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+.\" 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+.\" of the LICENSE file at the root of the project: this file may be shared and
+.\" integrated into another project unmodified, keeping this notice and a link to
+.\" the project; modified versions may only be published to propose them to the
+.\" official repository. Commercial use requires a separate licence from the
+.\" author: guillaume@moulard.org.
+.\"
+.\" See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+.\"
+.\" NE PAS laisser dériver : chaque commande et chaque option de « pia aide »,
+.\" « pia user » et « pia mail aide » doit paraître ici (TestManPage).
+.TH PIA 1 "2026-12-03" "pi-appliance" "Commandes de pi-appliance"
+.nh
+.SH NOM
+pia, pi-appliance \- ligne de commande du Pi pi-appliance
+.SH SYNOPSIS
+.B pia
+.RB [ \-force ]
+.I commande
+.RI [ arguments ...]
+.br
+.B pi-appliance
+.I commande
+.RI [ arguments ...]
+.SH DESCRIPTION
+.B pia
+règle et surveille le Pi depuis un terminal, par SSH
+.RB ( "ssh <compte>@<nom-du-pi>.local" ).
+Tout ce qu'elle fait se fait aussi dans la console web
+.RB ( https://<nom-du-pi>.local/pi-appliance ),
+qui reste le moyen prévu pour tout le monde.
+.PP
+.B pia
+est un lien vers le programme de la console,
+.BR /usr/local/bin/pi-appliance .
+Lancé sans commande (ou avec des options seulement),
+.B pi-appliance
+est la console elle-même.
+.PP
+Les services, la marketplace, les comptes, les e-mails et les mises à jour
+passent par la console en marche, qui doit répondre
+(voir
+.BR "pia etat" ).
+La version du socle et SSH se lisent et se règlent directement sur le système.
+.PP
+Inutile de taper \fBsudo\fR :
+toutes les commandes sauf
+.B aide
+et
+.B version
+demandent elles-mêmes les droits d'administrateur du Pi
+(le mot de passe du compte peut être demandé par sudo).
+.PP
+Les commandes sont en français ; quelques équivalents anglais marchent aussi
+.RB ( help ", " status ", " catalog ", " list ", " install ", " uninstall ", "
+.BR start ", " stop ", " restart ", " upgrade ).
+.SH "OPTION GÉNÉRALE"
+.TP
+.BR \-force ", " \-\-force ", " \-\-forcer
+À mettre n'importe où sur la ligne : aucune question de confirmation n'est
+posée, la réponse est oui (la question est affichée, suivie de
+« oui (-force) »). Vaut
+.BR \-\-oui ", " \-\-yes
+et
+.B \-\-confirmer
+de toutes les commandes. Vérifiez bien la commande avant de la lancer.
+.SH "SOCLE ET ÉTAT"
+.TP
+.B pia aide
+Toutes les commandes
+.RB ( "pia \-\-help" ", " "pia \-h" ", ou " pia " seul)."
+.TP
+.B pia version
+Version du socle : pi-appliance (programme et console en marche), système et
+noyau, modèle du Pi, Docker, image de Traefik.
+.TP
+.B pia etat
+La console répond-elle, et l'état des services en une phrase.
+.TP
+.BR "pia update" " [" \-\-oui ]
+Installe la dernière version de pi-appliance du canal choisi dans la console,
+après une question, et affiche l'avancement. Les services continuent de tourner ;
+si la nouvelle version ne démarre pas, l'ancienne revient toute seule.
+.TP
+.B pia update list
+Versions publiées, la plus récente en premier ; celle du Pi est signalée.
+.TP
+.BR "pia update " \fIversion\fR " [" \-\-oui ]
+Installe cette version
+.RI ( v0.3.3 " ou " 0.3.3 ),
+plus récente ou plus ancienne.
+.SH MARKETPLACE
+.TP
+.BR "pia catalogue" " [" \-\-etiquette " \fINOM\fR]... [" \-\-categorie " \fINOM\fR] [" \-\-statut " valide|beta] [" \-\-installables ]
+Applications installables. En tête : d'où vient le catalogue (mis à jour en
+ligne à telle date, ou intégré à la console), une lecture en ligne ratée, les
+services pas encore disponibles sur cette console. Chaque application porte son
+statut
+.RB ( validé " ou " bêta )
+et
+.B réservé
+pour un service réservé au responsable du projet (il ne s'installe que depuis
+la console, avec son compte).
+.RS
+.TP
+.BI \-\-etiquette " NOM"
+Seulement les applications qui portent cette étiquette (identifiant ou libellé,
+statut compris) ; plusieurs : l'une ou l'autre.
+.TP
+.BI \-\-categorie " NOM"
+Seulement cette catégorie.
+.TP
+.BR \-\-statut " valide|beta"
+Seulement les applications validées, ou en bêta (à tester).
+.TP
+.B \-\-installables
+Sans les services réservés.
+.RE
+.TP
+.BI "pia catalogue " application
+Détail d'une application : description, catégorie, étiquettes, licence, mémoire
+et disque, qui peut l'ouvrir, ports ouverts sur le Pi, avertissements,
+paramètres (obligatoires, par défaut ou créés par le Pi) et la ligne
+d'installation.
+.TP
+.B pia catalogue etiquettes
+Étiquettes, statuts et catégories du catalogue, avec le nombre d'applications.
+.TP
+.B pia catalogue relire
+Relit tout de suite le catalogue en ligne (une lecture par minute au plus) et
+dit s'il a changé.
+.TP
+.BI "pia installer " application " \fR[\fB\-\-nom \fINOM\fR] [\fB\-\-acces \fRpublic|users|home] [\fB\-\-param \fInom\fB=\fIvaleur\fR]... [\fB\-\-confirmer\fR]"
+Installe une application et affiche l'avancement (préparation, téléchargement,
+création, démarrage, vérification), puis son adresse, ses avertissements et les
+mots de passe créés par le Pi, montrés une seule fois : notez-les.
+.RS
+.TP
+.BI \-\-nom " NOM"
+Nom du service, qui fait son adresse (par défaut, celui proposé par le
+catalogue) ; ramené au format d'une adresse (« Mes Fichiers » donne
+.BR mes-fichiers ).
+.TP
+.BR \-\-acces " public|users|home"
+Qui peut l'ouvrir : tout le monde sur internet, les personnes qui ont un compte
+sur ce Pi, ou la maison seulement (et le VPN).
+.TP
+.BI \-\-param " nom" = valeur
+Paramètre de l'application (voir
+.BR "pia catalogue \fIapplication\fP" ).
+.TP
+.B \-\-confirmer
+Si le Pi manque de mémoire libre, si le service voit les caméras du Pi ou s'il
+a la main sur tout le Pi, la commande l'explique et demande « Installer quand
+même ? » ;
+.B \-\-confirmer
+répond oui d'avance.
+.RE
+.TP
+.BI "pia compose " fichier\fR|\fIadresse\fR|\fB\- " \fR[\fB\-\-nom \fINOM\fR] [\fB\-\-conteneur \fINOM\fR] [\fB\-\-port \fIN\fR] [\fB\-\-env \fIFICHIER\fR] [\fB\-\-confirmer\fR]"
+Docker Compose libre, hors marketplace, pour les personnes qui connaissent
+Docker : ce service n'est ni vérifié ni pris en charge par le projet. Le
+fichier est lu sur le Pi, à une adresse web (lue par la console) ou sur l'entrée
+standard
+.RB ( \- ).
+Les images doivent être prêtes à l'emploi (pas de « build ») et exister pour le
+Pi (arm64).
+.RS
+.TP
+.BI \-\-conteneur " NOM"
+Conteneur ouvert à l'adresse du service ; par défaut, le premier du fichier.
+.TP
+.BI \-\-port " N"
+Son port dans le conteneur ; par défaut, celui de sa liste
+.BR ports: ,
+sinon 80.
+.TP
+.BI \-\-nom " NOM"
+Nom du service ; par défaut, celui du conteneur.
+.TP
+.BI \-\-env " FICHIER"
+Contenu du fichier
+.B .env
+;
+sans cette option, celui d'une ancienne installation du même nom est repris.
+.TP
+.B \-\-confirmer
+Accepte d'avance les options qui donnent la main sur tout le Pi.
+.RE
+.SH SERVICES
+.TP
+.B pia services
+Services installés, leur état en clair et leur adresse.
+.TP
+.BI "pia desinstaller " service " \fR[\fB\-\-effacer\-donnees\fR] [\fB\-\-oui\fR]"
+Désinstalle le service. Ses données sont gardées sur le Pi (une nouvelle
+installation sous le même nom les retrouve), sauf avec
+.BR \-\-effacer\-donnees ,
+après une question.
+.TP
+.BI "pia demarrer " service
+.TQ
+.BI "pia arreter " service
+.TQ
+.BI "pia redemarrer " service
+Démarre, arrête ou redémarre le service.
+.SH COMPTES
+.TP
+.B pia user list
+Comptes de la console : rôle, e-mail, état, double authentification.
+.TP
+.BI "pia user show " compte
+Détail d'un compte, ses téléphones appairés et ses liens de partage.
+.TP
+.BI "pia user add " "compte e-mail" " \fR[\fB\-\-role \fRadmin|user|guest] [\fB\-\-until \fIAAAA-MM-JJ\fR] [\fB\-\-require\-2fa\fR]"
+Nouveau compte (rôle
+.B user
+par défaut). Le mot de passe n'est jamais tapé dans le terminal : la personne
+reçoit un lien pour le choisir.
+.B \-\-until
+(dernier jour d'accès) est obligatoire pour un invité
+.RB ( guest ).
+.B \-\-require\-2fa
+exige la double authentification.
+.TP
+.BI "pia user edit " compte " \fR[\fB\-\-email \fIADRESSE\fR] [\fB\-\-role \fRadmin|user|guest] [\fB\-\-until \fIAAAA-MM-JJ\fR] [\fB\-\-require\-2fa \fRyes|no]"
+Ne change que ce qui est donné. Une nouvelle adresse est à vérifier par un
+code ; d'ici là, plus de code de connexion par e-mail pour ce compte.
+.TP
+.BI "pia user reset " compte
+Nouveau lien pour choisir un mot de passe (oublié, ou invitation expirée).
+.TP
+.BI "pia user 2fa\-off " compte " \fR[\fB\-\-yes\fR]"
+Retire la double authentification (code par e-mail et application), après une
+question.
+.TP
+.BI "pia user delete " compte " \fR[\fB\-\-yes\fR]"
+Supprime le compte, après une question ; le dernier administrateur ne peut pas
+être supprimé.
+.SH E-MAILS
+.TP
+.B pia mail
+Envoi des e-mails du Pi (invitations, mot de passe oublié, codes de connexion,
+alertes) : réglage actuel, sans le mot de passe.
+.RB ( "pia mail aide" " : aide détaillée.)"
+.TP
+.BI "pia mail regler \-\-serveur " NOM " \fR[\fB\-\-securite \fRstarttls|tls] [\fB\-\-port \fIN\fR] [\fB\-\-identifiant \fIID\fR] [\fB\-\-expediteur \fIADRESSE\fR] [\fB\-\-essai \fIADRESSE\fR]"
+Règle la boîte e-mail qui envoie. Le mot de passe n'est jamais sur la ligne :
+il est demandé sans s'afficher (touche Entrée seule : garder celui enregistré).
+Avec
+.BR \-\-essai ,
+un e-mail d'essai part d'abord, et le réglage n'est enregistré que s'il part.
+.TP
+.BI "pia mail essai " adresse
+Envoie un e-mail d'essai à cette adresse.
+.TP
+.BR "pia mail effacer" " [" \-\-oui ]
+Le Pi n'envoie plus d'e-mails par ce serveur.
+.SH SSH
+.TP
+.BR "pia ssh" " [" etat ]
+SSH en marche ? Connexion par mot de passe acceptée ? Combien de clés ?
+.TP
+.BR "pia ssh activer" "|" desactiver " [" \-\-oui ]
+Allume ou éteint SSH (éteindre demande une confirmation).
+.TP
+.BR "pia ssh cle liste" " [" \-\-utilisateur " \fINOM\fR]"
+Clés SSH du compte (par défaut, celui qui a lancé la commande).
+.TP
+.BI "pia ssh cle ajouter " """clé publique""" " \fR| \fB\-\-fichier \fIFICHIER\fR [\fB\-\-utilisateur \fINOM\fR]"
+Ajoute une clé publique ; une clé privée est refusée.
+.TP
+.BI "pia ssh cle retirer " numéro " \fR[\fB\-\-utilisateur \fINOM\fR]"
+Retire une clé ; la dernière reste tant que les mots de passe sont refusés.
+.TP
+.BR "pia ssh mot\-de\-passe activer" "|" desactiver
+Accepte ou refuse la connexion par mot de passe (refuser demande une clé SSH).
+Après avoir coupé les mots de passe, gardez votre session ouverte et vérifiez
+dans un autre terminal que votre clé marche.
+.SH "CODE DE SORTIE"
+.TP
+.B 0
+Fait.
+.TP
+.B 1
+Échec, ou réponse non à une question ; le message dit pourquoi.
+.TP
+.B 2
+Commande ou option mal écrite ; l'aide suit le message.
+.SH FICHIERS
+.TP
+.B /usr/local/bin/pi-appliance
+Le programme de la console et de la ligne de commande ;
+.B /usr/local/bin/pia
+est un lien vers lui.
+.TP
+.B /var/lib/pi-appliance/system/cli-token
+Jeton écrit par la console à chaque démarrage, lisible par root seul : c'est
+lui qui ouvre l'API de la console à
+.BR pia ,
+en direct sur le Pi seulement.
+.SH EXEMPLES
+.nf
+pia catalogue \-\-statut valide
+pia catalogue nextcloud
+pia installer nextcloud \-\-nom cloud \-\-acces users
+pia compose https://github.com/moi/projet/blob/main/compose.yaml \-\-nom site
+pia \-force desinstaller cloud \-\-effacer\-donnees
+pia user add paul paul@exemple.fr
+pia mail regler \-\-serveur smtp.free.fr \-\-securite tls \-\-identifiant jean.dupont \-\-essai vous@exemple.fr
+pia ssh cle ajouter "ssh\-ed25519 AAAA... moi@portable"
+.fi
+.SH "VOIR AUSSI"
+.BR ssh (1),
+.BR sudo (8)
+.PP
+Guide de l'utilisateur :
+.UR https://www.pi-appliance.com/guide-utilisateur.html
+.UE
+.br
+Code source :
+.UR https://github.com/gmoulard/pi-appliance
+.UE

@@ -266,7 +266,7 @@ aucune question de confirmation, la réponse est oui (vaut aussi --oui, --yes
 et --confirmer). Par exemple : pia -force desinstaller cloud --effacer-donnees
 
 Inutile de taper sudo : pia demande lui-même les droits d'administrateur du Pi
-quand une commande en a besoin.
+quand une commande en a besoin. Manuel complet : man pia
 `
 
 // flags : options --nom valeur (ou --nom=valeur) et options sans valeur.
