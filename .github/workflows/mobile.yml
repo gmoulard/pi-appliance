@@ -292,6 +292,12 @@ jobs:
         run: |
           set -euo pipefail
           numero=$(( ${{ vars.MOBILE_NUMERO_DEPART || 1000 }} + ${{ github.run_number }} ))
+          # NE PAS publier un commit dépassé : une exécution plus ancienne finie après une plus récente remettrait une ancienne application.
+          dernier=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$dernier" != "$GITHUB_SHA" ]; then
+            echo "::notice::$GITHUB_REF_NAME a avancé ($dernier) : rien n'est publié pour ${GITHUB_SHA::7}."
+            exit 0
+          fi
           mkdir publie
           # NE PAS publier l'APK de la clé de débogage (clé propre à chaque machine) : il ne s'installe pas par-dessus un autre.
           apk=$(find artefacts -maxdepth 1 -name 'pi-appliance-*-build*.apk' ! -name '*-essai.apk')
