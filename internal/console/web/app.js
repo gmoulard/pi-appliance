@@ -1136,10 +1136,11 @@ async function loadCatalog() {
     });
     details.append(form);
     // Service réservé à un autre compte (owners, spécification 6.5) : visible, pas installable.
-    const install = app.reserved
+    // NE PAS nommer cette variable « install » : elle masquerait la fonction install() appelée par le formulaire.
+    const installBox = app.reserved
       ? element("p", t("Réservé au responsable du projet pi-appliance : seul son compte, avec son adresse e-mail vérifiée, peut l'installer."), "note")
       : details;
-    card.append(install, element("p", t("{0} · licence {1}", app.category, app.license), "meta"));
+    card.append(installBox, element("p", t("{0} · licence {1}", app.category, app.license), "meta"));
     return [app.name, card];
   });
   // Cockpit, installé sur le système et non dans un conteneur, a sa carte à
