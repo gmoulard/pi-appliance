@@ -22,12 +22,14 @@ services:
   web:
     image: nginx:1.30-alpine
     restart: unless-stopped
-    # Sert le dernier site construit sans erreur (volume public, dossier site).
+    # Sert le dernier site construit sans erreur (volume public, dossier site) ;
+    # sous l'adresse internet du Pi (https://<adresse>/<nom>/, Traefik pose
+    # X-Forwarded-Prefix), la copie construite pour ce chemin (site/.pi-path).
     command:
       - sh
       - -c
       - |
-        printf '%s\n' 'server {' '  listen 80;' '  absolute_redirect off;' '  root /srv/site;' '  index index.html;' '  location / { try_files $$uri $$uri/ $$uri.html =404; }' '  error_page 404 /404.html;' '}' > /etc/nginx/conf.d/default.conf
+        printf '%s\n' 'server {' '  listen 80;' '  absolute_redirect off;' '  set $$site /srv/site;' '  if ($$http_x_forwarded_prefix) { set $$site /srv/site/.pi-path; }' '  root $$site;' '  index index.html;' '  location / { try_files $$uri $$uri/ $$uri.html =404; }' '  error_page 404 /404.html;' '}' > /etc/nginx/conf.d/default.conf
         exec nginx -g 'daemon off;'
     volumes:
       - public:/srv:ro
@@ -41,6 +43,8 @@ services:
     restart: unless-stopped
     environment:
       SITE_URL: https://${PI_HOST}/
+      # Chemin du service sous l'adresse internet du Pi.
+      SITE_PATH: /${PI_INSTANCE}/
       SITE_GENERATOR: Astro
       # Dossier Nextcloud du site, nommé dans la page d'attente.
       SITE_FOLDER: Site ${PI_INSTANCE}
@@ -52,7 +56,11 @@ services:
         build() {
           npm install --no-audit --no-fund &&
             npx astro build --site "$$SITE_URL" &&
-            cp -a dist /public/next
+            cp -a dist /public/next &&
+            rm -rf dist &&
+            # Seconde copie pour l'adresse internet : https://<adresse>/<nom>/.
+            npx astro build --site "$$SITE_URL" --base "$$SITE_PATH" &&
+            cp -a dist /public/next/.pi-path
         }
         signature() {
           find /src \( -name node_modules -o -name .git -o -name '.pi-appliance-build*' \) -prune -o -type f -exec stat -c '%n %s %Y' {} + 2>/dev/null | md5sum
@@ -137,6 +145,8 @@ services:
         </body>
         </html>
         EOF
+          mkdir -p /public/next/.pi-path
+          cp /public/next/index.html /public/next/.pi-path/index.html
           publish
         }
         mkdir -p /src /work /public /cache

@@ -61,6 +61,8 @@ var pathApps = map[string]string{
 	"mkdocs":   "relative",
 	"hugo":     "build",
 	"jekyll":   "build",
+	"astro":    "build",
+	"nextjs":   "build",
 	// Adresse du site (WordPress) ou chemin de base (DokuWiki) pris dans
 	// X-Forwarded-Prefix (demande de l'utilisateur du 2026-11-25).
 	"wordpress": "build",
@@ -76,6 +78,8 @@ var pathApps = map[string]string{
 var pathMarkers = map[string]string{
 	"hugo":        "SITE_PATH",
 	"jekyll":      "SITE_PATH",
+	"astro":       "SITE_PATH",
+	"nextjs":      "SITE_PATH",
 	"wordpress":   "HTTP_X_FORWARDED_PREFIX",
 	"dokuwiki":    "HTTP_X_FORWARDED_PREFIX",
 	"filebrowser": "baseURL: /${PI_INSTANCE}/",

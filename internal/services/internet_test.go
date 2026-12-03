@@ -47,7 +47,7 @@ func TestInternetPath(t *testing.T) {
 			t.Errorf("%s (%s) : %q", id, mode, got)
 		}
 	}
-	for _, id := range []string{"nextcloud", "etherpad", "astro", "nextjs", CustomApp} {
+	for _, id := range []string{"nextcloud", "etherpad", CustomApp} {
 		if got := m.InternetPath(Instance{Name: "site", App: id}); got != PathUnsupported {
 			t.Errorf("%s : %q", id, got)
 		}
@@ -56,7 +56,7 @@ func TestInternetPath(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(m.serviceDir("site"), composeName), []byte("services: {}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"hugo", "jekyll", "filebrowser"} {
+	for _, id := range []string{"hugo", "jekyll", "astro", "nextjs", "filebrowser"} {
 		if got := m.InternetPath(Instance{Name: "site", App: id}); got != PathUpdate {
 			t.Errorf("%s installé avant : %q", id, got)
 		}
