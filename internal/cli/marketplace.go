@@ -23,6 +23,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -92,12 +93,19 @@ func findApp(items []app, id string) *app {
 // customApp : « Docker Compose libre », hors du catalogue (pia compose).
 const customApp = "compose-libre"
 
+// accessWords : libellés de « Qui peut l'ouvrir » (ACCESS_LABELS de app.js, TODO-2.99).
 var accessWords = map[string]string{
-	"public": "tout le monde, sur internet",
-	"users":  "les personnes qui ont un compte sur ce Pi",
-	"home":   "la maison seulement (et le VPN)",
-	"admins": "les administrateurs de ce Pi, à la maison seulement (et le VPN)",
+	"home-2fa":   "la maison seulement, avec un compte et la double authentification",
+	"home-users": "la maison seulement, avec un compte",
+	"home":       "la maison seulement, sans compte",
+	"users-2fa":  "sur internet, avec un compte et la double authentification",
+	"users":      "sur internet, avec un compte",
+	"public":     "tout le monde, sur internet",
+	"admins":     "les administrateurs de ce Pi, à la maison seulement (et le VPN)",
 }
+
+// accessChoices : niveaux que l'on peut choisir (services.ValidAccess), dans l'ordre de l'aide.
+var accessChoices = []string{"home-2fa", "home-users", "home", "users-2fa", "users", "public"}
 
 const adminsWarning = "Attention : cette application a la main sur tout le Pi. Elle n'est ouverte qu'aux administrateurs, depuis la maison. Ne modifiez pas dans cette application les services installés par la console : leurs mises à jour et leurs sauvegardes pourraient ne plus marcher."
 
@@ -268,7 +276,7 @@ func showApp(env Env, item app) {
 	case !item.Web:
 		fmt.Fprintf(env.Out, "Pas de page web ; qui peut le joindre : %s (fixé par l'application)\n", access)
 	default:
-		fmt.Fprintf(env.Out, "Qui peut l'ouvrir, par défaut : %s (--acces public|users|home)\n", access)
+		fmt.Fprintf(env.Out, "Qui peut l'ouvrir, par défaut : %s (--acces %s)\n", access, strings.Join(accessChoices, "|"))
 	}
 	if len(item.HostPorts) > 0 {
 		ports := []string{}
@@ -433,8 +441,8 @@ func install(env Env, args []string) error {
 	}
 	request := map[string]any{"app": chosen.ID, "name": name, "parameters": parameters}
 	if access := f.value("acces"); access != "" {
-		if access != "public" && access != "users" && access != "home" {
-			return usageError{"Accès inconnu : " + access + " (public, users ou home)."}
+		if !slices.Contains(accessChoices, access) {
+			return usageError{"Accès inconnu : " + access + " (" + strings.Join(accessChoices, ", ") + ")."}
 		}
 		request["access"] = access
 	}

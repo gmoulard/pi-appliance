@@ -23,25 +23,47 @@ import (
 	"github.com/gmoulard/pi-appliance/marketplace"
 )
 
-// Qui ouvre la page d'un service (spécification 8.2).
+// Qui ouvre la page d'un service (spécification 8.2) : six choix (TODO-2.99),
+// de la maison seulement avec double authentification à tout le monde sur
+// internet, et AccessAdmins posé par le manifeste.
 const (
 	// AccessPublic : tout le monde, depuis internet.
 	AccessPublic = "public"
 	// AccessUsers : les personnes connectées à la console (forward auth).
 	AccessUsers = "users"
+	// AccessUsersTwoFactor : comme AccessUsers, comptes avec double authentification.
+	AccessUsersTwoFactor = "users-2fa"
 	// AccessHome : les appareils de la maison (et du VPN) seulement.
 	AccessHome = "home"
+	// AccessHomeUsers : la maison seulement, personnes connectées à la console.
+	AccessHomeUsers = "home-users"
+	// AccessHomeTwoFactor : la maison seulement, comptes avec double authentification.
+	AccessHomeTwoFactor = "home-2fa"
 	// AccessAdmins : les administrateurs de la console, depuis la maison (et
 	// le VPN). Réservé aux applications qui ont la main sur tout le Pi
 	// (Portainer) : posé par leur manifeste, jamais choisi ni changé.
 	AccessAdmins = "admins"
 )
 
+// HomeOnly : niveau d'accès fermé depuis internet (jamais publié sous
+// l'adresse internet du Pi).
+func HomeOnly(access string) bool {
+	return access == AccessHome || access == AccessHomeUsers || access == AccessHomeTwoFactor || access == AccessAdmins
+}
+
+// NeedsAccount : niveau d'accès derrière la vérification d'accès de la
+// console, qui pose Remote-User (comptes du Pi).
+func NeedsAccount(access string) bool {
+	return access == AccessUsers || access == AccessUsersTwoFactor || access == AccessHomeUsers || access == AccessHomeTwoFactor || access == AccessAdmins
+}
+
 // Middlewares Traefik définis dans system/etc/pi-appliance/traefik/dynamic/console.yml.
 const (
-	authMiddleware   = "pi-appliance-auth@file"
-	homeMiddleware   = "pi-appliance-home@file"
-	adminsMiddleware = homeMiddleware + ",pi-appliance-admins@file"
+	authMiddleware = "pi-appliance-auth@file"
+	// auth2FAMiddleware : comme authMiddleware, comptes avec double authentification seulement.
+	auth2FAMiddleware = "pi-appliance-auth-2fa@file"
+	homeMiddleware    = "pi-appliance-home@file"
+	adminsMiddleware  = homeMiddleware + ",pi-appliance-admins@file"
 	// errorsMiddleware : page « service indisponible » de la console quand le
 	// service ne répond pas (502 à 504), en premier sur chaque routeur.
 	errorsMiddleware = "pi-appliance-errors@file"
@@ -59,11 +81,17 @@ func routerMiddlewares(app, access string) string {
 // ValidAccess dit si un niveau d'accès peut être choisi par l'administrateur
 // (AccessAdmins ne vient que du manifeste).
 func ValidAccess(access string) bool {
-	return access == AccessPublic || access == AccessUsers || access == AccessHome
+	switch access {
+	case AccessPublic, AccessUsers, AccessUsersTwoFactor, AccessHome, AccessHomeUsers, AccessHomeTwoFactor:
+		return true
+	}
+	return false
 }
 
 // accessMiddleware : middleware Traefik du niveau d'accès ; vide : public.
-// Etherpad a le sien, qui accepte aussi ses liens de partage (etherpad.go).
+// Etherpad a le sien, qui accepte aussi ses liens de partage (etherpad.go),
+// pour AccessUsers seulement. pi-appliance-home passe en premier : un
+// appareil hors de la maison n'est pas renvoyé vers la connexion.
 func accessMiddleware(app, access string) string {
 	switch access {
 	case AccessUsers:
@@ -71,8 +99,14 @@ func accessMiddleware(app, access string) string {
 			return padMiddleware
 		}
 		return authMiddleware
+	case AccessUsersTwoFactor:
+		return auth2FAMiddleware
 	case AccessHome:
 		return homeMiddleware
+	case AccessHomeUsers:
+		return homeMiddleware + "," + authMiddleware
+	case AccessHomeTwoFactor:
+		return homeMiddleware + "," + auth2FAMiddleware
 	case AccessAdmins:
 		return adminsMiddleware
 	}

@@ -19,9 +19,9 @@ import "fmt"
 // personnes qui ont un compte (greffon authpiappliance du manifeste, TODO-2.97).
 const DokuWikiApp = "dokuwiki"
 
-// dokuwikiEnvironment : le greffon croit Remote-User seulement derrière
-// pi-appliance-auth, qui remplace toujours cet en-tête.
-// NE PAS étendre à un autre niveau d'accès : sans pi-appliance-auth devant, un visiteur poserait Remote-User lui-même.
+// dokuwikiEnvironment : le greffon croit Remote-User seulement derrière la
+// vérification d'accès de la console, qui remplace toujours cet en-tête.
+// NE PAS étendre au-delà de NeedsAccount : sans vérification d'accès devant, un visiteur poserait Remote-User lui-même.
 func dokuwikiEnvironment(access string) map[string]any {
-	return map[string]any{"PI_COMPTES_DU_PI": fmt.Sprint(access == AccessUsers)}
+	return map[string]any{"PI_COMPTES_DU_PI": fmt.Sprint(NeedsAccount(access))}
 }

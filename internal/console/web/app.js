@@ -1288,13 +1288,19 @@ async function install(app, form, button, details) {
   }
 }
 
-// Qui ouvre un service (spécification 8.2) : tout le monde, les personnes
-// connectées à la console ou la maison seulement. Valeur par défaut : le manifeste.
+// Qui ouvre un service (spécification 8.2) : six choix, de la maison seulement
+// avec double authentification à tout le monde sur internet (TODO-2.99).
+// Valeur par défaut : le manifeste.
 const ACCESS_LABELS = {
+  "home-2fa": t("La maison seulement, avec un compte et la double authentification"),
+  "home-users": t("La maison seulement, avec un compte"),
+  home: t("La maison seulement, sans compte"),
+  "users-2fa": t("Sur internet, avec un compte et la double authentification"),
+  users: t("Sur internet, avec un compte"),
   public: t("Tout le monde, sur internet"),
-  users: t("Les personnes qui ont un compte sur ce Pi"),
-  home: t("La maison seulement (et le VPN)"),
 };
+// Niveaux derrière la vérification d'accès de la console (services.NeedsAccount, sans « admins »).
+const ACCOUNT_ACCESS = ["home-2fa", "home-users", "users-2fa", "users"];
 // Applications qui ont la main sur tout le Pi (Portainer) : niveau posé par
 // leur manifeste, ni choisi ni changé.
 const ADMINS_ACCESS = "admins";
@@ -5885,7 +5891,7 @@ async function loadLoginServices() {
     api("oidc/clients").catch(() => null),
   ]);
   const clients = (linked && linked.clients) || [];
-  const names = new Set(installed.filter((service) => service.access === "users").map((service) => service.name));
+  const names = new Set(installed.filter((service) => ACCOUNT_ACCESS.includes(service.access)).map((service) => service.name));
   for (const client of clients) {
     if (installed.some((service) => service.name === client.service)) names.add(client.service);
   }

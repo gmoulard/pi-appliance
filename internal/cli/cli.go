@@ -229,8 +229,10 @@ const help = `pia : ligne de commande du Pi (la console reste le moyen le plus s
   pia catalogue etiquettes        étiquettes, statuts et catégories du catalogue
   pia catalogue relire            relire le catalogue en ligne tout de suite
   pia services                    services installés et leur état
-  pia installer <application> [--nom NOM] [--acces public|users|home]
+  pia installer <application> [--nom NOM] [--acces NIVEAU]
                   [--param nom=valeur]... [--confirmer]
+                                  NIVEAU : home-2fa, home-users, home (la maison
+                                  seulement), users-2fa, users, public (internet)
                                   avancement affiché ; risques (mémoire, caméra, accès
                                   à tout le Pi) : une question, ou --confirmer
   pia compose <fichier|adresse|-> [--nom NOM] [--conteneur NOM] [--port N]

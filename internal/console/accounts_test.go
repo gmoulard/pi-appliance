@@ -383,6 +383,33 @@ func TestForwardServiceAdmin(t *testing.T) {
 	}
 }
 
+// Service réservé aux comptes avec double authentification (TODO-2.99).
+func TestForwardTwoFactor(t *testing.T) {
+	f := newFixture(t)
+	f.manager.Domain = "maison.local"
+	admin := f.admin(t)
+	installed(t, f, "coffre", "coffre-maison.local", services.AccessHomeTwoFactor)
+	coffre := map[string]string{"X-Forwarded-Proto": "https", "X-Forwarded-Host": "coffre-maison.local", "X-Forwarded-Uri": "/", "X-Forwarded-Method": "GET"}
+	const path = "/pi-appliance/api/auth/forward-2fa"
+
+	if response := forwardTo(f, path, "192.168.1.20:5000", nil, coffre); response.Code != http.StatusForbidden {
+		t.Fatalf("appel hors de Traefik : %d", response.Code)
+	}
+	if location, _ := loginRedirect(t, f, path, coffre); location.Host != "maison.local" {
+		t.Fatalf("sans session : %s", location)
+	}
+	token := f.invite(t, admin, `{"name": "paul", "email": "paul@example.org", "role": "user"}`)
+	paul := sessionCookie(t, f.do(http.MethodPost, "/pi-appliance/api/invitation", "application/json", `{"token": "`+token+`", "password": "huit car"}`, nil))
+	response := forwardTo(f, path, "127.0.0.1:5000", forwardCookieFor(t, f, paul, path, coffre), coffre)
+	if response.Code != http.StatusForbidden || response.Header().Get("Remote-User") != "" || !strings.Contains(response.Body.String(), "double authentification") {
+		t.Fatalf("sans double authentification : %d %v", response.Code, response.Header())
+	}
+	enableTOTP(t, f, admin)
+	if response := forwardTo(f, path, "127.0.0.1:5000", forwardCookieFor(t, f, admin, path, coffre), coffre); response.Code != http.StatusOK || response.Header().Get("Remote-User") != "marie" {
+		t.Fatalf("avec double authentification : %d %v", response.Code, response.Header())
+	}
+}
+
 func TestReturnURL(t *testing.T) {
 	hosts := map[string]bool{"www-maison.local": true, "site-maison.local": false}
 	for _, test := range []struct {

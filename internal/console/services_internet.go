@@ -106,9 +106,9 @@ func (c *console) publications() map[string]servicePublication {
 		}
 		publication := servicePublication{App: instance.App, Access: instance.Access, KeepPath: services.InstanceKeepsPath(instance), RedirectHosts: instance.RedirectHosts}
 		switch {
-		case instance.Access != services.AccessPublic && instance.Access != services.AccessUsers:
+		case instance.Access != services.AccessPublic && instance.Access != services.AccessUsers && instance.Access != services.AccessUsersTwoFactor:
 			publication.Reason = reasonHome
-		case instance.Access == services.AccessUsers && !enabled:
+		case services.NeedsAccount(instance.Access) && !enabled:
 			publication.Reason = reasonConsole
 		case len(hosts) == 0:
 			publication.Reason = reasonNoAddress
@@ -271,7 +271,7 @@ func (c *console) forwardTarget(host, uri string) (key, cookiePath string, servi
 	if !ok || publication.Address == "" {
 		return host, "/", false, false
 	}
-	protected = publication.Access == services.AccessUsers || publication.Access == services.AccessAdmins
+	protected = services.NeedsAccount(publication.Access)
 	return host + "/" + first, "/" + first, true, protected
 }
 

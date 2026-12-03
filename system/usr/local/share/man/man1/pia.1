@@ -135,7 +135,7 @@ d'installation.
 Relit tout de suite le catalogue en ligne (une lecture par minute au plus) et
 dit s'il a changé.
 .TP
-.BI "pia installer " application " \fR[\fB\-\-nom \fINOM\fR] [\fB\-\-acces \fRpublic|users|home] [\fB\-\-param \fInom\fB=\fIvaleur\fR]... [\fB\-\-confirmer\fR]"
+.BI "pia installer " application " \fR[\fB\-\-nom \fINOM\fR] [\fB\-\-acces \fINIVEAU\fR] [\fB\-\-param \fInom\fB=\fIvaleur\fR]... [\fB\-\-confirmer\fR]"
 Installe une application et affiche l'avancement (préparation, téléchargement,
 création, démarrage, vérification), puis son adresse, ses avertissements et les
 mots de passe créés par le Pi, montrés une seule fois : notez-les.
@@ -146,9 +146,20 @@ Nom du service, qui fait son adresse (par défaut, celui proposé par le
 catalogue) ; ramené au format d'une adresse (« Mes Fichiers » donne
 .BR mes-fichiers ).
 .TP
-.BR \-\-acces " public|users|home"
-Qui peut l'ouvrir : tout le monde sur internet, les personnes qui ont un compte
-sur ce Pi, ou la maison seulement (et le VPN).
+.BI \-\-acces " NIVEAU"
+Qui peut l'ouvrir (la maison comprend le VPN) :
+.B home-2fa
+(la maison seulement, avec un compte et la double authentification),
+.B home-users
+(la maison seulement, avec un compte),
+.B home
+(la maison seulement, sans compte),
+.B users-2fa
+(sur internet, avec un compte et la double authentification),
+.B users
+(sur internet, avec un compte) ou
+.B public
+(tout le monde, sur internet).
 .TP
 .BI \-\-param " nom" = valeur
 Paramètre de l'application (voir

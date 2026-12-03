@@ -107,6 +107,25 @@ func TestSetAccess(t *testing.T) {
 	if got, _ := middlewareLabel(t, m); got != authMiddleware {
 		t.Fatalf("middleware %q", got)
 	}
+	// Six choix (TODO-2.99) : la maison d'abord, puis la vérification d'accès.
+	for access, want := range map[string]string{
+		AccessUsersTwoFactor: auth2FAMiddleware,
+		AccessHomeUsers:      homeMiddleware + "," + authMiddleware,
+		AccessHomeTwoFactor:  homeMiddleware + "," + auth2FAMiddleware,
+	} {
+		if _, err := m.SetAccess(context.Background(), "cloud", access); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := middlewareLabel(t, m); got != want || listedAccess(t, m) != access {
+			t.Fatalf("%s : middleware %q", access, got)
+		}
+		if NeedsAccount(access) != true || HomeOnly(access) != (access != AccessUsersTwoFactor) {
+			t.Fatalf("%s : NeedsAccount ou HomeOnly faux", access)
+		}
+	}
+	if NeedsAccount(AccessPublic) || NeedsAccount(AccessHome) || HomeOnly(AccessUsers) || HomeOnly(AccessPublic) || ValidAccess(AccessAdmins) {
+		t.Fatal("niveaux d'origine mal classés")
+	}
 	if _, err := m.SetAccess(context.Background(), "cloud", AccessPublic); err != nil {
 		t.Fatal(err)
 	}

@@ -131,7 +131,7 @@ func TestCatalogueDetail(t *testing.T) {
 		t.Fatalf("code %d : %s", code, pi.err.String())
 	}
 	wantOut(t, pi.out.String(), "Catégorie : Fichiers et documents", "Fichiers, Travail à plusieurs, Bêta, à tester", "licence : AGPL-3.0",
-		"tout le monde, sur internet (--acces public|users|home)", "--param admin_email=…   Adresse de l'administrateur (obligatoire)",
+		"tout le monde, sur internet (--acces home-2fa|home-users|home|users-2fa|users|public)", "--param admin_email=…   Adresse de l'administrateur (obligatoire)",
 		"créé par le Pi", "Installation : pia installer nextcloud --param admin_email=…")
 	pi.out.Reset()
 	pi.run("catalogue", "pi-manager")

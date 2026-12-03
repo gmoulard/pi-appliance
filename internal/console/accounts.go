@@ -129,6 +129,7 @@ func (c *console) accountRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+BasePath+"/api/account/password", c.ownAccount(c.changePassword))
 	mux.HandleFunc("POST "+BasePath+"/api/auth/return", c.signedIn(c.forwardReturn))
 	mux.HandleFunc("GET "+BasePath+"/api/auth/forward", c.forward)
+	mux.HandleFunc("GET "+BasePath+"/api/auth/forward-2fa", c.forwardTwoFactor)
 	mux.HandleFunc("GET "+BasePath+"/api/auth/forward-admin", c.forwardAdmin)
 	mux.HandleFunc("GET "+BasePath+"/api/auth/forward-service-admin", c.forwardServiceAdmin)
 	mux.HandleFunc("GET "+BasePath+"/api/auth/forward-cockpit", c.forwardCockpit)
@@ -386,6 +387,21 @@ func (c *console) forwardReturn(w http.ResponseWriter, r *http.Request) {
 // (navigation) ou 401. Seul Traefik (bouclage ou réseau Docker) peut l'appeler.
 func (c *console) forward(w http.ResponseWriter, r *http.Request) {
 	c.forwardFor(w, r, false, false)
+}
+
+// forwardTwoFactor : comme forward, pour un service réservé aux comptes avec
+// double authentification (middleware pi-appliance-auth-2fa, accès
+// « users-2fa » et « home-2fa », TODO-2.99) ; une page dit à une personne
+// connectée sans double authentification comment l'activer.
+func (c *console) forwardTwoFactor(w http.ResponseWriter, r *http.Request) {
+	c.forwardWith(w, r, false, false, func(w http.ResponseWriter, r *http.Request, account auth.Account) bool {
+		if account.HasTwoFactor() {
+			return true
+		}
+		lang := pageLanguage(r)
+		c.messagePage(w, r, http.StatusForbidden, "pi-appliance", pageT(lang, "Ce service demande la double authentification. Activez-la dans « Mon compte » de la console, puis rouvrez cette page."))
+		return false
+	})
 }
 
 // forwardAdmin : comme forward, réservé aux administrateurs (middleware
@@ -649,13 +665,13 @@ func (c *console) serviceHosts() map[string]bool {
 	}
 	for _, instance := range instances {
 		if !instance.NoWebPage && instance.Address != "" {
-			hosts[strings.ToLower(instance.Address)] = instance.Access == services.AccessUsers || instance.Access == services.AccessAdmins
+			hosts[strings.ToLower(instance.Address)] = services.NeedsAccount(instance.Access)
 		}
 	}
 	// Adresse propre sur internet, <service>.<nom>.pi-appliance.com (TODO-5.10).
 	for _, publication := range c.publications() {
 		for _, host := range publication.Subdomains() {
-			hosts[host] = publication.Access == services.AccessUsers || publication.Access == services.AccessAdmins
+			hosts[host] = services.NeedsAccount(publication.Access)
 		}
 	}
 	return hosts
