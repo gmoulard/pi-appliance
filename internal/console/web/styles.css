@@ -1103,6 +1103,16 @@ footer .language select {
   overflow-wrap: anywhere;
 }
 
+/* Clés publiques SSH collées (« Mon compte ») : une par ligne, sans coupure. */
+.ssh-keys {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, monospace;
+  white-space: pre;
+  overflow-x: auto;
+}
+
 #inviteLink,
 #mobileLink {
   width: 100%;

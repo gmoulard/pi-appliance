@@ -1066,5 +1066,13 @@ piTranslations("tr", {
   "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "Dikkat: Pi şu anda SSH üzerinden parolaları reddediyor (komut satırı ayarı, «pia ssh mot-de-passe activer»).",
   "SSH est autorisé pour votre compte.": "Hesabınız için SSH'ye izin verildi.",
   "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "Hesabınız için SSH izni kaldırılsın mı? Pi üzerindeki hesabınız ve klasörü silinecek.",
-  "SSH n'est plus autorisé pour votre compte.": "Hesabınız için artık SSH'ye izin verilmiyor."
+  "SSH n'est plus autorisé pour votre compte.": "Hesabınız için artık SSH'ye izin verilmiyor.",
+  "Clé publique SSH (facultatif)": "SSH açık anahtarı (isteğe bağlı)",
+  "Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.": "Parola olmadan bağlanmak için: bilgisayarınızdaki .pub dosyasının içeriğini yapıştırın (örneğin hesabınızın .ssh klasöründeki id_ed25519.pub). Her satıra bir anahtar.",
+  "Clés publiques": "Açık anahtarlar",
+  "Clés publiques SSH, une par ligne (vide : aucune)": "SSH açık anahtarları, her satıra bir tane (boş: hiçbiri)",
+  "Enregistrer les clés": "Anahtarları kaydet",
+  "Aucune clé publique : SSH demande votre mot de passe de la console.": "Açık anahtar yok: SSH konsol parolanızı sorar.",
+  "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "Kayıtlı açık anahtarlar: {0}. Parolasız oturum açarlar; buradan kaldırmak onları Pi'den de kaldırır.",
+  "Clés publiques enregistrées.": "Açık anahtarlar kaydedildi."
 });

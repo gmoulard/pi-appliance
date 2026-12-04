@@ -73,3 +73,42 @@ func TestSync(t *testing.T) {
 		t.Fatalf("liste : %q", runner.stdin)
 	}
 }
+
+const testKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+// Clés collées : lignes vides et commentaires sautés ; options, type changé,
+// texte quelconque refusés.
+func TestParseKeys(t *testing.T) {
+	keys, err := ParseKeys("\r\n" + testKey + " marie@pc\r\n# vieux portable\n\n")
+	if err != nil || len(keys) != 1 || keys[0] != testKey+" marie@pc" {
+		t.Fatalf("ParseKeys : %q %v", keys, err)
+	}
+	for _, bad := range []string{
+		`command="rm -rf /" ` + testKey,
+		"ssh-rsa " + strings.Fields(testKey)[1],
+		"ssh-ed25519 pas-du-base64",
+		"bonjour",
+		testKey + " a\x00b",
+	} {
+		if _, err := ParseKeys(bad); err == nil {
+			t.Errorf("clé acceptée : %q", bad)
+		}
+	}
+	if _, err := ParseKeys(strings.Repeat(testKey+"\n", MaxKeys+1)); err == nil {
+		t.Error("trop de clés acceptées")
+	}
+}
+
+func TestSetKeys(t *testing.T) {
+	runner := &recorder{out: `{"ok": true, "user": "pia-marie", "count": 1}`}
+	client := &Client{Runner: runner}
+	if err := client.SetKeys(context.Background(), "marie", []string{testKey}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(runner.args, " ") != "keys" || runner.stdin != "marie\n"+testKey+"\n" {
+		t.Fatalf("appel : %v %q", runner.args, runner.stdin)
+	}
+	if err := client.SetKeys(context.Background(), "marie", nil); err != nil || runner.stdin != "marie\n" {
+		t.Fatalf("clés retirées : %q %v", runner.stdin, err)
+	}
+}

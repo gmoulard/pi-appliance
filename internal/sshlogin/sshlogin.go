@@ -22,11 +22,14 @@ package sshlogin
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // DefaultScript est le script installé par l'image.
@@ -59,6 +62,56 @@ type Status struct {
 	PasswordAuth bool `json:"password_auth"`
 	// Accounts : compte système de chaque compte de la console qui a SSH.
 	Accounts map[string]string `json:"accounts"`
+	// Keys : clés publiques de chaque compte (~/.ssh/authorized_keys).
+	Keys map[string][]string `json:"keys"`
+}
+
+// MaxKeys : clés publiques par compte, au plus (KEYS_MAX de ssh-login.sh).
+const MaxKeys = 20
+
+const maxKeyLength = 16384
+
+var keyTypes = []string{
+	"ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521",
+	"sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com",
+}
+
+// ParseKeys lit les clés publiques collées dans la console, une par ligne
+// (lignes vides et commentaires sautés) : chacune « type clé [commentaire] »,
+// sans option d'authorized_keys (command=, from=…), le type écrit dans la clé
+// étant celui annoncé. ssh-login.sh les vérifie encore avec ssh-keygen.
+func ParseKeys(text string) ([]string, error) {
+	var keys []string
+	for _, raw := range strings.Split(text, "\n") {
+		key := strings.TrimSpace(raw)
+		if key == "" || strings.HasPrefix(key, "#") {
+			continue
+		}
+		if len(key) > maxKeyLength {
+			return nil, Failure{Code: "invalid", Message: "Cette clé publique est trop longue."}
+		}
+		if strings.ContainsFunc(key, unicode.IsControl) || !validKey(key) {
+			return nil, Failure{Code: "invalid", Message: "Ce n'est pas une clé publique SSH : collez le contenu du fichier .pub (il commence par ssh-ed25519, ssh-rsa ou ecdsa-sha2-…)."}
+		}
+		keys = append(keys, key)
+	}
+	if len(keys) > MaxKeys {
+		return nil, Failure{Code: "invalid", Message: fmt.Sprintf("%d clés publiques au plus.", MaxKeys)}
+	}
+	return keys, nil
+}
+
+func validKey(key string) bool {
+	fields := strings.Fields(key)
+	if len(fields) < 2 || !slices.Contains(keyTypes, fields[0]) {
+		return false
+	}
+	blob, err := base64.StdEncoding.DecodeString(fields[1])
+	if err != nil || len(blob) < 4 {
+		return false
+	}
+	size := binary.BigEndian.Uint32(blob)
+	return uint64(size) <= uint64(len(blob)-4) && string(blob[4:4+size]) == fields[0]
 }
 
 // Client pilote ssh-login.sh.
@@ -120,6 +173,9 @@ func (c *Client) Status(ctx context.Context) (Status, error) {
 	if status.Accounts == nil {
 		status.Accounts = map[string]string{}
 	}
+	if status.Keys == nil {
+		status.Keys = map[string][]string{}
+	}
 	return status, nil
 }
 
@@ -151,6 +207,25 @@ func (c *Client) SetPassword(ctx context.Context, name, password string) error {
 		return err
 	}
 	_, err = c.run(ctx, stdin, "password")
+	return err
+}
+
+// SetKeys remplace les clés publiques du compte système de name (aucune :
+// clés retirées).
+func (c *Client) SetKeys(ctx context.Context, name string, keys []string) error {
+	if _, err := line(name); err != nil {
+		return err
+	}
+	for _, key := range keys {
+		if strings.ContainsAny(key, "\n\r\x00") {
+			return Failure{Code: "invalid", Message: "Cette clé publique est abîmée."}
+		}
+	}
+	stdin := name + "\n"
+	if len(keys) > 0 {
+		stdin += strings.Join(keys, "\n") + "\n"
+	}
+	_, err := c.run(ctx, []byte(stdin), "keys")
 	return err
 }
 

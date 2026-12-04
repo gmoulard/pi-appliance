@@ -545,7 +545,16 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <p id="sshNote" class="meta"></p>
 <form id="sshEnable" hidden>
 <label>Mot de passe<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+<label>Clé publique SSH (facultatif)<textarea name="public_keys" class="ssh-keys" rows="3" dir="ltr" spellcheck="false" autocomplete="off"></textarea></label>
+<p class="meta">Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.</p>
 <button>Autoriser SSH avec mon compte</button>
+</form>
+<form id="sshKeys" hidden>
+<h4>Clés publiques</h4>
+<p id="sshKeysState" class="meta"></p>
+<label>Clés publiques SSH, une par ligne (vide : aucune)<textarea name="public_keys" class="ssh-keys" rows="4" dir="ltr" spellcheck="false" autocomplete="off"></textarea></label>
+<label>Mot de passe<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+<button>Enregistrer les clés</button>
 </form>
 <div class="controls"><button id="sshDisable" type="button" class="secondary" hidden>Ne plus autoriser SSH</button></div>
 </div>

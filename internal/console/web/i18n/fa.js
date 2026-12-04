@@ -1066,5 +1066,13 @@ piTranslations("fa", {
   "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "توجه: Pi فعلاً گذرواژه را از راه SSH نمی‌پذیرد (تنظیم خط فرمان، «pia ssh mot-de-passe activer»).",
   "SSH est autorisé pour votre compte.": "SSH برای حساب شما مجاز است.",
   "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "دیگر اجازهٔ SSH برای حساب شما داده نشود؟ حساب شما روی Pi و پوشه‌اش پاک می‌شوند.",
-  "SSH n'est plus autorisé pour votre compte.": "SSH دیگر برای حساب شما مجاز نیست."
+  "SSH n'est plus autorisé pour votre compte.": "SSH دیگر برای حساب شما مجاز نیست.",
+  "Clé publique SSH (facultatif)": "کلید عمومی SSH (اختیاری)",
+  "Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.": "برای ورود بدون گذرواژه: محتوای فایل ‎.pub‎ رایانهٔ خود را بچسبانید (مثلاً id_ed25519.pub در پوشهٔ ‎.ssh‎ حساب شما). هر خط یک کلید.",
+  "Clés publiques": "کلیدهای عمومی",
+  "Clés publiques SSH, une par ligne (vide : aucune)": "کلیدهای عمومی SSH، هر خط یکی (خالی: هیچ)",
+  "Enregistrer les clés": "ذخیرهٔ کلیدها",
+  "Aucune clé publique : SSH demande votre mot de passe de la console.": "کلید عمومی‌ای نیست: SSH گذرواژهٔ کنسول شما را می‌پرسد.",
+  "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "کلیدهای عمومی ذخیره‌شده: {0}. این کلیدها بدون گذرواژه نشست باز می‌کنند؛ حذف آن‌ها از اینجا آن‌ها را از Pi هم حذف می‌کند.",
+  "Clés publiques enregistrées.": "کلیدهای عمومی ذخیره شد."
 });

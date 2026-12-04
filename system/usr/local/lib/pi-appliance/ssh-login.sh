@@ -19,12 +19,17 @@
 #
 #   ssh-login.sh status           SSH en marche, mots de passe acceptés,
 #                                 comptes ouverts (« accounts » : nom de la
-#                                 console → compte système)
+#                                 console → compte système ; « keys » : nom
+#                                 → clés publiques)
 #   ssh-login.sh enable           entrée standard : « <nom> <admin 0|1> <mot
 #                                 de passe> » ; crée ou met à jour le compte
 #                                 système, allume SSH ; répond « user »
 #   ssh-login.sh password         entrée standard : « <nom> <mot de passe> » ;
 #                                 nouveau mot de passe, si le compte existe
+#   ssh-login.sh keys             entrée standard : « <nom> » sur la première
+#                                 ligne, puis ses clés publiques, une par
+#                                 ligne (aucune : clés retirées) ; elles
+#                                 remplacent ~/.ssh/authorized_keys du compte
 #   ssh-login.sh sync             entrée standard : « <nom> <admin 0|1> » par
 #                                 compte de la console qui peut garder SSH ;
 #                                 les autres comptes système sont supprimés,
@@ -52,6 +57,8 @@ SSH_GROUP=${SSH_GROUP:-pia-ssh}
 COMMENT_SUFFIX=' (SSH, pi-appliance)'
 PASSWORD_MIN=8
 PASSWORD_MAX=256
+KEYS_MAX=20
+KEY_MAX=16384
 SSHD_CONF=${SSHD_CONF:-/etc/ssh/sshd_config.d/zz-pi-appliance-ssh-login.conf}
 SSHD_BANNER_CONF=${SSHD_BANNER_CONF:-/etc/ssh/sshd_config.d/rename_user.conf}
 MAX_AUTH_TRIES=30
@@ -164,6 +171,26 @@ sshd_settings() {
 	fi
 }
 
+# home_of <compte> : son dossier.
+home_of() {
+	getent passwd "$1" | cut -d: -f6
+}
+
+# as_user <compte> <commande…> : lancée avec les droits du compte, jamais root :
+# un lien posé dans son dossier (~/.ssh vers /etc/shadow) ne mène nulle part.
+as_user() {
+	as_unix=$1
+	shift
+	runuser -u "$as_unix" -- "$@"
+}
+
+# keys_of <compte> : ses clés publiques, en tableau JSON.
+keys_of() {
+	home=$(home_of "$1")
+	{ as_user "$1" cat "$home/.ssh/authorized_keys" 2>/dev/null || true; } |
+		grep -v '^[[:space:]]*\(#\|$\)' | jq -R . | jq -sc .
+}
+
 ssh_state() {
 	active=false
 	enabled=false
@@ -180,12 +207,15 @@ ssh_state() {
 status() {
 	ssh_state
 	accounts='{}'
+	keys='{}'
 	for unix in $(members); do
-		accounts=$(printf '%s' "$accounts" | jq -c --arg name "$(console_name "$unix")" --arg unix "$unix" '. + {($name): $unix}')
+		name=$(console_name "$unix")
+		accounts=$(printf '%s' "$accounts" | jq -c --arg name "$name" --arg unix "$unix" '. + {($name): $unix}')
+		keys=$(printf '%s' "$keys" | jq -c --arg name "$name" --argjson list "$(keys_of "$unix")" '. + {($name): $list}')
 	done
 	jq -n --argjson installed "$installed" --argjson active "$active" --argjson enabled "$enabled" \
-		--argjson password_auth "$password_auth" --argjson accounts "$accounts" \
-		'{ok: true, installed: $installed, active: $active, enabled: $enabled, password_auth: $password_auth, accounts: $accounts}'
+		--argjson password_auth "$password_auth" --argjson accounts "$accounts" --argjson keys "$keys" \
+		'{ok: true, installed: $installed, active: $active, enabled: $enabled, password_auth: $password_auth, accounts: $accounts, keys: $keys}'
 }
 
 # Mot de passe en fin de ligne, gardé tel quel (espaces compris).
@@ -247,6 +277,45 @@ set_password() {
 	jq -n --arg user "$unix" '{ok: true, user: $user}'
 }
 
+# check_key <ligne> : une clé publique seule (type, clé, commentaire), sans
+# option d'authorized_keys (command=, from=…), reconnue par ssh-keygen.
+check_key() {
+	if [ "${#1}" -gt "$KEY_MAX" ]; then fail invalid "Cette clé publique est trop longue."; fi
+	case "$1" in
+	ssh-ed25519\ * | ssh-rsa\ * | ecdsa-sha2-nistp256\ * | ecdsa-sha2-nistp384\ * | ecdsa-sha2-nistp521\ * | \
+		sk-ssh-ed25519@openssh.com\ * | sk-ecdsa-sha2-nistp256@openssh.com\ *) ;;
+	*) fail invalid "Ce n'est pas une clé publique SSH : collez le contenu du fichier .pub (il commence par ssh-ed25519, ssh-rsa ou ecdsa-sha2-…)." ;;
+	esac
+	if ! printf '%s\n' "$1" | ssh-keygen -l -f /dev/stdin >/dev/null 2>&1; then
+		fail invalid "Cette clé publique SSH est abîmée : recopiez tout le contenu du fichier .pub."
+	fi
+}
+
+set_keys() {
+	IFS= read -r name || true
+	check_name "$name"
+	unix=$(account_of "$name")
+	if [ -z "$unix" ]; then fail invalid "Autorisez d'abord SSH pour votre compte."; fi
+	list=$(mktemp)
+	trap 'rm -f "$list"' EXIT
+	count=0
+	while IFS= read -r key || [ -n "$key" ]; do
+		key=$(printf '%s' "$key" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+		case "$key" in '' | '#'*) continue ;; esac
+		check_key "$key"
+		count=$((count + 1))
+		if [ "$count" -gt "$KEYS_MAX" ]; then fail invalid "$KEYS_MAX clés publiques au plus."; fi
+		printf '%s\n' "$key" >>"$list"
+	done
+	home=$(home_of "$unix")
+	# shellcheck disable=SC2016 # développé par le sh du compte, d'après $1.
+	if ! as_user "$unix" sh -c 'umask 077 && mkdir -p "$1/.ssh" && cat >"$1/.ssh/authorized_keys.new" && mv -f "$1/.ssh/authorized_keys.new" "$1/.ssh/authorized_keys"' \
+		sh "$home" <"$list" >>"$LOG" 2>&1; then
+		fail failed "Les clés publiques n'ont pas pu être enregistrées sur le Pi."
+	fi
+	jq -n --arg user "$unix" --argjson count "$count" '{ok: true, user: $user, count: $count}'
+}
+
 sync_accounts() {
 	keep=$(mktemp)
 	while IFS=' ' read -r name admin; do
@@ -289,7 +358,8 @@ case "${1:-}" in
 status) status ;;
 enable) enable_login ;;
 password) set_password ;;
+keys) set_keys ;;
 sync) sync_accounts ;;
 disable) disable_login "${2:-}" ;;
-*) fail invalid "usage : ssh-login.sh status | enable | password | sync | disable <nom>" ;;
+*) fail invalid "usage : ssh-login.sh status | enable | password | keys | sync | disable <nom>" ;;
 esac

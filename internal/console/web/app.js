@@ -5331,6 +5331,8 @@ const sshCommand = document.getElementById("sshCommand");
 const sshNote = document.getElementById("sshNote");
 const sshEnable = document.getElementById("sshEnable");
 const sshDisable = document.getElementById("sshDisable");
+const sshKeys = document.getElementById("sshKeys");
+const sshKeysState = document.getElementById("sshKeysState");
 
 function showSSH(state) {
   sshCard.hidden = !state.available || !state.allowed;
@@ -5339,6 +5341,13 @@ function showSSH(state) {
   const ready = state.enabled && state.active;
   sshEnable.hidden = ready || state.from_internet;
   sshDisable.hidden = !state.enabled;
+  sshKeys.reset();
+  sshKeys.hidden = !state.enabled || state.from_internet;
+  const keys = state.public_keys || [];
+  sshKeys.elements.public_keys.value = keys.join("\n");
+  sshKeysState.textContent = keys.length === 0
+    ? t("Aucune clé publique : SSH demande votre mot de passe de la console.")
+    : t("Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.", keys.length);
   sshCommand.hidden = !state.enabled;
   sshCommand.textContent = `ssh ${state.user || ""}@${state.host}`;
   if (ready) {
@@ -5354,7 +5363,7 @@ function showSSH(state) {
   if (currentAccount && currentAccount.role === "admin") {
     notes.push(t("Vous êtes administrateur : la commande sudo vous donne tous les droits sur le Pi, avec le même mot de passe."));
   }
-  if (!state.password_auth) {
+  if (!state.password_auth && (state.public_keys || []).length === 0) {
     notes.push(t("Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »)."));
   }
   sshNote.textContent = notes.join(" ");
@@ -5374,8 +5383,24 @@ sshEnable.addEventListener("submit", async (event) => {
   const button = sshEnable.querySelector(":scope > button");
   button.disabled = true;
   try {
-    showSSH(await api("account/ssh", jsonBody("POST", { password: new FormData(sshEnable).get("password") })));
+    const form = new FormData(sshEnable);
+    showSSH(await api("account/ssh", jsonBody("POST", { password: form.get("password"), public_keys: form.get("public_keys") })));
     showMessage([t("SSH est autorisé pour votre compte.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+sshKeys.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = sshKeys.querySelector(":scope > button");
+  button.disabled = true;
+  try {
+    const form = new FormData(sshKeys);
+    showSSH(await api("account/ssh/keys", jsonBody("PUT", { password: form.get("password"), public_keys: form.get("public_keys") })));
+    showMessage([t("Clés publiques enregistrées.")], "success");
   } catch (error) {
     showMessage([error.message], "error");
   } finally {

@@ -1066,5 +1066,13 @@ piTranslations("zh", {
   "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "注意：Pi 目前拒绝通过 SSH 使用密码（命令行设置，“pia ssh mot-de-passe activer”）。",
   "SSH est autorisé pour votre compte.": "您的账户已允许 SSH。",
   "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "不再允许您的账户使用 SSH？您在 Pi 上的账户及其文件夹将被删除。",
-  "SSH n'est plus autorisé pour votre compte.": "您的账户不再允许 SSH。"
+  "SSH n'est plus autorisé pour votre compte.": "您的账户不再允许 SSH。",
+  "Clé publique SSH (facultatif)": "SSH 公钥（可选）",
+  "Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.": "如需免密码登录：粘贴您电脑上 .pub 文件的内容（例如账户 .ssh 文件夹中的 id_ed25519.pub）。每行一个密钥。",
+  "Clés publiques": "公钥",
+  "Clés publiques SSH, une par ligne (vide : aucune)": "SSH 公钥，每行一个（留空：无）",
+  "Enregistrer les clés": "保存密钥",
+  "Aucune clé publique : SSH demande votre mot de passe de la console.": "没有公钥：SSH 会要求输入控制台密码。",
+  "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "已保存的公钥：{0}。它们无需密码即可打开会话；在这里删除也会从 Pi 上删除。",
+  "Clés publiques enregistrées.": "公钥已保存。"
 });

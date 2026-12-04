@@ -1066,5 +1066,13 @@ piTranslations("es", {
   "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "Atención: por ahora el Pi rechaza las contraseñas por SSH (ajuste de la línea de comandos, «pia ssh mot-de-passe activer»).",
   "SSH est autorisé pour votre compte.": "SSH está permitido para su cuenta.",
   "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "¿Dejar de permitir SSH para su cuenta? Se borrarán su cuenta en el Pi y su carpeta.",
-  "SSH n'est plus autorisé pour votre compte.": "SSH ya no está permitido para su cuenta."
+  "SSH n'est plus autorisé pour votre compte.": "SSH ya no está permitido para su cuenta.",
+  "Clé publique SSH (facultatif)": "Clave pública SSH (opcional)",
+  "Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.": "Para conectarse sin contraseña: pegue el contenido del archivo .pub de su ordenador (por ejemplo id_ed25519.pub, en la carpeta .ssh de su cuenta). Una clave por línea.",
+  "Clés publiques": "Claves públicas",
+  "Clés publiques SSH, une par ligne (vide : aucune)": "Claves públicas SSH, una por línea (vacío: ninguna)",
+  "Enregistrer les clés": "Guardar las claves",
+  "Aucune clé publique : SSH demande votre mot de passe de la console.": "Ninguna clave pública: SSH pide su contraseña de la consola.",
+  "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "Claves públicas guardadas: {0}. Abren una sesión sin contraseña; quitarlas de aquí las quita del Pi.",
+  "Clés publiques enregistrées.": "Claves públicas guardadas."
 });

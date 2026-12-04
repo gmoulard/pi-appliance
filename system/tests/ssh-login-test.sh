@@ -70,12 +70,15 @@ group)
 	echo "$2:x:999:$list" ;;
 passwd)
 	[ -e "$FAKE/users/$2" ] || exit 2
-	echo "$2:x:1000:1000:$(cat "$FAKE/comments/$2" 2>/dev/null):/home/$2:/bin/bash" ;;
+	echo "$2:x:1000:1000:$(cat "$FAKE/comments/$2" 2>/dev/null):$FAKE/home/$2:/bin/bash" ;;
 esac'
 fake groupadd 'echo "groupadd $*" >>"$FAKE/calls"; touch "$FAKE/group"'
 fake loginctl 'exit 0'
 fake chpasswd 'cat >>"$FAKE/chpasswd"'
-fake ssh-keygen 'echo "ssh-keygen $*" >>"$FAKE/calls"'
+fake ssh-keygen 'echo "ssh-keygen $*" >>"$FAKE/calls"
+[ "$1" != -l ] || ! grep -q abimee'
+# runuser -u <compte> -- <commande…> : noté, puis lancé tel quel.
+fake runuser 'echo "runuser $2" >>"$FAKE/calls"; shift 3; exec "$@"'
 
 mkdir -p "$work/sshd_config.d"
 printf '# Raspberry Pi OS\nBanner /usr/share/userconf-pi/sshd_banner\n' >"$work/sshd_config.d/rename_user.conf"
@@ -132,6 +135,20 @@ check "sans SSH, rien à changer" "$(printf 'paul nouveau-motdepasse\n' | run pa
 check "nom refusé" "$(printf 'x;rm 0 motdepasse\n' | run_enable | jq -r .error)" invalid
 check "mot de passe trop court" "$(printf 'alice 1 court\n' | run_enable | jq -r .error)" invalid
 check "mot de passe absent" "$(printf 'alice 1\n' | run_enable | jq -r .error)" invalid
+
+# Clés publiques : remplacent authorized_keys, lancé avec les droits du compte.
+ed=ssh-ed25519\ AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+mkdir -p "$fake/home/pia-guillaume"
+check "clés enregistrées" "$(printf 'guillaume\n%s guillaume@pc\r\n\n# commentaire\n  ssh-rsa AAAAB3NzaC1yc2E= \n' "$ed" | run keys | jq -c '[.ok, .count]')" '[true,2]'
+check "fichier des clés" "$(cat "$fake/home/pia-guillaume/.ssh/authorized_keys")" "$(printf '%s guillaume@pc\nssh-rsa AAAAB3NzaC1yc2E=' "$ed")"
+check "avec les droits du compte" "$(tail -1 "$fake/calls")" "runuser pia-guillaume"
+check "clés dans l'état" "$(run status | jq -c '.keys.guillaume | length')" 2
+check "option refusée" "$(printf 'guillaume\ncommand="rm -rf /" %s\n' "$ed" | run keys | jq -r .error)" invalid
+check "clé abîmée" "$(printf 'guillaume\nssh-ed25519 abimee\n' | run keys | jq -r .error)" invalid
+check "clés gardées après un refus" "$(grep -c . "$fake/home/pia-guillaume/.ssh/authorized_keys")" 2
+check "sans SSH, pas de clé" "$(printf 'paul\n%s\n' "$ed" | run keys | jq -r .error)" invalid
+check "clés retirées" "$(printf 'guillaume\n' | run keys | jq -c .count)" 0
+check "plus de clé" "$(run status | jq -c .keys.guillaume)" '[]'
 
 # alice devient simple utilisatrice, marie est supprimée de la console.
 check "synchronisation" "$(printf 'alice 0\nguillaume 1\n' | run sync | jq -c .removed)" '["pia-marie"]'

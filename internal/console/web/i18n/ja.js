@@ -1066,5 +1066,13 @@ piTranslations("ja", {
   "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "注意：Pi は現在 SSH でのパスワードを拒否しています（コマンドラインの設定「pia ssh mot-de-passe activer」）。",
   "SSH est autorisé pour votre compte.": "あなたのアカウントで SSH が許可されました。",
   "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "あなたのアカウントの SSH の許可をやめますか？ Pi 上のアカウントとそのフォルダーは削除されます。",
-  "SSH n'est plus autorisé pour votre compte.": "あなたのアカウントでは SSH が許可されなくなりました。"
+  "SSH n'est plus autorisé pour votre compte.": "あなたのアカウントでは SSH が許可されなくなりました。",
+  "Clé publique SSH (facultatif)": "SSH 公開鍵（任意）",
+  "Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.": "パスワードなしで接続するには、お使いのコンピューターの .pub ファイルの内容を貼り付けてください（例：アカウントの .ssh フォルダーにある id_ed25519.pub）。1 行に 1 つの鍵。",
+  "Clés publiques": "公開鍵",
+  "Clés publiques SSH, une par ligne (vide : aucune)": "SSH 公開鍵、1 行に 1 つ（空欄：なし）",
+  "Enregistrer les clés": "鍵を保存",
+  "Aucune clé publique : SSH demande votre mot de passe de la console.": "公開鍵はありません：SSH はコンソールのパスワードを求めます。",
+  "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "保存された公開鍵：{0}。パスワードなしでセッションを開きます。ここで削除すると Pi からも削除されます。",
+  "Clés publiques enregistrées.": "公開鍵を保存しました。"
 });

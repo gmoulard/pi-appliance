@@ -1066,5 +1066,13 @@ piTranslations("ar", {
   "Attention : le Pi refuse pour l'instant les mots de passe par SSH (réglage de la ligne de commande, « pia ssh mot-de-passe activer »).": "تنبيه: يرفض Pi حاليًا كلمات المرور عبر SSH (إعداد سطر الأوامر، «pia ssh mot-de-passe activer»).",
   "SSH est autorisé pour votre compte.": "SSH مسموح لحسابك.",
   "Ne plus autoriser SSH pour votre compte ? Votre compte sur le Pi et son dossier seront effacés.": "إيقاف السماح بـ SSH لحسابك؟ سيُحذف حسابك على Pi ومجلده.",
-  "SSH n'est plus autorisé pour votre compte.": "لم يعد SSH مسموحًا لحسابك."
+  "SSH n'est plus autorisé pour votre compte.": "لم يعد SSH مسموحًا لحسابك.",
+  "Clé publique SSH (facultatif)": "مفتاح SSH العام (اختياري)",
+  "Pour vous connecter sans mot de passe : collez le contenu du fichier .pub de votre ordinateur (par exemple id_ed25519.pub, dans le dossier .ssh de votre compte). Une clé par ligne.": "للدخول دون كلمة مرور: الصق محتوى ملف ‎.pub‎ من حاسوبك (مثلًا id_ed25519.pub في مجلد ‎.ssh‎ في حسابك). مفتاح واحد في كل سطر.",
+  "Clés publiques": "المفاتيح العامة",
+  "Clés publiques SSH, une par ligne (vide : aucune)": "مفاتيح SSH العامة، واحد في كل سطر (فارغ: لا شيء)",
+  "Enregistrer les clés": "حفظ المفاتيح",
+  "Aucune clé publique : SSH demande votre mot de passe de la console.": "لا يوجد مفتاح عام: يطلب SSH كلمة مرور وحدة التحكم.",
+  "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "المفاتيح العامة المحفوظة: {0}. تفتح جلسة دون كلمة مرور؛ إزالتها من هنا تزيلها من الـ Pi.",
+  "Clés publiques enregistrées.": "تم حفظ المفاتيح العامة."
 });

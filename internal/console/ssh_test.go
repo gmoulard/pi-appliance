@@ -15,6 +15,8 @@ package console
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"sync"
@@ -30,6 +32,7 @@ type sshScript struct {
 	accounts  map[string]string
 	passwords map[string]string
 	admins    map[string]bool
+	keys      map[string][]string
 }
 
 func (s *sshScript) Run(_ context.Context, stdin []byte, args ...string) ([]byte, error) {
@@ -48,6 +51,12 @@ func (s *sshScript) Run(_ context.Context, stdin []byte, args ...string) ([]byte
 		if s.accounts[name] != "" {
 			s.passwords[name] = password
 		}
+	case "keys":
+		name, rest, _ := strings.Cut(string(stdin), "\n")
+		if s.accounts[name] == "" {
+			return []byte(`{"ok": false, "error": "invalid", "message": "Autorisez d'abord SSH pour votre compte."}`), errors.New("exit status 1")
+		}
+		s.keys[name] = strings.Fields(strings.ReplaceAll(rest, " ", "_"))
 	case "disable":
 		delete(s.accounts, args[1])
 	case "sync":
@@ -65,17 +74,20 @@ func (s *sshScript) Run(_ context.Context, stdin []byte, args ...string) ([]byte
 			}
 		}
 	}
-	var pairs []string
+	var pairs, keys []string
 	for name, user := range s.accounts {
 		pairs = append(pairs, `"`+name+`": "`+user+`"`)
+		list, _ := json.Marshal(s.keys[name])
+		keys = append(keys, `"`+name+`": `+string(list))
 	}
-	return []byte(`{"ok": true, "installed": true, "active": true, "password_auth": true, "accounts": {` + strings.Join(pairs, ",") + `}}`), nil
+	return []byte(`{"ok": true, "installed": true, "active": true, "password_auth": true, "accounts": {` + strings.Join(pairs, ",") +
+		`}, "keys": {` + strings.Join(keys, ",") + `}}`), nil
 }
 
 func sshFixture(t *testing.T) (fixture, *sshScript) {
 	t.Helper()
 	f := newFixture(t)
-	script := &sshScript{accounts: map[string]string{}, passwords: map[string]string{}, admins: map[string]bool{}}
+	script := &sshScript{accounts: map[string]string{}, passwords: map[string]string{}, admins: map[string]bool{}, keys: map[string][]string{}}
 	f.handler = Handler(Config{Version: "1.2.3", Services: f.manager, Accounts: f.accounts, ACMEEmailFile: f.acmeEmailFile,
 		SSHLogin: &sshlogin.Client{Runner: script}, Hostname: func() (string, error) { return "salon", nil }})
 	return f, script
@@ -154,5 +166,41 @@ func TestSSHLoginGuest(t *testing.T) {
 	}
 	if response := f.do(http.MethodPost, "/pi-appliance/api/account/ssh", "application/json", `{"password": "huit car"}`, lea); response.Code != http.StatusForbidden || len(script.accounts) != 0 {
 		t.Fatalf("invité : %d %v", response.Code, script.accounts)
+	}
+}
+
+const sshTestKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+// Clé publique donnée à l'ouverture, puis remplacée et retirée ; mot de passe
+// demandé à chaque fois, clé abîmée refusée avant tout.
+func TestSSHLoginKeys(t *testing.T) {
+	f, script := sshFixture(t)
+	admin := f.admin(t)
+	const path = "/pi-appliance/api/account/ssh"
+	body := func(password, keys string) string {
+		data, _ := json.Marshal(SSHLoginRequest{Password: password, PublicKeys: keys})
+		return string(data)
+	}
+	if response := f.do(http.MethodPost, path, "application/json", body(adminPassword, "pas une clé"), admin); response.Code != http.StatusBadRequest || len(script.accounts) != 0 {
+		t.Fatalf("clé abîmée : %d %v", response.Code, script.accounts)
+	}
+	if response := f.do(http.MethodPut, path+"/keys", "application/json", body(adminPassword, sshTestKey), admin); response.Code != http.StatusBadRequest {
+		t.Fatalf("clés sans SSH : %d %s", response.Code, response.Body.String())
+	}
+	response := f.do(http.MethodPost, path, "application/json", body(adminPassword, sshTestKey+" marie@pc\n"), admin)
+	state := decode[SSHLoginState](t, response)
+	if response.Code != http.StatusOK || !state.Enabled || len(state.PublicKeys) != 1 {
+		t.Fatalf("ouvert avec une clé : %d %+v", response.Code, state)
+	}
+	if response := f.do(http.MethodPut, path+"/keys", "application/json", body("pas le bon", ""), admin); response.Code != http.StatusUnauthorized || len(script.keys["marie"]) != 1 {
+		t.Fatalf("mauvais mot de passe : %d %v", response.Code, script.keys)
+	}
+	response = f.do(http.MethodPut, path+"/keys", "application/json", body(adminPassword, sshTestKey+" a\n"+sshTestKey+" b"), admin)
+	if state = decode[SSHLoginState](t, response); response.Code != http.StatusOK || len(state.PublicKeys) != 2 {
+		t.Fatalf("deux clés : %d %+v", response.Code, state)
+	}
+	response = f.do(http.MethodPut, path+"/keys", "application/json", body(adminPassword, ""), admin)
+	if state = decode[SSHLoginState](t, response); response.Code != http.StatusOK || len(state.PublicKeys) != 0 {
+		t.Fatalf("clés retirées : %d %+v", response.Code, state)
 	}
 }
