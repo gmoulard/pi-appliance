@@ -11,11 +11,13 @@
 //
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-// pi-appliance-addresses : service d'adresses du projet (spécification 7.1,
-// 10.2), sur le Pi du projet, derrière son reverse proxy
-// (pi-manager.pi-appliance.com, journal des accès coupé) : service de la
-// marketplace réservé au compte du projet (marketplace/pi-manager). Il réserve les noms
-// <nom>.pi-appliance.com et écrit chez OVH l'adresse IP de chaque appliance.
+// pi-appliance-addresses : tour de contrôle pi-appliance, service d'adresses du
+// projet (spécification 7.1, 10.2), sur deux Pi du projet (TODO-3.23), derrière
+// leur reverse proxy (pi-manager.pi-appliance.com et
+// pi-manager2.pi-appliance.com, journal des accès coupé) : service de la
+// marketplace réservé au compte du projet (marketplace/pi-manager). Il réserve
+// les noms <nom>.pi-appliance.com, écrit chez OVH l'adresse IP de chaque
+// appliance et recopie son registre avec l'autre tour.
 package main
 
 import (
@@ -27,9 +29,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
+	"github.com/gmoulard/pi-appliance/internal/addresses"
 	"github.com/gmoulard/pi-appliance/internal/addresses/service"
 )
 
@@ -40,6 +44,7 @@ func main() {
 	credentialsFile := flag.String("ovh-credentials", "/etc/pi-appliance-addresses/ovh", "clés de l'API OVH (lignes OVH_Application_key=, OVH_Application_secret=, OVH_Consumer_Key=), droits 600, jamais dans le dépôt ; vide : variables d'environnement de ces noms")
 	endpoint := flag.String("ovh-endpoint", service.DefaultOVHEndpoint, "API OVH")
 	behindProxy := flag.Bool("behind-proxy", true, "lire l'adresse du client dans X-Real-IP, posé par le reverse proxy")
+	towers := flag.String("towers", strings.Join(addresses.ServiceURLs, ","), "tours de contrôle avec qui recopier le registre, séparées par des virgules, celle-ci comprise (vide : une seule tour)")
 	flag.Parse()
 	credentials, err := service.CredentialsFromEnv(os.Getenv)
 	if *credentialsFile != "" {
@@ -51,24 +56,26 @@ func main() {
 	if err := os.MkdirAll(*data, 0o700); err != nil {
 		log.Fatal(err)
 	}
-	addresses, err := service.Open(*data+"/registry.json", &service.OVH{Zone: *zone, Credentials: credentials, Endpoint: *endpoint})
+	tower, err := service.Open(*data+"/registry.json", &service.OVH{Zone: *zone, Credentials: credentials, Endpoint: *endpoint})
 	if err != nil {
 		log.Fatal(err)
 	}
-	addresses.Logf = log.Printf
-	addresses.BehindProxy = *behindProxy
+	tower.Logf = log.Printf
+	tower.BehindProxy = *behindProxy
+	tower.Peers = addresses.SplitURLs(*towers)
+	tower.Secret = service.ReplicaSecret(credentials)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	go addresses.Run(ctx)
+	go tower.Run(ctx)
 	// NE PAS journaliser les erreurs de net/http : elles donnent l'adresse du client.
-	server := &http.Server{Addr: *addr, Handler: addresses.Handler(), ErrorLog: log.New(io.Discard, "", 0), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second}
+	server := &http.Server{Addr: *addr, Handler: tower.Handler(), ErrorLog: log.New(io.Discard, "", 0), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		server.Shutdown(shutdown)
 	}()
-	log.Printf("service d'adresses sur %s, registre dans %s", *addr, *data)
+	log.Printf("tour de contrôle sur %s, registre dans %s, %d tours", *addr, *data, len(tower.Peers))
 	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}

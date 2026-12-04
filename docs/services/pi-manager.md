@@ -1,8 +1,8 @@
 ---
-title: Service d'adresses pi-appliance
+title: Tour de contrôle pi-appliance
 ---
 
-# Service d'adresses pi-appliance
+# Tour de contrôle pi-appliance
 
 | Fiche | |
 |---|---|
@@ -11,13 +11,13 @@ title: Service d'adresses pi-appliance
 | Licence | CC-BY-NC-ND-4.0 |
 | Mémoire conseillée | 64 Mo |
 | Place sur le disque | 64 Mo |
-| Nom proposé à l'installation | `pi-manager` |
+| Nom proposé à l'installation | `pi-manager` (premier Pi), `pi-manager2` (second Pi) |
 | Qui peut l'ouvrir, par défaut | « Tout le monde, sur internet » |
 | Compte | son propre compte, créé par la console |
 
 ## Ce que c'est
 
-Le service du projet qui donne à chaque Pi son adresse `<nom>.pi-appliance.com` et la tient à jour chez OVH. Il ne s'installe que sur un seul Pi, celui du responsable du projet, qui répond à `pi-manager.pi-appliance.com`.
+Le service du projet qui donne à chaque Pi son adresse `<nom>.pi-appliance.com` et la tient à jour chez OVH (il s'appelait « Service d'adresses pi-appliance » jusqu'au 4 décembre 2026). Il tourne sur deux Pi du responsable du projet, qui se relaient : le premier répond à `pi-manager.pi-appliance.com`, le second à `pi-manager2.pi-appliance.com`. Si l'un ne répond plus, les Pi passent tout seuls à l'autre ; les deux gardent la même liste d'adresses, recopiée de l'un à l'autre.
 
 Vous n'avez pas à l'installer : votre Pi l'utilise tout seul quand vous choisissez une adresse pi-appliance.com dans la console.
 
@@ -26,13 +26,15 @@ Vous n'avez pas à l'installer : votre Pi l'utilise tout seul quand vous choisis
 Ce service est **réservé au compte du responsable du projet** : il apparaît dans la Marketplace des autres Pi, sans bouton « Installer ».
 
 1. Dans la console du Pi (`/pi-appliance`), connectez-vous avec un compte **administrateur**, puis touchez **Marketplace**.
-2. Sur la carte **Service d'adresses pi-appliance**, touchez **Installer**.
-3. Gardez le nom proposé (`pi-manager`) ou choisissez-en un autre, en minuscules : c'est le nom du service dans la console et dans son adresse (`https://<adresse du Pi>/pi-manager/` depuis internet).
+2. Sur la carte **Tour de contrôle pi-appliance**, touchez **Installer**.
+3. Sur le premier Pi, gardez le nom proposé (`pi-manager`) : le service répond à `pi-manager.pi-appliance.com`. Sur le second Pi, tapez le nom `pi-manager2` : il répond à `pi-manager2.pi-appliance.com`.
 4. Remplissez « Clé d'application OVH (OVH_Application_key) ».
 5. Remplissez « Secret d'application OVH (OVH_Application_secret) ».
-6. Remplissez « Clé client OVH (OVH_Consumer_Key) ».
+6. Remplissez « Clé client OVH (OVH_Consumer_Key) ». Tapez les mêmes trois clés sur les deux Pi : sans elles, les deux tours ne se reconnaissent pas et ne recopient pas leur liste d'adresses.
 7. Choisissez **Qui peut l'ouvrir** : par défaut « Tout le monde, sur internet ». Vous pourrez le changer plus tard sur la fiche du service.
 8. Touchez **Installer**. Le premier téléchargement peut prendre plusieurs minutes ; la console montre l'avancement étape par étape.
+
+Chez OVH, le nom `pi-manager` mène à la box du premier Pi et `pi-manager2` à celle du second, chacun par une seule entrée ; chaque box fait suivre les ports 80 et 443 vers son Pi.
 
 ## Administrer
 
@@ -44,13 +46,17 @@ Ce service est **réservé au compte du responsable du projet** : il apparaît d
 
 ## Utiliser
 
-Rien à faire de votre côté : dans la console, « Mon Pi », carte **Adresse sur internet**, choisissez un nom ; le Pi du projet l'enregistre et le tient à jour.
+Rien à faire de votre côté : dans la console, « Mon Pi », carte **Adresse sur internet**, choisissez un nom ; la tour de contrôle l'enregistre et le tient à jour, par l'un ou l'autre des deux Pi du projet.
 
 ## Questions fréquentes
 
 **Pourquoi ne puis-je pas l'installer ?**
 
 Il demande les clés de l'API OVH du projet : il est réservé au compte du responsable du projet.
+
+**Que se passe-t-il quand un des deux Pi est arrêté ?**
+
+Les autres Pi passent à l'autre tour, qui garde les adresses à jour et en réserve de nouvelles. Au retour du Pi arrêté, sa tour reprend tout seule la liste d'adresses de l'autre.
 
 **Le service ne s'ouvre pas, que faire ?**
 

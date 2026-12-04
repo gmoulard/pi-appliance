@@ -20,6 +20,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -174,7 +175,7 @@ func (o *OVH) Set(ctx context.Context, hostname, ip string) error {
 			return err
 		}
 		for _, id := range ids[1:] {
-			if err := o.call(ctx, http.MethodDelete, o.recordPath(id), nil, nil); err != nil {
+			if err := o.deleteRecord(ctx, id); err != nil {
 				return err
 			}
 		}
@@ -223,11 +224,22 @@ func (o *OVH) removeType(ctx context.Context, sub, fieldType string) error {
 		return err
 	}
 	for _, id := range ids {
-		if err := o.call(ctx, http.MethodDelete, o.recordPath(id), nil, nil); err != nil {
+		if err := o.deleteRecord(ctx, id); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// deleteRecord retire un enregistrement ; déjà retiré (par l'autre tour de
+// contrôle, TODO-3.23) : pas d'erreur.
+func (o *OVH) deleteRecord(ctx context.Context, id int64) error {
+	err := o.call(ctx, http.MethodDelete, o.recordPath(id), nil, nil)
+	var refused *OVHError
+	if errors.As(err, &refused) && refused.Status == http.StatusNotFound {
+		return nil
+	}
+	return err
 }
 
 func (o *OVH) refresh(ctx context.Context) error {

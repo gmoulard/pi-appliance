@@ -151,3 +151,59 @@ func TestLookupPublicIP(t *testing.T) {
 type doerFunc func(*http.Request) (*http.Response, error)
 
 func (f doerFunc) Do(r *http.Request) (*http.Response, error) { return f(r) }
+
+// Deux tours de contrôle (TODO-3.23) : la console passe à la suivante quand
+// l'une ne répond pas et garde celle qui a répondu ; un refus ne fait pas
+// changer de tour.
+func TestClientFailover(t *testing.T) {
+	var mu sync.Mutex
+	var hosts []string
+	down := map[string]bool{"tour1.example": true}
+	refuse := false
+	doer := doerFunc(func(r *http.Request) (*http.Response, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		hosts = append(hosts, r.URL.Host)
+		if down[r.URL.Host] {
+			return nil, io.ErrUnexpectedEOF
+		}
+		if refuse {
+			return &http.Response{StatusCode: http.StatusConflict, Body: io.NopCloser(strings.NewReader(`{"error":"ce nom est déjà pris"}`))}, nil
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"name":"maison","available":true}`))}, nil
+	})
+	client := &Client{URLs: []string{"https://tour1.example", "https://tour2.example"}, HTTP: doer}
+	seen := func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		result := hosts
+		hosts = nil
+		return result
+	}
+	if _, err := client.Check(context.Background(), "maison"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(seen(), ","); got != "tour1.example,tour2.example" {
+		t.Fatalf("tours essayées : %s", got)
+	}
+	client.Check(context.Background(), "maison")
+	if got := strings.Join(seen(), ","); got != "tour2.example" {
+		t.Fatalf("tour retenue : %s", got)
+	}
+	mu.Lock()
+	down = map[string]bool{"tour1.example": true, "tour2.example": true}
+	mu.Unlock()
+	if _, err := client.Check(context.Background(), "maison"); err != ErrUnreachable {
+		t.Fatalf("aucune tour : %v", err)
+	}
+	seen()
+	mu.Lock()
+	down, refuse = map[string]bool{}, true
+	mu.Unlock()
+	if _, err := client.Check(context.Background(), "maison"); err == nil || !strings.Contains(err.Error(), "déjà pris") {
+		t.Fatalf("refus : %v", err)
+	}
+	if got := len(seen()); got != 1 {
+		t.Fatalf("refus : %d tours essayées", got)
+	}
+}

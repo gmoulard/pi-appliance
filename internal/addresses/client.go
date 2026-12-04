@@ -32,8 +32,8 @@ import (
 )
 
 var (
-	// ErrUnreachable : le service d'adresses ne répond pas.
-	ErrUnreachable = errors.New("le service d'adresses ne répond pas, réessayez plus tard")
+	// ErrUnreachable : aucune tour de contrôle ne répond.
+	ErrUnreachable = errors.New("la tour de contrôle pi-appliance ne répond pas, réessayez plus tard")
 	// ErrNoIP : l'adresse IP publique de la box n'a pas pu être lue.
 	ErrNoIP = errors.New("l'adresse IP publique de la box n'a pas pu être lue : vérifiez que le Pi est relié à internet, puis réessayez")
 	// ErrNotReserved : l'appliance n'a pas d'adresse.
@@ -66,10 +66,12 @@ type State struct {
 // DefaultLookupURL : service qui renvoie l'adresse IPv4 publique de qui le demande.
 const DefaultLookupURL = "https://api.ipify.org"
 
-// Client : côté console du service d'adresses. Il réserve, libère, et envoie
-// au service l'adresse IP publique de la box (spécification 7.1).
+// Client : côté console de la tour de contrôle (service d'adresses). Il
+// réserve, libère, et envoie au service l'adresse IP publique de la box
+// (spécification 7.1). URLs : les tours, essayées dans l'ordre à partir de la
+// dernière qui a répondu.
 type Client struct {
-	URL       string
+	URLs      []string
 	Key       *Key
 	Path      string
 	LookupURL string // DefaultLookupURL par défaut
@@ -79,14 +81,15 @@ type Client struct {
 	Now      func() time.Time
 	Logf     func(string, ...any)
 
-	mu    sync.Mutex
-	state State
-	wake  chan struct{}
+	mu      sync.Mutex
+	state   State
+	wake    chan struct{}
+	current int // index dans URLs de la dernière tour qui a répondu
 }
 
 // OpenClient lit l'état gardé dans path (absent : pas encore d'adresse).
 func OpenClient(path string, key *Key) (*Client, error) {
-	c := &Client{URL: DefaultServiceURL, Key: key, Path: path, wake: make(chan struct{}, 1)}
+	c := &Client{URLs: ServiceURLs, Key: key, Path: path, wake: make(chan struct{}, 1)}
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return c, nil
@@ -179,7 +182,7 @@ func (c *Client) send(ctx context.Context, ip string) error {
 	var refused *ServiceError
 	switch {
 	case errors.As(err, &refused) && refused.Status == http.StatusNotFound:
-		_, storeErr := c.store(Record{}, fmt.Sprintf("L'adresse %s a été libérée par le service d'adresses.", state.Hostname))
+		_, storeErr := c.store(Record{}, fmt.Sprintf("L'adresse %s a été libérée par la tour de contrôle pi-appliance.", state.Hostname))
 		return errors.Join(err, storeErr)
 	case err != nil:
 		c.setError(err.Error())
@@ -355,7 +358,10 @@ func (c *Client) store(record Record, message string) (State, error) {
 	return state, nil
 }
 
-// call envoie une demande au service, signée si signed, et décode la réponse dans result.
+// call envoie une demande à la tour qui a répondu en dernier, puis aux autres
+// tant qu'aucune ne répond (TODO-3.23), signée si signed, et décode la réponse
+// dans result. Seule une tour injoignable fait passer à la suivante : un refus
+// est la réponse.
 func (c *Client) call(ctx context.Context, method, path string, body any, signed bool, result any) error {
 	var payload []byte
 	if body != nil {
@@ -364,11 +370,32 @@ func (c *Client) call(ctx context.Context, method, path string, body any, signed
 			return err
 		}
 	}
-	request, err := http.NewRequestWithContext(ctx, method, strings.TrimSuffix(c.URL, "/")+path, bytes.NewReader(payload))
+	c.mu.Lock()
+	urls, first := c.URLs, c.current
+	c.mu.Unlock()
+	if len(urls) == 0 {
+		return ErrUnreachable
+	}
+	for attempt := range len(urls) {
+		index := (first + attempt) % len(urls)
+		err := c.callOne(ctx, urls[index], method, path, payload, signed, result)
+		if errors.Is(err, ErrUnreachable) && ctx.Err() == nil {
+			continue
+		}
+		c.mu.Lock()
+		c.current = index
+		c.mu.Unlock()
+		return err
+	}
+	return ErrUnreachable
+}
+
+func (c *Client) callOne(ctx context.Context, base, method, path string, payload []byte, signed bool, result any) error {
+	request, err := http.NewRequestWithContext(ctx, method, strings.TrimSuffix(base, "/")+path, bytes.NewReader(payload))
 	if err != nil {
 		return err
 	}
-	if body != nil {
+	if payload != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
 	if signed {
@@ -380,7 +407,7 @@ func (c *Client) call(ctx context.Context, method, path string, body any, signed
 	}
 	response, err := doer.Do(request)
 	if err != nil {
-		c.logf("service d'adresses : %v", err)
+		c.logf("tour de contrôle %s : %v", base, err)
 		return ErrUnreachable
 	}
 	defer response.Body.Close()

@@ -99,8 +99,10 @@ type App struct {
 	// 0.2.13 et avant l'installeraient pour tous (PublishableInFormat1).
 	Owners []string `yaml:"owners" json:"owners,omitempty"`
 	// Hostname : adresse fixe du service sur internet, à la place de
-	// <service>.<nom>.pi-appliance.com ; seulement avec owners.
-	Hostname string `yaml:"hostname" json:"hostname,omitempty"`
+	// <service>.<nom>.pi-appliance.com ; seulement avec owners. Une liste
+	// (deux tours de contrôle, TODO-3.23) : chaque installation prend celle
+	// dont la première étiquette est son nom (HostnameFor).
+	Hostname Hostnames `yaml:"hostname" json:"hostname,omitempty"`
 	// SiteFiles : le service reçoit des fichiers déposés (champ files).
 	SiteFiles bool `yaml:"-" json:"site_files"`
 	// Web est faux pour un service sans page web (port absent) : rien n'est
@@ -122,6 +124,36 @@ type Catalog struct {
 
 func ValidLabel(name string) bool {
 	return labelPattern.MatchString(name)
+}
+
+// Hostnames : un nom (hostname: a.b) ou une liste (hostname: [a.b, c.b]).
+type Hostnames []string
+
+func (h *Hostnames) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind == yaml.ScalarNode {
+		*h = Hostnames{node.Value}
+		return nil
+	}
+	var list []string
+	if err := node.Decode(&list); err != nil {
+		return err
+	}
+	*h = list
+	return nil
+}
+
+// HostnameFor : adresse fixe de l'installation instance (vide sans hostname) :
+// celle dont la première étiquette est son nom, sinon la première.
+func (a App) HostnameFor(instance string) string {
+	for _, host := range a.Hostname {
+		if label, _, _ := strings.Cut(host, "."); label == instance {
+			return host
+		}
+	}
+	if len(a.Hostname) == 0 {
+		return ""
+	}
+	return a.Hostname[0]
 }
 
 // ValidHostname : nom DNS d'au moins deux étiquettes, en minuscules.
@@ -321,14 +353,17 @@ func check(app App, file composeFile) []string {
 			fail("owners : adresse e-mail %q invalide (minuscules)", owner)
 		}
 	}
-	if app.Hostname != "" {
+	if len(app.Hostname) > 0 {
 		switch {
 		case len(app.Owners) == 0:
 			fail("hostname : seulement pour un service réservé (owners)")
 		case app.Port == 0:
 			fail("hostname : le service n'a pas de page web")
-		case !ValidHostname(app.Hostname):
-			fail("hostname %q invalide", app.Hostname)
+		}
+		for _, host := range app.Hostname {
+			if !ValidHostname(host) {
+				fail("hostname %q invalide", host)
+			}
 		}
 	}
 	if app.MemoryMB <= 0 || app.DiskMB <= 0 {

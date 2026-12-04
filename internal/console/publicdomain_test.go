@@ -61,7 +61,7 @@ func publicDomainFixture(t *testing.T) (fixture, Config, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	client.URL = server.URL
+	client.URLs = []string{server.URL}
 	client.PublicIP = func(context.Context) (string, error) { return boxIP, nil }
 	manager := &services.Manager{Dir: dir, Domain: "salon.local", Runner: okRunner{}, PublicDomain: func() string { return client.Status().Hostname }}
 	dynamic := filepath.Join(dir, "dynamic")

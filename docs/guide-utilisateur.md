@@ -397,7 +397,7 @@ Vous pouvez fermer la page du service : Claude reste en marche, et repart seul a
 
 Un nom de votre domaine peut servir d'adresse sur internet à la console et aux services, par exemple `maison.exemple.fr` : la console s'ouvre alors à `https://maison.exemple.fr/pi-appliance/` et chaque service à `https://maison.exemple.fr/<service>/`, avec un certificat de sécurité obtenu par le Pi. Une seule entrée est à créer chez OVH ; le Pi ne reçoit jamais de mot de passe ni de clé de votre compte OVH. Pas encore essayé sur un vrai Pi.
 
-**Pour l'instant :** les adresses `<nom>.pi-appliance.com` ne sont pas encore ouvertes (le service du projet qui les tient à jour n'est pas encore en ligne). D'ici là, seule l'entrée **A** ci-dessous (adresse IP de la box) est possible ; elle cesse de marcher si l'adresse IP de votre box change.
+**Pour l'instant :** les adresses `<nom>.pi-appliance.com` ne sont pas encore ouvertes (la tour de contrôle pi-appliance, le service du projet qui les tient à jour, n'est pas encore en ligne). D'ici là, seule l'entrée **A** ci-dessous (adresse IP de la box) est possible ; elle cesse de marcher si l'adresse IP de votre box change.
 
 ### Chez OVH
 

@@ -118,7 +118,7 @@ func (f *fixture) appliance(t *testing.T, name, ip, public string) *addresses.Cl
 	if err != nil {
 		t.Fatal(err)
 	}
-	client.URL = f.server.URL
+	client.URLs = []string{f.server.URL}
 	client.Now = f.clock.Now
 	client.HTTP = ipDoer{ip: ip}
 	client.PublicIP = func(context.Context) (string, error) { return public, nil }

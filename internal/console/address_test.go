@@ -71,7 +71,7 @@ func newAddressFixture(t *testing.T) (fixture, memoryDNS) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	client.URL = server.URL
+	client.URLs = []string{server.URL}
 	client.PublicIP = func(context.Context) (string, error) { return boxIP, nil }
 	manager := &services.Manager{Dir: dir, Domain: "maison.example.org", Runner: okRunner{}}
 	return fixture{handler: Handler(Config{Version: "1.2.3", Catalog: catalog, Services: manager, Accounts: accounts, Address: client}), accounts: accounts}, dns

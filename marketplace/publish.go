@@ -104,7 +104,7 @@ func BuiltinPlanned(catalog Catalog) ([]Planned, error) {
 // Un service réservé (owners) ne l'est pas non plus : ces consoles ne
 // connaissent pas la clé et l'installeraient pour tous.
 func PublishableInFormat1(app App) bool {
-	if len(app.Owners) > 0 || app.Hostname != "" {
+	if len(app.Owners) > 0 || len(app.Hostname) > 0 {
 		return false
 	}
 	return app.Port != 0 || app.Access == "" || app.Access == "public"

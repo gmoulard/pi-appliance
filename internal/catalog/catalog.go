@@ -337,10 +337,10 @@ func accept(manifest marketplace.Manifest, builtin marketplace.App, known bool) 
 	}
 	// NE PAS laisser le catalogue en ligne remplacer un service réservé à un
 	// compte (owners) : seule la version intégrée compte.
-	if known && (len(builtin.Owners) > 0 || builtin.Hostname != "") {
+	if known && (len(builtin.Owners) > 0 || len(builtin.Hostname) > 0) {
 		return fmt.Errorf("service réservé : seule la version intégrée à la console compte")
 	}
-	if len(manifest.App.Owners) > 0 || manifest.App.Hostname != "" {
+	if len(manifest.App.Owners) > 0 || len(manifest.App.Hostname) > 0 {
 		return fmt.Errorf("service réservé : jamais lu en ligne")
 	}
 	// NE PAS ouvrir à tous les ports d'un service intégré « maison seulement ».

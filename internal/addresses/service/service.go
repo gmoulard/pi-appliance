@@ -11,8 +11,8 @@
 //
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-// Package service est le service d'adresses du projet (spécification 7.1,
-// 10.2), sur le Pi du projet : il réserve les noms <nom>.pi-appliance.com,
+// Package service est la tour de contrôle pi-appliance, service d'adresses du
+// projet (spécification 7.1, 10.2), sur deux Pi du projet (TODO-3.23) : il réserve les noms <nom>.pi-appliance.com,
 // chacun lié à la clé d'une appliance, et écrit chez OVH l'adresse IP que
 // chaque appliance lui envoie (enregistrements A).
 package service
@@ -66,15 +66,28 @@ type Service struct {
 	// BehindProxy : l'adresse du client est lue dans X-Real-IP, posé par le
 	// reverse proxy du Pi du projet. Elle sert aux limites, en mémoire seulement.
 	BehindProxy bool
+	// Peers : adresses des tours de contrôle (addresses.ServiceURLs), elle-même
+	// comprise, reconnue par ID ; Secret : ReplicaSecret ; sans Secret, pas de recopie.
+	Peers  []string
+	Secret []byte
+	ID     string
+	HTTP   Doer
 
 	mu     sync.Mutex
 	data   registry
 	limits limiter
+
+	pushes  chan struct{}
+	peersMu sync.Mutex
+	self    map[string]bool
+	failing map[string]bool
+	seen    map[string]bool
 }
 
 // Open lit le registre (absent : registre vide).
 func Open(path string, dns DNS) (*Service, error) {
-	s := &Service{Path: path, DNS: dns, data: registry{Names: map[string]*entry{}, Released: map[string]released{}}}
+	s := &Service{Path: path, DNS: dns, ID: NewTowerID(), data: registry{Names: map[string]*entry{}, Released: map[string]released{}},
+		pushes: make(chan struct{}, 1), self: map[string]bool{}, failing: map[string]bool{}, seen: map[string]bool{}}
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return s, nil
@@ -102,11 +115,17 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("POST /api/names", s.signed(s.reserve))
 	mux.HandleFunc("PUT /api/names/{name}", s.signed(s.update))
 	mux.HandleFunc("DELETE /api/names/{name}", s.signed(s.release))
+	mux.HandleFunc("GET "+replicaPath, s.replica)
+	mux.HandleFunc("POST "+replicaPath, s.replica)
 	return mux
 }
 
-// Run libère chaque heure les adresses sans signe de vie, jusqu'à la fin de ctx.
+// Run libère chaque heure les adresses sans signe de vie et recopie le
+// registre avec les autres tours, jusqu'à la fin de ctx.
 func (s *Service) Run(ctx context.Context) {
+	if len(s.Peers) > 0 && len(s.Secret) > 0 {
+		go s.replicate(ctx)
+	}
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
 	for {
@@ -149,6 +168,7 @@ func (s *Service) Expire(ctx context.Context) {
 		if err := s.save(); err != nil {
 			s.logf("registre : %v", err)
 		}
+		s.changedLocally()
 	}
 }
 
@@ -246,7 +266,27 @@ func (s *Service) reserve(w http.ResponseWriter, r *http.Request, key string, bo
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.now()
-	if mine := s.nameOf(key); mine != "" {
+	mine := s.nameOf(key)
+	if mine == name {
+		// Même demande reçue deux fois : réponse perdue, puis envoyée à l'autre tour (TODO-3.23).
+		e := s.data.Names[name]
+		if ip != e.IP {
+			if err := s.DNS.Set(r.Context(), addresses.Hostname(name), ip); err != nil {
+				s.logf("réservation de %s : %v", name, err)
+				writeError(w, http.StatusServiceUnavailable, "l'adresse ne peut pas être écrite pour l'instant, réessayez plus tard")
+				return
+			}
+			e.IP = ip
+		}
+		e.LastSeen = now
+		if err := s.save(); err != nil {
+			s.logf("registre : %v", err)
+		}
+		s.changedLocally()
+		writeJSON(w, http.StatusCreated, record(name, e))
+		return
+	}
+	if mine != "" {
 		writeError(w, http.StatusConflict, "cette appliance a déjà l'adresse "+addresses.Hostname(mine)+" : libérez-la d'abord")
 		return
 	}
@@ -276,6 +316,7 @@ func (s *Service) reserve(w http.ResponseWriter, r *http.Request, key string, bo
 	if err := s.save(); err != nil {
 		s.logf("registre : %v", err)
 	}
+	s.changedLocally()
 	s.logf("adresse %s réservée", name)
 	writeJSON(w, http.StatusCreated, record(name, e))
 }
@@ -328,6 +369,7 @@ func (s *Service) update(w http.ResponseWriter, r *http.Request, key string, bod
 	if err := s.save(); err != nil {
 		s.logf("registre : %v", err)
 	}
+	s.changedLocally()
 	writeJSON(w, http.StatusOK, record(name, e))
 }
 
@@ -349,6 +391,7 @@ func (s *Service) release(w http.ResponseWriter, r *http.Request, key string, _ 
 	if err := s.save(); err != nil {
 		s.logf("registre : %v", err)
 	}
+	s.changedLocally()
 	s.logf("adresse %s libérée par son appliance", name)
 	w.WriteHeader(http.StatusNoContent)
 }

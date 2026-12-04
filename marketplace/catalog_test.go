@@ -499,8 +499,17 @@ func TestReservedApp(t *testing.T) {
 	if !ok {
 		t.Fatal("pi-manager absent")
 	}
-	if strings.Join(manager.Owners, ",") != "gmoulard@gmail.com" || manager.Hostname != "pi-manager.pi-appliance.com" || manager.Access != "public" || manager.Login != "application" {
+	if strings.Join(manager.Owners, ",") != "gmoulard@gmail.com" || strings.Join(manager.Hostname, ",") != "pi-manager.pi-appliance.com,pi-manager2.pi-appliance.com" || manager.Access != "public" || manager.Login != "application" {
 		t.Fatalf("pi-manager : %+v", manager)
+	}
+	// Deux tours de contrôle (TODO-3.23) : l'adresse suit le nom de l'installation.
+	for instance, want := range map[string]string{"pi-manager": "pi-manager.pi-appliance.com", "pi-manager2": "pi-manager2.pi-appliance.com", "autre": "pi-manager.pi-appliance.com"} {
+		if got := manager.HostnameFor(instance); got != want {
+			t.Errorf("HostnameFor(%q) = %q, attendu %q", instance, got, want)
+		}
+	}
+	if (App{}).HostnameFor("pi-manager") != "" {
+		t.Error("adresse fixe sans hostname")
 	}
 	for _, c := range []struct {
 		email    string
@@ -528,6 +537,7 @@ func TestReservedApp(t *testing.T) {
 	for name, c := range map[string]struct{ new, want string }{
 		"adresse sans owners": {"port: 8080\n  hostname: pi-manager.pi-appliance.com", "seulement pour un service réservé"},
 		"adresse invalide":    {"port: 8080\n  owners: [a@b.org]\n  hostname: Pi_Manager", "hostname \"Pi_Manager\" invalide"},
+		"liste invalide":      {"port: 8080\n  owners: [a@b.org]\n  hostname: [a.example.org, Pi_Manager]", "hostname \"Pi_Manager\" invalide"},
 		"e-mail invalide":     {"port: 8080\n  owners: [Gmoulard@gmail.com]", "owners : adresse e-mail"},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -363,7 +363,7 @@ func TestReservedAppKeepsBuiltinVersion(t *testing.T) {
 	if err := s.Refresh(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := s.Get("pi-manager"); len(got.Owners) != 1 || got.Hostname == "" {
+	if got, _ := s.Get("pi-manager"); len(got.Owners) != 1 || len(got.Hostname) == 0 {
 		t.Fatalf("pi-manager remplacé : %+v", got)
 	}
 }

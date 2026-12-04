@@ -117,3 +117,14 @@ func TestReservedAppFixedHostname(t *testing.T) {
 		t.Fatalf("certificats surveillés : %v", hosts)
 	}
 }
+
+// Deuxième tour de contrôle (TODO-3.23) : installée sous le nom pi-manager2,
+// elle répond à pi-manager2.pi-appliance.com.
+func TestReservedAppSecondTower(t *testing.T) {
+	f, _, _ := publicDomainFixture(t)
+	admin := f.admin(t)
+	localApp(t, f, "pi-manager2", "pi-manager", services.AccessPublic)
+	if got := internetViews(t, f, admin)["pi-manager2"].InternetAddress; got != "https://pi-manager2.pi-appliance.com/" {
+		t.Fatalf("adresse : %q", got)
+	}
+}

@@ -122,7 +122,7 @@ func (c *console) publications() map[string]servicePublication {
 		// capable d'y marcher : sa propre adresse (TODO-5.10).
 		if publication.Reason != reasonHome && publication.Reason != reasonConsole {
 			publication.Subdomain = c.Services.PublicAddress(instance)
-			hostname := c.fixedHostname(instance.App)
+			hostname := c.fixedHostname(instance.App, instance.Name)
 			if hostname != "" {
 				publication.Subdomain = hostname
 			}
@@ -140,13 +140,15 @@ func (c *console) publications() map[string]servicePublication {
 }
 
 // fixedHostname : adresse fixe sur internet d'une application réservée
-// (hostname du manifeste, pi-manager.pi-appliance.com) ; vide sinon.
-func (c *console) fixedHostname(appID string) string {
+// (hostname du manifeste : pi-manager.pi-appliance.com, ou
+// pi-manager2.pi-appliance.com pour l'installation nommée pi-manager2,
+// TODO-3.23) ; vide sinon.
+func (c *console) fixedHostname(appID, instance string) string {
 	if c.Catalog == nil {
 		return ""
 	}
 	app, _ := c.Catalog.Get(appID)
-	return app.Hostname
+	return app.HostnameFor(instance)
 }
 
 // traefikServices : configuration dynamique de Traefik des services publiés

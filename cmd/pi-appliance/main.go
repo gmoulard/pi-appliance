@@ -124,7 +124,7 @@ func main() {
 	traefikHome := flag.String("traefik-home", "/etc/pi-appliance/traefik/dynamic/home.yml", "configuration dynamique de Traefik des plages de la maison (pi-appliance-home), réécrite avec le préfixe IPv6 global de la maison (vide : aucune)")
 	traefikHomeRelay := flag.String("traefik-home-relay", "/etc/pi-appliance/traefik/dynamic/home-relay.yml", "configuration dynamique de Traefik des Pi de la maison publiés par ce Pi, ou du Pi publié par un autre (vide : pas de jumelage)")
 	traefikInternet := flag.String("traefik-internet", "/etc/pi-appliance/traefik/dynamic/console-internet.yml", "configuration dynamique de Traefik écrite quand la console est ouverte sur internet (vide : jamais ouverte)")
-	addressesURL := flag.String("addresses-url", addresses.DefaultServiceURL, "service d'adresses du projet, pour <nom>.pi-appliance.com (vide : pas de réservation)")
+	addressesURL := flag.String("addresses-url", strings.Join(addresses.ServiceURLs, ","), "tours de contrôle du projet (service d'adresses), pour <nom>.pi-appliance.com, séparées par des virgules, essayées dans l'ordre (vide : pas de réservation)")
 	upnpEnabled := flag.Bool("upnp", true, "ouverture des ports de la box par UPnP, avec l'accord de l'administrateur (false : à la main seulement)")
 	mailRelay := flag.Bool("mail-relay", true, "relais d'e-mails des services, sur l'adresse du Pi vue des conteneurs (false : aucun relais)")
 	showVersion := flag.Bool("version", false, "affiche la version et s'arrête")
@@ -199,7 +199,7 @@ func main() {
 	// DuckDNS est retiré (TODO-3.21) : son réglage, avec le jeton, est effacé à
 	// la mise à jour ; l'adresse <nom>.pi-appliance.com réservée est gardée.
 	if err := os.Remove(filepath.Join(*data, "duckdns.json")); err == nil {
-		log.Printf("réglage DuckDNS effacé : l'adresse sur internet est tenue par le service d'adresses")
+		log.Printf("réglage DuckDNS effacé : l'adresse sur internet est tenue par la tour de contrôle pi-appliance")
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		log.Printf("réglage DuckDNS : %v", err)
 	}
@@ -223,7 +223,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		address.URL = *addressesURL
+		address.URLs = addresses.SplitURLs(*addressesURL)
 		address.Logf = log.Printf
 		// Adresse réservée : domaine des services sur internet,
 		// <service>.<nom>.pi-appliance.com (TODO-5.10), à côté de leur

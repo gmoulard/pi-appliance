@@ -4116,7 +4116,7 @@ function shortDate(value) {
 }
 
 // Adresse <nom>.pi-appliance.com (spécification 7.1) : le Pi vérifie les règles
-// du nom, le service d'adresses du projet dit s'il est libre et le réserve.
+// du nom, la tour de contrôle pi-appliance dit s'il est libre et le réserve.
 const addressState = document.getElementById("addressState");
 const addressDetails = document.getElementById("addressDetails");
 const addressForm = document.getElementById("addressForm");
@@ -4142,7 +4142,7 @@ function showAddress(status) {
     return;
   }
   const state = status.error
-    ? t("Votre adresse est {0}, mais le dernier contact avec le service d'adresses a échoué : {1}", status.hostname, status.error)
+    ? t("Votre adresse est {0}, mais le dernier contact avec la tour de contrôle pi-appliance a échoué : {1}", status.hostname, status.error)
     : t("Votre adresse : {0}.", status.hostname);
   addressState.replaceChildren(element("span", undefined, `dot ${status.error ? "red" : "green"}`), element("span", state));
   const link = element("a", `https://${status.hostname}`);
@@ -4153,7 +4153,7 @@ function showAddress(status) {
   addressDetails.append(linkLine);
   if (status.ip) addressDetails.append(element("p", t("Elle mène à l'adresse IP de votre box, {0}.", status.ip), "meta"));
   const lastSync = shortDate(status.last_sync);
-  if (lastSync) addressDetails.append(element("p", t("Dernier contact avec le service d'adresses le {0}.", lastSync), "meta"));
+  if (lastSync) addressDetails.append(element("p", t("Dernier contact avec la tour de contrôle pi-appliance le {0}.", lastSync), "meta"));
 }
 
 // Console sur internet (spécification 8.3) : fermée par défaut, ouverte par un
@@ -4956,7 +4956,7 @@ async function wizardAppliance(version) {
 }
 
 // Adresse sur internet : domaine personnel ; <nom>.pi-appliance.com
-// seulement si le service d'adresses du projet répond (TODO-3.5).
+// seulement si la tour de contrôle pi-appliance répond (TODO-3.5).
 async function addressStep() {
   setStep("address");
   wizardHelp.textContent = t("Donnez au Pi une adresse sur internet, pour ouvrir vos services hors de la maison : une adresse en pi-appliance.com (gratuite) et, si vous en avez un, votre propre nom de domaine. Vous pourrez le faire plus tard dans « Adresse sur internet ».");

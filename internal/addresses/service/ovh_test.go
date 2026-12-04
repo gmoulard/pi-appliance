@@ -182,6 +182,11 @@ func TestOVHSetReplaceRemove(t *testing.T) {
 		t.Fatalf("après libération : %v", fake.records)
 	}
 
+	// Enregistrement déjà retiré par l'autre tour de contrôle (TODO-3.23) : pas d'erreur.
+	if err := ovh.deleteRecord(ctx, 9999); err != nil {
+		t.Fatalf("retrait déjà fait : %v", err)
+	}
+
 	// Mauvaises clés : refus d'OVH remonté.
 	ovh.Credentials.ApplicationSecret = "faux"
 	err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.1")

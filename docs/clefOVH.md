@@ -1,6 +1,6 @@
 # Clés de l'API OVH : ce qu'il faut faire
 
-Le workflow « OVH » ([`.github/workflows/ovh.yml`](https://github.com/gmoulard/pi-appliance/blob/main/.github/workflows/ovh.yml)) et le service d'adresses (TODO-3.20) écrivent dans la zone DNS `pi-appliance.com` chez OVH. Les clés actuelles sont valides, mais elles n'ont aucun droit sur la zone. Le workflow s'arrête donc avec :
+Le workflow « OVH » ([`.github/workflows/ovh.yml`](https://github.com/gmoulard/pi-appliance/blob/main/.github/workflows/ovh.yml)) et la tour de contrôle pi-appliance, service d'adresses du projet (TODO-3.20, TODO-3.23), écrivent dans la zone DNS `pi-appliance.com` chez OVH. Les clés actuelles sont valides, mais elles n'ont aucun droit sur la zone. Le workflow s'arrête donc avec :
 
 ```
 GET /domain/zone/pi-appliance.com : HTTP 403 "This call has not been granted"
@@ -54,7 +54,7 @@ Vous pouvez aussi simplement me dire « clés OVH faites » : je relance le work
 
 ## 4. Plus tard : le Pi du projet
 
-Quand le service d'adresses sera installé sur le Pi du projet (TODO-3.5), les mêmes clés y seront copiées dans `/etc/pi-appliance-addresses/ovh`, avec les droits 600, une ligne par clé :
+Quand la tour de contrôle pi-appliance sera installée sur ses deux Pi (TODO-3.5, TODO-3.23), les mêmes clés seront tapées sur chacun à l'installation (ou copiées dans `/etc/pi-appliance-addresses/ovh`, avec les droits 600, une ligne par clé, pour le programme lancé hors de Docker) :
 
 ```
 OVH_Application_key=...

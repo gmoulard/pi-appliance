@@ -12,8 +12,8 @@
 # See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
 x-pi-appliance:
-  name: Service d'adresses pi-appliance
-  description: Service du projet pi-appliance qui donne à chaque Pi son adresse <nom>.pi-appliance.com et la tient à jour chez OVH. Réservé au responsable du projet ; il s'installe sur un seul Pi, qui répond à pi-manager.pi-appliance.com. Il faut les trois clés de l'API OVH du projet.
+  name: Tour de contrôle pi-appliance
+  description: Service du projet pi-appliance qui donne à chaque Pi son adresse <nom>.pi-appliance.com et la tient à jour chez OVH. Réservé au responsable du projet ; il s'installe sur deux Pi qui se relaient, nommé pi-manager sur le premier (pi-manager.pi-appliance.com) et pi-manager2 sur le second (pi-manager2.pi-appliance.com). Il faut les trois clés de l'API OVH du projet, les mêmes sur les deux.
   icon: M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18
   category: Réseau
   tags: [reseau, administration]
@@ -27,7 +27,7 @@ x-pi-appliance:
   login: application
   access: public
   owners: [gmoulard@gmail.com]
-  hostname: pi-manager.pi-appliance.com
+  hostname: [pi-manager.pi-appliance.com, pi-manager2.pi-appliance.com]
   parameters:
     - name: OVH_APPLICATION_KEY
       label: Clé d'application OVH (OVH_Application_key)
@@ -37,9 +37,10 @@ x-pi-appliance:
       label: Clé client OVH (OVH_Consumer_Key)
 
 services:
-  # Service d'adresses (cmd/pi-appliance-addresses, spécification 7.1, 10.2),
+  # Tour de contrôle (cmd/pi-appliance-addresses, spécification 7.1, 10.2),
   # image construite par le workflow « pi-manager ». Traefik pose X-Real-IP,
-  # lu par le service pour ses limites par adresse ; il ne la garde pas.
+  # lu par le service pour ses limites par adresse ; il ne la garde pas. Le
+  # registre se recopie avec l'autre tour (TODO-3.23).
   adresses:
     image: ghcr.io/gmoulard/pi-appliance-addresses:0.2.15
     restart: unless-stopped

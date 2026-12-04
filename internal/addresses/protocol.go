@@ -20,7 +20,8 @@ import (
 	"time"
 )
 
-// Échanges entre la console et le service d'adresses du projet (spécification 10.2) :
+// Échanges entre la console et la tour de contrôle pi-appliance, service
+// d'adresses du projet (spécification 10.2) :
 //
 //	GET    /api/names/{name}  libre ou non (public, aussi pour le site)
 //	GET    /api/mine          adresse de l'appliance qui signe
@@ -30,8 +31,22 @@ import (
 //
 // Toutes les demandes sauf la première sont signées par la clé de l'appliance (Key.Sign).
 
-// DefaultServiceURL : service d'adresses du projet, sur le Pi du projet.
-const DefaultServiceURL = "https://pi-manager.pi-appliance.com"
+// ServiceURLs : les deux tours de contrôle du projet, sur deux Pi (TODO-3.23),
+// essayées dans l'ordre ; la console passe à la suivante quand l'une ne répond
+// pas. NE PAS retirer la première : les consoles 0.3.7 et avant ne connaissent
+// qu'elle.
+var ServiceURLs = []string{"https://pi-manager.pi-appliance.com", "https://pi-manager2.pi-appliance.com"}
+
+// SplitURLs : adresses séparées par des virgules, sans les vides.
+func SplitURLs(list string) []string {
+	var urls []string
+	for _, url := range strings.Split(list, ",") {
+		if url = strings.TrimSpace(url); url != "" {
+			urls = append(urls, url)
+		}
+	}
+	return urls
+}
 
 // Durées et limites (spécification 7.1, section 15).
 const (
