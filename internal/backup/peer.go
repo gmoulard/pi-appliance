@@ -119,9 +119,12 @@ type GuestPublic struct {
 // HostingStatus : l'accueil des sauvegardes de proches.
 type HostingStatus struct {
 	// Available : un disque de sauvegarde est branché pour les recevoir.
-	Available   bool          `json:"available"`
-	CodeExpires *time.Time    `json:"code_expires,omitempty"`
-	Guests      []GuestPublic `json:"guests"`
+	Available   bool       `json:"available"`
+	CodeExpires *time.Time `json:"code_expires,omitempty"`
+	// Address : adresse internet de ce Pi, à saisir avec le code sur le Pi du
+	// proche ; vide : ce Pi n'en a pas encore.
+	Address string        `json:"address,omitempty"`
+	Guests  []GuestPublic `json:"guests"`
 }
 
 // PeerGuest : le proche qui garde nos sauvegardes.
@@ -293,6 +296,11 @@ func (m *Manager) hostingStatus() HostingStatus {
 
 func (m *Manager) peerStatus(context.Context) *PeerStatus {
 	status := &PeerStatus{Available: m.PeerKey != nil, Hosting: m.hostingStatus()}
+	if m.Addresses != nil {
+		if hosts := m.Addresses(); len(hosts) > 0 {
+			status.Hosting.Address = hosts[0]
+		}
+	}
 	if peer, ok := m.peerSettings(); ok {
 		status.Peer = &PeerGuest{Address: peer.Address, QuotaMB: peer.QuotaMB}
 	}

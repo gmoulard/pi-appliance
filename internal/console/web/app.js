@@ -3052,6 +3052,7 @@ backupOnlineRemove.addEventListener("click", async () => {
 // sauvegardes de proches dans un espace réservé.
 const backupPeerBox = document.getElementById("backupPeerBox");
 const backupPeerState = document.getElementById("backupPeerState");
+const backupPeerTarget = document.getElementById("backupPeerTarget");
 const backupPeerForm = document.getElementById("backupPeer");
 const backupPeerRemove = document.getElementById("backupPeerRemove");
 const backupHostingState = document.getElementById("backupHostingState");
@@ -3064,14 +3065,20 @@ function showBackupPeer(peer) {
   if (backupPeerBox.hidden) return;
   backupPeerForm.hidden = Boolean(peer.peer);
   backupPeerRemove.hidden = !peer.peer;
-  backupPeerState.textContent = peer.peer
-    ? t("Envoyées aussi chez votre proche ({0}), espace réservé : {1}.", peer.peer.address.replace("https://", ""), sizeText(peer.peer.quota_mb))
+  const target = peer.peer ? peer.peer.address.replace("https://", "") : "";
+  backupPeerTarget.textContent = target ? ` — ${t("Pi de destination : {0}", target)}` : "";
+  backupPeerState.textContent = target
+    ? t("Envoyées aussi chez votre proche ({0}), espace réservé : {1}.", target, sizeText(peer.peer.quota_mb))
     : "";
   const hosting = peer.hosting;
   backupHostingForm.hidden = !hosting.available;
   backupHostingState.textContent = !hosting.available
     ? t("Branchez d'abord un disque de sauvegarde pour accueillir un proche.")
-    : hosting.code_expires && backupCode ? t("Code à saisir sur le Pi de votre proche, valable une heure : {0}", backupCode) : "";
+    : hosting.code_expires && backupCode
+      ? hosting.address
+        ? t("Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.", hosting.address, backupCode)
+        : t("Code à saisir sur le Pi de votre proche, valable une heure : {0}", backupCode) + " " + t("Ce Pi n'a pas encore d'adresse internet : réservez-en une dans « Adresse sur internet » pour que votre proche puisse le joindre.")
+      : "";
   backupGuests.replaceChildren(...hosting.guests.map((guest) => {
     const item = element("li");
     item.append(element("span", t("{0} : {1} utilisés sur {2}", guest.name, sizeText(guest.used_mb), sizeText(guest.quota_mb))));

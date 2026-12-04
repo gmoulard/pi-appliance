@@ -197,9 +197,12 @@ type Manager struct {
 	Hosted func() (string, error)
 	// PeerKey signe les demandes faites au pi-appliance qui accueille nos sauvegardes.
 	PeerKey PeerSigner
-	Now     func() time.Time
-	Logf    func(format string, args ...any)
-	Host    string
+	// Addresses : adresses internet de ce Pi, la première à saisir sur le Pi
+	// d'un proche qu'il accueille ; nil : aucune.
+	Addresses func() []string
+	Now       func() time.Time
+	Logf      func(format string, args ...any)
+	Host      string
 
 	mu       sync.Mutex // une opération à la fois
 	stateMu  sync.Mutex

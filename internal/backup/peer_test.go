@@ -190,3 +190,21 @@ func TestPeerPairingAndQuota(t *testing.T) {
 		t.Fatalf("arrêt de l'envoi : %v", err)
 	}
 }
+
+// Le Pi qui accueille donne son adresse internet, à saisir avec le code ; le
+// Pi jumelé donne l'adresse de son Pi de destination.
+func TestPeerStatusAddresses(t *testing.T) {
+	p := newPeerFixture(t)
+	ctx := context.Background()
+	if status := p.host.peerStatus(ctx); status.Hosting.Address != "" {
+		t.Fatalf("sans adresse : %q", status.Hosting.Address)
+	}
+	p.host.Addresses = func() []string { return []string{"issy.moulard.org", "issy.pi-appliance.com"} }
+	if status := p.host.peerStatus(ctx); status.Hosting.Address != "issy.moulard.org" {
+		t.Fatalf("adresse du Pi qui accueille : %q", status.Hosting.Address)
+	}
+	p.pair(t, 1024)
+	if status := p.peerStatus(ctx); status.Peer == nil || status.Peer.Address != p.server.URL {
+		t.Fatalf("Pi de destination : %+v", status.Peer)
+	}
+}

@@ -363,6 +363,9 @@ func Handler(config Config) http.Handler {
 	c.deviceRoutes(mux)
 	c.homeRelayRoutes(mux)
 	if c.Backups != nil {
+		if c.Backups.Addresses == nil {
+			c.Backups.Addresses = c.internetHosts
+		}
 		c.Backups.Routes(mux, BasePath, c.adminOnly)
 	}
 	if c.Updates != nil {
