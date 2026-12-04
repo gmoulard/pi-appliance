@@ -19,9 +19,12 @@
 package diagnostic
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -90,13 +93,51 @@ func (c *Client) Status(ctx context.Context) (Status, error) {
 	return status, nil
 }
 
-// Logs rend les journaux, secrets masqués par diagnostic.sh.
-func (c *Client) Logs(ctx context.Context) ([]byte, error) {
+// LogKinds : sortes de journaux de diagnostic.sh logs (TODO-2.102), dans
+// l'ordre de l'archive.
+var LogKinds = []string{"pi-appliance", "system", "boots", "services", "scripts", "settings"}
+
+// Periods : périodes des journaux (dernière heure, dernier jour, tout).
+var Periods = []string{"hour", "day", "all"}
+
+// Logs rend des journaux d'une sorte (LogKinds) sur une période (Periods),
+// secrets et adresses e-mail masqués par diagnostic.sh.
+func (c *Client) Logs(ctx context.Context, kind, period string) ([]byte, error) {
+	if !slices.Contains(LogKinds, kind) || !slices.Contains(Periods, period) {
+		return nil, fmt.Errorf("diagnostic.sh logs : sorte %q ou période %q inconnue", kind, period)
+	}
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	out, err := c.Runner.Run(ctx, nil, "logs")
+	out, err := c.Runner.Run(ctx, nil, "logs", kind, period)
 	if err != nil {
-		return nil, fmt.Errorf("diagnostic.sh logs : %w", err)
+		return nil, fmt.Errorf("diagnostic.sh logs %s : %w", kind, err)
 	}
 	return out, nil
+}
+
+// Archive rend un .zip de toutes les sortes de journaux sur une période, un
+// fichier texte par sorte ; une sorte illisible y laisse un fichier qui le dit.
+func (c *Client) Archive(ctx context.Context, period string, now time.Time) ([]byte, error) {
+	if !slices.Contains(Periods, period) {
+		return nil, fmt.Errorf("diagnostic.sh logs : période %q inconnue", period)
+	}
+	var b bytes.Buffer
+	archive := zip.NewWriter(&b)
+	for _, kind := range LogKinds {
+		out, err := c.Logs(ctx, kind, period)
+		if err != nil {
+			out = []byte("Ces journaux n'ont pas pu être lus : " + err.Error() + "\n")
+		}
+		file, err := archive.CreateHeader(&zip.FileHeader{Name: kind + ".txt", Method: zip.Deflate, Modified: now})
+		if err != nil {
+			return nil, err
+		}
+		if _, err := file.Write(out); err != nil {
+			return nil, err
+		}
+	}
+	if err := archive.Close(); err != nil {
+		return nil, err
+	}
+	return b.Bytes(), nil
 }

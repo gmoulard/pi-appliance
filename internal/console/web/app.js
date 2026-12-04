@@ -6883,11 +6883,56 @@ async function showDiagnostic() {
 
 document.getElementById("diagnosticRefresh").addEventListener("click", () => showDiagnostic());
 
-diagnosticDownload.addEventListener("click", async () => {
-  diagnosticDownload.disabled = true;
+// Journaux au choix (TODO-2.102) : la sorte et la période choisies, le
+// fichier est préparé et sa taille dite avant le téléchargement.
+const diagnosticKind = document.getElementById("diagnosticKind");
+const diagnosticPeriod = document.getElementById("diagnosticPeriod");
+const diagnosticPrepare = document.getElementById("diagnosticPrepare");
+const diagnosticSize = document.getElementById("diagnosticSize");
+
+function diagnosticLogsURL(prepare) {
+  const query = new URLSearchParams({ kind: diagnosticKind.value, period: diagnosticPeriod.value });
+  if (prepare) query.set("prepare", "1");
+  return `api/diagnostic/logs?${query}`;
+}
+
+function bytesText(bytes) {
+  return bytes < 1048576 ? t("{0} ko", Math.max(1, Math.round(bytes / 1024))) : sizeText(bytes / 1048576);
+}
+
+function diagnosticReset() {
+  diagnosticDownload.hidden = true;
+  diagnosticSize.hidden = true;
+}
+diagnosticKind.addEventListener("change", diagnosticReset);
+diagnosticPeriod.addEventListener("change", diagnosticReset);
+
+diagnosticPrepare.addEventListener("click", async () => {
+  diagnosticPrepare.disabled = true;
+  diagnosticReset();
   showMessage([t("Préparation des journaux… Cela peut prendre une minute.")], "info");
   try {
-    const response = await fetch("api/diagnostic/logs");
+    const response = await fetch(diagnosticLogsURL(true));
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(body.error || t("Erreur {0}", response.status));
+    }
+    diagnosticSize.textContent = t("Fichier prêt : {0} ({1}).", body.name, bytesText(body.bytes));
+    diagnosticSize.hidden = false;
+    diagnosticDownload.textContent = t("Télécharger ({0})", bytesText(body.bytes));
+    diagnosticDownload.hidden = false;
+    hideMessages();
+  } catch (error) {
+    showMessage([error.message], "error");
+  } finally {
+    diagnosticPrepare.disabled = false;
+  }
+});
+
+diagnosticDownload.addEventListener("click", async () => {
+  diagnosticDownload.disabled = true;
+  try {
+    const response = await fetch(diagnosticLogsURL(false));
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       throw new Error(body.error || t("Erreur {0}", response.status));
@@ -6900,7 +6945,6 @@ diagnosticDownload.addEventListener("click", async () => {
     link.click();
     link.remove();
     URL.revokeObjectURL(link.href);
-    hideMessages();
   } catch (error) {
     showMessage([error.message], "error");
   } finally {

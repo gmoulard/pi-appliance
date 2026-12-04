@@ -273,7 +273,8 @@ type Config struct {
 
 type console struct {
 	Config
-	restoring atomic.Bool
+	restoring      atomic.Bool
+	diagnosticFile diagnosticFile
 }
 
 func Handler(config Config) http.Handler {

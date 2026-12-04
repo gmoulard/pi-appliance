@@ -14,7 +14,11 @@
 package console
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -30,7 +34,10 @@ type diagnosticRunner struct{}
 
 func (diagnosticRunner) Run(ctx context.Context, stdin []byte, args ...string) ([]byte, error) {
 	if args[0] == "logs" {
-		return []byte("journaux masqués\n"), nil
+		if args[1] == "settings" {
+			return nil, errors.New("code 1")
+		}
+		return []byte("journaux masqués " + strings.Join(args[1:], " ") + "\n"), nil
 	}
 	return []byte(`{"units":[{"id":"traefik","unit":"pi-appliance-traefik.service","state":"failed","restarts":3}],"traefik":{"container":"restarting","restarts":7,"https":false},"errors":[],"failed":[],"undervoltage":{"thisBoot":1,"previousBoot":null}}`), nil
 }
@@ -67,7 +74,7 @@ func TestDiagnosticNeedsAdminOrFile(t *testing.T) {
 		t.Fatalf("administrateur : code %d, %+v", response.Code, report)
 	}
 	logs := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs", "", "", cookie)
-	if logs.Code != http.StatusOK || logs.Body.String() != "journaux masqués\n" || !strings.HasPrefix(logs.Header().Get("Content-Disposition"), `attachment; filename="pi-appliance-diagnostic-`) {
+	if logs.Code != http.StatusOK || logs.Body.String() != "journaux masqués pi-appliance all\n" || !strings.HasPrefix(logs.Header().Get("Content-Disposition"), `attachment; filename="pi-appliance-diagnostic-pi-appliance-all-`) {
 		t.Fatalf("journaux : code %d, %q, %s", logs.Code, logs.Body.String(), logs.Header().Get("Content-Disposition"))
 	}
 
@@ -158,5 +165,54 @@ func TestRescueHandler(t *testing.T) {
 	recorder.ServeHTTP(httptest.NewRecorder(), request)
 	if forwarded != "" {
 		t.Fatalf("en-têtes du client transmis à la console : %q", forwarded)
+	}
+}
+
+// Journaux au choix (TODO-2.102) : sorte et période, taille annoncée avant
+// le téléchargement, archive .zip de tout.
+func TestDiagnosticLogChoices(t *testing.T) {
+	f, _ := diagnosticFixture(t)
+	cookie := f.admin(t)
+	if response := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs?kind=autre", "", "", cookie); response.Code != http.StatusBadRequest {
+		t.Fatalf("sorte inconnue : code %d", response.Code)
+	}
+	if response := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs?kind=system&period=semaine", "", "", cookie); response.Code != http.StatusBadRequest {
+		t.Fatalf("période inconnue : code %d", response.Code)
+	}
+	response := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs?kind=system&period=day&prepare=1", "", "", cookie)
+	prepared := decode[struct {
+		Name  string `json:"name"`
+		Bytes int    `json:"bytes"`
+	}](t, response)
+	if response.Code != http.StatusOK || prepared.Bytes != len("journaux masqués system day\n") || !strings.HasPrefix(prepared.Name, "pi-appliance-diagnostic-system-day-") {
+		t.Fatalf("préparation : code %d, %+v", response.Code, prepared)
+	}
+	logs := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs?kind=system&period=day", "", "", cookie)
+	if logs.Code != http.StatusOK || logs.Body.String() != "journaux masqués system day\n" || !strings.Contains(logs.Header().Get("Content-Disposition"), prepared.Name) {
+		t.Fatalf("téléchargement : code %d, %q", logs.Code, logs.Body.String())
+	}
+	if response := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs?kind=settings&period=day", "", "", cookie); response.Code != http.StatusInternalServerError {
+		t.Fatalf("journaux illisibles : code %d", response.Code)
+	}
+	archive := f.do(http.MethodGet, "/pi-appliance/api/diagnostic/logs?kind=all&period=hour", "", "", cookie)
+	if archive.Code != http.StatusOK || archive.Header().Get("Content-Type") != "application/zip" || !strings.Contains(archive.Header().Get("Content-Disposition"), ".zip") {
+		t.Fatalf("archive : code %d, %s", archive.Code, archive.Header().Get("Content-Type"))
+	}
+	reader, err := zip.NewReader(bytes.NewReader(archive.Body.Bytes()), int64(archive.Body.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{}
+	for _, file := range reader.File {
+		r, err := file.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, _ := io.ReadAll(r)
+		r.Close()
+		files[file.Name] = string(data)
+	}
+	if len(files) != len(diagnostic.LogKinds) || files["services.txt"] != "journaux masqués services hour\n" || !strings.Contains(files["settings.txt"], "n'ont pas pu être lus") {
+		t.Fatalf("contenu de l'archive : %v", files)
 	}
 }

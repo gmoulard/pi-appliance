@@ -59,8 +59,11 @@ func TestStatus(t *testing.T) {
 		t.Fatal("réponse illisible acceptée")
 	}
 	runner.err = errors.New("code 1")
-	if _, err := (&Client{Runner: runner}).Logs(context.Background()); err == nil || !strings.Contains(err.Error(), "diagnostic.sh logs") {
+	if _, err := (&Client{Runner: runner}).Logs(context.Background(), "system", "day"); err == nil || !strings.Contains(err.Error(), "diagnostic.sh logs system") {
 		t.Fatalf("échec des journaux : %v", err)
+	}
+	if _, err := (&Client{Runner: runner}).Logs(context.Background(), "../etc", "day"); err == nil || !strings.Contains(err.Error(), "inconnue") {
+		t.Fatalf("sorte inconnue : %v", err)
 	}
 }
 

@@ -14,11 +14,14 @@
 package console
 
 import (
+	"cmp"
 	"fmt"
 	"log"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gmoulard/pi-appliance/internal/auth"
@@ -86,20 +89,73 @@ func (c *console) diagnosticStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, report)
 }
 
+// diagnosticFile : le dernier fichier de journaux préparé, gardé quelques
+// minutes pour que le téléchargement suive l'annonce de sa taille sans tout
+// relire (un seul fichier gardé : la mémoire du Pi reste petite).
+type diagnosticFile struct {
+	mu   sync.Mutex
+	key  string
+	name string
+	data []byte
+	at   time.Time
+}
+
+const diagnosticFileKept = 10 * time.Minute
+
+// diagnosticLogs : GET api/diagnostic/logs?kind=<sorte>&period=<période>
+// (TODO-2.102) ; kind : une sorte de diagnostic.LogKinds (pi-appliance par
+// défaut), ou all (archive .zip de toutes) ; period : hour, day, all (par
+// défaut). Avec prepare=1, le fichier est préparé et sa taille rendue en
+// JSON ({name, bytes}) ; sans, le fichier préparé il y a moins de 10 minutes
+// est envoyé, sinon un nouveau.
 func (c *console) diagnosticLogs(w http.ResponseWriter, r *http.Request) {
 	if _, ok := c.diagnosticAllowed(w, r); !ok {
 		return
 	}
-	logs, err := c.Diagnostic.Logs(r.Context())
-	if err != nil {
-		log.Printf("diagnostic : %v", err)
-		writeError(w, http.StatusInternalServerError, "Les journaux du Pi n'ont pas pu être lus.")
+	query := r.URL.Query()
+	kind, period := cmp.Or(query.Get("kind"), "pi-appliance"), cmp.Or(query.Get("period"), "all")
+	if (kind != "all" && !slices.Contains(diagnostic.LogKinds, kind)) || !slices.Contains(diagnostic.Periods, period) {
+		writeError(w, http.StatusBadRequest, "Choix de journaux inconnu.")
 		return
 	}
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	key := kind + "/" + period
+	prepare := query.Get("prepare") == "1"
+	file := &c.diagnosticFile
+	file.mu.Lock()
+	name, data := file.name, file.data
+	fresh := file.key == key && time.Since(file.at) < diagnosticFileKept
+	file.mu.Unlock()
+	if prepare || !fresh {
+		now := time.Now().UTC()
+		var err error
+		if kind == "all" {
+			data, err = c.Diagnostic.Archive(r.Context(), period, now)
+			name = fmt.Sprintf("pi-appliance-diagnostic-%s-%s.zip", period, now.Format("20060102-1504"))
+		} else {
+			data, err = c.Diagnostic.Logs(r.Context(), kind, period)
+			name = fmt.Sprintf("pi-appliance-diagnostic-%s-%s-%s.txt", kind, period, now.Format("20060102-1504"))
+		}
+		if err != nil {
+			log.Printf("diagnostic : %v", err)
+			writeError(w, http.StatusInternalServerError, "Les journaux du Pi n'ont pas pu être lus.")
+			return
+		}
+		file.mu.Lock()
+		file.key, file.name, file.data, file.at = key, name, data, time.Now()
+		file.mu.Unlock()
+	}
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="pi-appliance-diagnostic-%s.txt"`, time.Now().UTC().Format("20060102-1504")))
-	w.Write(logs)
+	if prepare {
+		writeJSON(w, http.StatusOK, map[string]any{"name": name, "bytes": len(data)})
+		return
+	}
+	if kind == "all" {
+		w.Header().Set("Content-Type", "application/zip")
+	} else {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, name))
+	w.Write(data)
 }
 
 // La page ouverte par le fichier se referme avant la fin des 24 heures.

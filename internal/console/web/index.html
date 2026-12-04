@@ -85,8 +85,25 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <h3>Dernières erreurs</h3>
 <p id="diagnosticNoErrors" class="empty" hidden>Aucune erreur depuis le démarrage du Pi.</p>
 <pre id="diagnosticErrors" class="diagnostic-errors" hidden></pre>
+<h3>Journaux à télécharger</h3>
+<label>Journaux<select id="diagnosticKind">
+<option value="pi-appliance">Programmes de pi-appliance (conseillé)</option>
+<option value="system">Tout le système, connexions SSH comprises</option>
+<option value="boots">Démarrages précédents du Pi</option>
+<option value="services">Chaque service installé</option>
+<option value="scripts">Mises à jour, SSH, Cockpit et réseau</option>
+<option value="settings">Réglages lus, sans mot de passe</option>
+<option value="all">Tout, dans un fichier .zip</option>
+</select></label>
+<label>Période<select id="diagnosticPeriod">
+<option value="hour">La dernière heure</option>
+<option value="day">Le dernier jour</option>
+<option value="all" selected>Tout ce que le Pi a gardé</option>
+</select></label>
+<p id="diagnosticSize" class="state" aria-live="polite" hidden></p>
 <div class="controls">
-<button id="diagnosticDownload" type="button">Télécharger les journaux</button>
+<button id="diagnosticPrepare" type="button">Préparer le fichier</button>
+<button id="diagnosticDownload" type="button" hidden>Télécharger</button>
 <button id="diagnosticRefresh" class="secondary" type="button">Actualiser</button>
 <button id="diagnosticClose" class="secondary" type="button" hidden>Fermer l'accès sans compte</button>
 </div>

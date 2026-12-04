@@ -344,7 +344,7 @@ Mot de passe perdu : déposez d'abord le fichier `reset` (ci-dessus) ; tant que 
 
 ## Diagnostic du Pi sans écran {#diagnostic}
 
-Si un service ou la console se comporte mal, ouvrez `https://<adresse du Pi>/pi-appliance/diagnostic` (lien « Diagnostic du Pi » dans « Mon Pi »), connecté avec un compte administrateur. La page dit si chaque programme du Pi est en marche, si l'alimentation a été trop faible, la place sur la carte SD et les dernières erreurs. **Télécharger les journaux** crée un fichier texte à envoyer à la personne qui vous aide : les mots de passe et les adresses e-mail y sont masqués.
+Si un service ou la console se comporte mal, ouvrez `https://<adresse du Pi>/pi-appliance/diagnostic` (lien « Diagnostic du Pi » dans « Mon Pi »), connecté avec un compte administrateur. La page dit si chaque programme du Pi est en marche, si l'alimentation a été trop faible, la place sur la carte SD et les dernières erreurs. Sous « Journaux à télécharger », choisissez quoi (en cas de doute, « Programmes de pi-appliance », ou « Tout, dans un fichier .zip » si la personne qui vous aide le demande) et la période, touchez **Préparer le fichier** : la page dit sa taille, puis **Télécharger** l'enregistre. Envoyez-le à la personne qui vous aide : les mots de passe et les adresses e-mail y sont masqués.
 
 Sans compte administrateur (mot de passe perdu, compte pas encore créé) : déposez sur la partition `bootfs` de la carte SD un fichier vide nommé exactement **`diagnostic`**, comme le fichier `reset` (voir ci-dessus), puis remettez la carte et rebranchez le Pi. La page s'ouvre alors sans compte, depuis la maison, pendant 24 heures ; le bouton « Fermer l'accès sans compte » la referme plus tôt.
 
