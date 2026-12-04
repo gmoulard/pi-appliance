@@ -16,38 +16,35 @@
 // écoute sur l'adresse du Pi vue des conteneurs (pont Docker, extra_hosts
 // « pi-appliance-mail:host-gateway ») ; il reconnaît le service expéditeur
 // par l'adresse de son conteneur sur le réseau pi-appliance, refuse ceux dont
-// l'administrateur n'a pas ouvert le relais, et renvoie chaque message, en
-// texte seul, par le SMTP réglé dans la console (mail.SMTP.SendService).
+// l'administrateur n'a pas ouvert le relais, et renvoie chaque message tel
+// quel (texte, HTML, images jointes : TODO-2.100), sous l'adresse de
+// l'administrateur, par le SMTP réglé dans la console (mail.SMTP.SendService).
 //
 // NE PAS écouter sur toutes les adresses du Pi : le relais serait joignable
-// depuis la maison. NE PAS renvoyer les pièces jointes ni le HTML : seul le
-// texte part, sous l'adresse de l'administrateur.
+// depuis la maison.
 package relay
 
 import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/base64"
 	"errors"
 	"fmt"
-	"io"
 	"log"
-	"mime"
-	"mime/multipart"
-	"mime/quotedprintable"
 	"net"
 	"net/mail"
+	"strconv"
 	"strings"
 	"time"
+
+	pimail "github.com/gmoulard/pi-appliance/internal/mail"
 )
 
 const (
-	// MaxMessage : taille d'un message reçu, en octets.
-	MaxMessage = 1 << 20
+	// MaxMessage : taille d'un message reçu, en octets, images comprises.
+	MaxMessage = pimail.MaxServiceMessage
 	// MaxRecipients : destinataires par message.
 	MaxRecipients = 20
-	maxBody       = 20000
 	timeout       = 2 * time.Minute
 )
 
@@ -59,7 +56,7 @@ type Services interface {
 
 // Sender : envoi par le SMTP de la console.
 type Sender interface {
-	SendService(service, to, subject, body string) error
+	SendService(service, to string, message []byte) error
 }
 
 // Server : le relais.
@@ -163,12 +160,18 @@ func (s *Server) handle(conn net.Conn) {
 		}
 		verb, arg, _ := strings.Cut(line, " ")
 		switch strings.ToUpper(verb) {
-		case "HELO", "EHLO":
+		case "HELO":
 			ses.reply(250, "pi-appliance")
+		case "EHLO":
+			fmt.Fprintf(conn, "250-pi-appliance\r\n250-8BITMIME\r\n250 SIZE %d\r\n", MaxMessage)
 		case "MAIL":
 			address, ok := pathArg(arg, "FROM:")
 			if !ok {
 				ses.reply(501, "MAIL FROM:<adresse> attendu")
+				continue
+			}
+			if size, ok := sizeParam(arg); ok && size > MaxMessage {
+				ses.reply(552, tooBigText)
 				continue
 			}
 			ses.from, ses.to = address, nil
@@ -194,7 +197,7 @@ func (s *Server) handle(conn net.Conn) {
 			data, err := readData(ses.r)
 			if err != nil {
 				if errors.Is(err, errTooBig) {
-					ses.reply(552, "message trop gros")
+					ses.reply(552, tooBigText)
 					continue
 				}
 				return
@@ -218,13 +221,15 @@ func (s *Server) handle(conn net.Conn) {
 
 // deliver renvoie le message à chaque destinataire.
 func (s *Server) deliver(ses *session, data []byte) (int, string) {
-	subject, body, err := parseMessage(data)
-	if err != nil {
-		return 554, "message illisible : " + err.Error()
+	if _, err := mail.ReadMessage(bytes.NewReader(data)); err != nil {
+		return 554, "message illisible : " + oneLine(err.Error())
 	}
 	for _, to := range ses.to {
-		if err := s.Sender.SendService(ses.service, to, subject, body); err != nil {
+		if err := s.Sender.SendService(ses.service, to, data); err != nil {
 			s.logf("relais d'e-mails : %s vers %s : %v", ses.service, to, err)
+			if errors.Is(err, pimail.ErrInvalid) {
+				return 554, "message refuse : " + oneLine(err.Error())
+			}
 			return 451, "envoi impossible pour le moment : " + oneLine(err.Error())
 		}
 	}
@@ -237,6 +242,9 @@ func oneLine(text string) string {
 }
 
 var errTooBig = errors.New("message trop gros")
+
+// tooBigText : réponse à un message trop gros, lisible dans le journal du service.
+var tooBigText = fmt.Sprintf("message trop gros : %d Mo au plus, images comprises", MaxMessage>>20)
 
 func readLine(r *bufio.Reader) (string, error) {
 	line, err := r.ReadString('\n')
@@ -294,88 +302,13 @@ func pathArg(arg, prefix string) (string, bool) {
 	return rest[1:end], true
 }
 
-// parseMessage : sujet et texte d'un message (text/plain, ou sa partie
-// text/plain s'il est en plusieurs parties).
-func parseMessage(data []byte) (string, string, error) {
-	msg, err := mail.ReadMessage(bytes.NewReader(data))
-	if err != nil {
-		return "", "", err
-	}
-	decoder := new(mime.WordDecoder)
-	subject, err := decoder.DecodeHeader(msg.Header.Get("Subject"))
-	if err != nil {
-		subject = msg.Header.Get("Subject")
-	}
-	subject = strings.TrimSpace(oneLine(subject))
-	if subject == "" {
-		subject = "(sans sujet)"
-	}
-	if len(subject) > 200 {
-		subject = subject[:200]
-	}
-	body, err := textPart(msg.Header.Get("Content-Type"), msg.Header.Get("Content-Transfer-Encoding"), msg.Body, 0)
-	if err != nil {
-		return "", "", err
-	}
-	body = strings.ReplaceAll(strings.ReplaceAll(body, "\r\n", "\n"), "\r", "\n")
-	if strings.TrimSpace(body) == "" {
-		return "", "", errors.New("aucun texte")
-	}
-	if len(body) > maxBody {
-		body = body[:maxBody] + "\n[…]\n"
-	}
-	return subject, body, nil
-}
-
-func textPart(contentType, encoding string, body io.Reader, depth int) (string, error) {
-	if contentType == "" {
-		contentType = "text/plain"
-	}
-	media, params, err := mime.ParseMediaType(contentType)
-	if err != nil {
-		return "", err
-	}
-	if strings.HasPrefix(media, "multipart/") && depth < 3 {
-		reader := multipart.NewReader(body, params["boundary"])
-		for {
-			part, err := reader.NextPart()
-			if err != nil {
-				return "", errors.New("aucune partie en texte")
-			}
-			if text, err := textPart(part.Header.Get("Content-Type"), part.Header.Get("Content-Transfer-Encoding"), part, depth+1); err == nil {
-				return text, nil
-			}
+// sizeParam : paramètre ESMTP « SIZE=<octets> » de MAIL FROM.
+func sizeParam(arg string) (int, bool) {
+	for _, field := range strings.Fields(arg) {
+		if len(field) > 5 && strings.EqualFold(field[:5], "SIZE=") {
+			size, err := strconv.Atoi(field[5:])
+			return size, err == nil
 		}
 	}
-	if media != "text/plain" {
-		return "", errors.New("seul le texte est accepté")
-	}
-	switch strings.ToLower(strings.TrimSpace(encoding)) {
-	case "quoted-printable":
-		body = quotedprintable.NewReader(body)
-	case "base64":
-		body = base64.NewDecoder(base64.StdEncoding, newlineStripper{body})
-	}
-	data, err := io.ReadAll(io.LimitReader(body, MaxMessage))
-	if err != nil {
-		return "", err
-	}
-	if charset := strings.ToLower(params["charset"]); charset != "" && charset != "utf-8" && charset != "us-ascii" {
-		return "", fmt.Errorf("jeu de caractères %s : seul utf-8 est accepté", charset)
-	}
-	return string(data), nil
-}
-
-// newlineStripper retire les retours à la ligne d'un texte en base64.
-type newlineStripper struct{ r io.Reader }
-
-func (n newlineStripper) Read(p []byte) (int, error) {
-	count, err := n.r.Read(p)
-	out := p[:0]
-	for _, c := range p[:count] {
-		if c != '\r' && c != '\n' {
-			out = append(out, c)
-		}
-	}
-	return len(out), err
+	return 0, false
 }

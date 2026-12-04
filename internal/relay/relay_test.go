@@ -33,17 +33,17 @@ func (f fakeServices) ServiceByIP(_ context.Context, ip string) (string, error) 
 
 func (f fakeServices) MailAllowed(name string) (string, bool) { return name, f.allowed }
 
-type sent struct{ service, to, subject, body string }
+type sent struct{ service, to, message string }
 
 type fakeSender struct {
 	mu   sync.Mutex
 	sent []sent
 }
 
-func (f *fakeSender) SendService(service, to, subject, body string) error {
+func (f *fakeSender) SendService(service, to string, message []byte) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.sent = append(f.sent, sent{service, to, subject, body})
+	f.sent = append(f.sent, sent{service, to, string(message)})
 	return nil
 }
 
@@ -70,7 +70,7 @@ func TestRelay(t *testing.T) {
 		t.Fatalf("envoyés : %+v", sender.sent)
 	}
 	got := sender.sent[0]
-	if got.service != "nautilink" || got.to != "a@exemple.org" || got.subject != "Alerte SOS é" || !strings.Contains(got.body, "Bonjour é\n.point en début") {
+	if got.service != "nautilink" || got.to != "a@exemple.org" || got.message != message || !strings.Contains(got.message, "\r\n.point en d=C3=A9but\r\n") {
 		t.Fatalf("message : %+v", got)
 	}
 }
@@ -83,13 +83,52 @@ func TestRelayRefused(t *testing.T) {
 	}
 }
 
-func TestParseMultipart(t *testing.T) {
-	data := "Subject: Essai\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=xx\r\n\r\n--xx\r\nContent-Type: text/html\r\n\r\n<p>html</p>\r\n--xx\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\nVGV4dGUg\r\nc2V1bA==\r\n--xx--\r\n"
-	subject, body, err := parseMessage([]byte(data))
-	if err != nil || subject != "Essai" || body != "Texte seul" {
-		t.Fatalf("%q %q %v", subject, body, err)
+// Message mis en page (TODO-2.100) : texte, HTML et logo joint passent tels
+// quels, sans être réécrits.
+func TestRelayMultipart(t *testing.T) {
+	addr, sender := start(t, true)
+	message := "From: NautiLink <noreply@nautilink.local>\r\nTo: a@exemple.org\r\nSubject: Alerte\r\nMIME-Version: 1.0\r\n" +
+		"Content-Type: multipart/alternative; boundary=xx\r\n\r\n" +
+		"--xx\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nTexte\r\n" +
+		"--xx\r\nContent-Type: multipart/related; boundary=yy\r\n\r\n" +
+		"--yy\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p style=\"color:#c00\"><img src=\"cid:logo\">HTML</p>\r\n" +
+		"--yy\r\nContent-Type: image/png\r\nContent-ID: <logo>\r\nContent-Transfer-Encoding: base64\r\n\r\niVBORw0KGgo=\r\n--yy--\r\n" +
+		"--xx--\r\n"
+	if err := smtp.SendMail(addr, nil, "noreply@nautilink.local", []string{"a@exemple.org"}, []byte(message)); err != nil {
+		t.Fatal(err)
 	}
-	if _, _, err := parseMessage([]byte("Content-Type: text/html\r\n\r\n<p>x</p>\r\n")); err == nil {
-		t.Fatal("HTML seul accepté")
+	if len(sender.sent) != 1 || sender.sent[0].message != message {
+		t.Fatalf("message changé : %+v", sender.sent)
+	}
+}
+
+func TestRelayTooBig(t *testing.T) {
+	addr, sender := start(t, true)
+	client, err := smtp.Dial(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	if ok, size := client.Extension("SIZE"); !ok || size != "10485760" {
+		t.Fatalf("SIZE annoncé : %v %q", ok, size)
+	}
+	if err := client.Mail("x@y.z"); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.Rcpt("a@exemple.org"); err != nil {
+		t.Fatal(err)
+	}
+	writer, err := client.Data()
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := strings.Repeat("A", 998) + "\r\n"
+	writer.Write([]byte("Subject: gros\r\n\r\n"))
+	for written := 0; written <= MaxMessage; written += len(line) {
+		writer.Write([]byte(line))
+	}
+	err = writer.Close()
+	if err == nil || !strings.Contains(err.Error(), "552") || !strings.Contains(err.Error(), "10 Mo au plus") || len(sender.sent) != 0 {
+		t.Fatalf("message trop gros : %v", err)
 	}
 }

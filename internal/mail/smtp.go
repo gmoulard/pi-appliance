@@ -306,14 +306,36 @@ func (s *SMTP) Send(m Message) error {
 	return s.send("", "pi-appliance", m)
 }
 
-// SendService envoie l'e-mail d'un service du Pi (relais, TODO-2.74) : il part
-// de l'adresse réglée, sous le nom « <service> (pi-appliance) », avec la même
-// limite par heure que les autres e-mails du Pi.
-func (s *SMTP) SendService(service, to, subject, body string) error {
+// SendService envoie l'e-mail d'un service du Pi (relais, TODO-2.74) tel que
+// le service l'a écrit (texte, HTML, images : TODO-2.100), à l'expéditeur
+// près : il part de l'adresse réglée, sous le nom « <service> (pi-appliance) »
+// (ServiceMessage), avec la limite du service ou la limite commune.
+func (s *SMTP) SendService(service, to string, message []byte) error {
 	if !serviceNamePattern.MatchString(service) {
 		return fmt.Errorf("%w : nom du service", ErrInvalid)
 	}
-	return s.send(service, service+" (pi-appliance)", Message{Kind: KindService, To: to, Subject: subject, Body: body})
+	s.mu.Lock()
+	if s.settings == nil {
+		s.mu.Unlock()
+		return ErrNotConfigured
+	}
+	settings := *s.settings
+	s.mu.Unlock()
+	if err := checkRecipient(to); err != nil {
+		return err
+	}
+	if len(message) > MaxServiceMessage {
+		return fmt.Errorf("%w : message trop gros", ErrInvalid)
+	}
+	now, err := s.reserve(service)
+	if err != nil {
+		return err
+	}
+	data, err := ServiceMessage(service+" (pi-appliance) <"+settings.From+">", message, now)
+	if err != nil {
+		return err
+	}
+	return s.deliver(settings, to, data)
 }
 
 var serviceNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
@@ -344,7 +366,25 @@ func recent(sent []time.Time, now time.Time, window time.Duration) []time.Time {
 // sendWith envoie un message avec un réglage donné, dans la limite du service
 // (serviceLimits) ou, sinon, la limite commune par heure.
 func (s *SMTP) sendWith(settings SMTPSettings, service, sender string, m Message) error {
+	now, err := s.reserve(service)
+	if err != nil {
+		return err
+	}
+	if err := checkRecipient(m.To); err != nil {
+		return err
+	}
+	message, err := Compose(sender+" <"+settings.From+">", m, now)
+	if err != nil {
+		return err
+	}
+	return s.deliver(settings, m.To, message)
+}
+
+// reserve compte un envoi dans la limite du service (serviceLimits) ou, sinon,
+// dans la limite commune par heure ; rend l'heure de l'envoi.
+func (s *SMTP) reserve(service string) (time.Time, error) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	now := s.now()
 	if limit, ok := serviceLimits[service]; ok {
 		if s.sentService == nil {
@@ -353,28 +393,25 @@ func (s *SMTP) sendWith(settings SMTPSettings, service, sender string, m Message
 		kept := recent(s.sentService[service], now, limit.window)
 		if len(kept) >= limit.max {
 			s.sentService[service] = kept
-			s.mu.Unlock()
-			return ErrTooMany
+			return now, ErrTooMany
 		}
 		s.sentService[service] = append(kept, now)
-	} else {
-		s.sent = recent(s.sent, now, time.Hour)
-		if len(s.sent) >= smtpPerHour {
-			s.mu.Unlock()
-			return ErrTooMany
-		}
-		s.sent = append(s.sent, now)
+		return now, nil
 	}
-	s.mu.Unlock()
-	address, err := mail.ParseAddress(m.To)
-	if err != nil || address.Address != m.To {
+	s.sent = recent(s.sent, now, time.Hour)
+	if len(s.sent) >= smtpPerHour {
+		return now, ErrTooMany
+	}
+	s.sent = append(s.sent, now)
+	return now, nil
+}
+
+func checkRecipient(to string) error {
+	address, err := mail.ParseAddress(to)
+	if err != nil || address.Address != to {
 		return fmt.Errorf("%w : adresse e-mail", ErrInvalid)
 	}
-	message, err := Compose(sender+" <"+settings.From+">", m, now)
-	if err != nil {
-		return err
-	}
-	return s.deliver(settings, m.To, message)
+	return nil
 }
 
 // Test envoie l'e-mail d'essai à to, avec le réglage enregistré ; parti, le

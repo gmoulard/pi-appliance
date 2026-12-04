@@ -411,18 +411,18 @@ func TestSMTPServiceLimit(t *testing.T) {
 		s.sent[i] = now
 	}
 	for i := 0; i < 10; i++ {
-		if err := s.SendService("nautilink", "marie@example.org", "essai", "texte"); err != nil {
+		if err := s.SendService("nautilink", "marie@example.org", []byte("Subject: essai\r\n\r\ntexte\r\n")); err != nil {
 			t.Fatalf("e-mail %d de NautiLink : %v", i+1, err)
 		}
 	}
-	if err := s.SendService("nautilink", "marie@example.org", "essai", "texte"); !errors.Is(err, ErrTooMany) {
+	if err := s.SendService("nautilink", "marie@example.org", []byte("Subject: essai\r\n\r\ntexte\r\n")); !errors.Is(err, ErrTooMany) {
 		t.Fatalf("11e e-mail dans la minute : %v", err)
 	}
-	if err := s.SendService("autre", "marie@example.org", "essai", "texte"); !errors.Is(err, ErrTooMany) {
+	if err := s.SendService("autre", "marie@example.org", []byte("Subject: essai\r\n\r\ntexte\r\n")); !errors.Is(err, ErrTooMany) {
 		t.Fatalf("autre service sous la limite commune saturée : %v", err)
 	}
 	now = now.Add(time.Minute)
-	if err := s.SendService("nautilink", "marie@example.org", "essai", "texte"); err != nil {
+	if err := s.SendService("nautilink", "marie@example.org", []byte("Subject: essai\r\n\r\ntexte\r\n")); err != nil {
 		t.Fatalf("minute suivante : %v", err)
 	}
 }
@@ -507,5 +507,48 @@ func TestSMTPTestSettings(t *testing.T) {
 	typed.From = "autre@example.org"
 	if err := s.Save(typed, "paul"); err != nil || s.Status().Verified {
 		t.Fatalf("expéditeur changé : %+v, %v", s.Status(), err)
+	}
+}
+
+// E-mail de service mis en page (TODO-2.100) : parties gardées, expéditeur
+// remplacé, en-têtes de transport retirés, réponse vers l'expéditeur du service.
+func TestSMTPSendServiceMessage(t *testing.T) {
+	server := newFakeSMTP(t, false)
+	s := server.sender(t, SecuritySTARTTLS)
+	body := "--xx\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nTexte\r\n" +
+		"--xx\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p><img src=\"cid:logo\">HTML</p>\r\n--xx--\r\n"
+	original := "Received: from nautilink (172.18.0.5)\r\nDKIM-Signature: v=1; a=rsa-sha256;\r\n b=abc\r\n" +
+		"From: NautiLink <alertes@nautilink.org>\r\nBcc: cache@example.org\r\nTo: marie@example.org\r\n" +
+		"Subject: =?utf-8?q?Alerte_=C3=A9?=\r\nMessage-ID: <1@nautilink.org>\r\nMIME-Version: 1.0\r\n" +
+		"Content-Type: multipart/alternative; boundary=xx\r\n\r\n" + body
+	if err := s.SendService("nautilink", "marie@example.org", []byte(original)); err != nil {
+		t.Fatal(err)
+	}
+	data := server.last(t).data
+	for _, want := range []string{"From: nautilink (pi-appliance) <pi@example.org>\r\n", "Reply-To: <alertes@nautilink.org>\r\n",
+		"Subject: =?utf-8?q?Alerte_=C3=A9?=\r\n", "Message-ID: <1@nautilink.org>\r\n", "Auto-Submitted: auto-generated\r\n", "\r\n\r\n" + body} {
+		if !strings.Contains(data, want) {
+			t.Fatalf("%q absent de :\n%s", want, data)
+		}
+	}
+	for _, unwanted := range []string{"Received:", "DKIM-Signature", "b=abc", "Bcc:", "alertes@nautilink.org>\r\nBcc", "NautiLink <"} {
+		if strings.Contains(data, unwanted) {
+			t.Fatalf("%q encore là :\n%s", unwanted, data)
+		}
+	}
+	if strings.Count(data, "Message-ID:") != 1 {
+		t.Fatalf("Message-ID en double :\n%s", data)
+	}
+
+	// Expéditeur interne : pas de Reply-To ; trop gros : refusé sans envoi.
+	if err := s.SendService("nautilink", "marie@example.org", []byte("From: x@nautilink.local\r\nSubject: s\r\n\r\nt\r\n")); err != nil {
+		t.Fatal(err)
+	}
+	if data := server.last(t).data; strings.Contains(data, "Reply-To") || !strings.Contains(data, "Date: ") {
+		t.Fatalf("expéditeur interne :\n%s", data)
+	}
+	count := len(server.messages)
+	if err := s.SendService("nautilink", "marie@example.org", make([]byte, MaxServiceMessage+1)); !errors.Is(err, ErrInvalid) || len(server.messages) != count {
+		t.Fatalf("message trop gros : %v", err)
 	}
 }
