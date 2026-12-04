@@ -14,6 +14,8 @@
 // Gestes communs aux écrans : ouvrir un Pi (connexion par la clé du téléphone
 // s'il est appairé), appairer, désappairer, messages.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -29,7 +31,7 @@ String errorText(Object e) => switch (e) {
       NatifErreur(code: 'refuse') => 'Vous avez refusé la demande du téléphone.',
       NatifErreur(code: 'introuvable') => 'Aucun Wi-Fi de Pi à portée. Rapprochez-vous du Pi et attendez qu\'il ait fini de démarrer (2 à 3 minutes).',
       NatifErreur(code: 'indisponible') => 'Ce téléphone ne sait pas le faire. Rejoignez le Wi-Fi du Pi dans les réglages du téléphone, puis touchez « Wi-Fi du Pi rejoint dans les réglages ».',
-      NatifErreur(code: 'cle') => 'La clé de ce téléphone est illisible. Désappairez puis appairez-le de nouveau.',
+      NatifErreur(code: 'cle') => 'La clé de ce téléphone est illisible. Désappairez-le, puis connectez-vous avec votre mot de passe : il sera appairé de nouveau.',
       NatifErreur() => e.message.isNotEmpty ? e.message : 'Le téléphone a refusé.',
       _ => 'Erreur inattendue : $e',
     };
@@ -85,12 +87,48 @@ Future<T?> busy<T>(BuildContext context, String text, Future<T> Function() work)
   }
 }
 
-/// Met à jour [pi] d'après api/hello.
-void applyHello(Pi pi, Hello hello) {
+/// Adresse IP de la maison qu'on peut garder pour joindre le Pi : privée
+/// (isHomeHost), ni locale au lien ni de bouclage, pas celle du Wi-Fi de
+/// configuration.
+bool keptLocalIp(String ip) {
+  final address = InternetAddress.tryParse(ip);
+  return address != null && !address.isLoopback && !address.isLinkLocal && ip != setupHost && isHomeHost(ip);
+}
+
+/// Met à jour [pi] d'après api/hello, reçu à l'adresse [base] : nom, version,
+/// services, adresse sur internet, et les deux adresses de la maison (nom
+/// `<nom>.local` et adresse IP).
+void applyHello(Pi pi, Hello hello, {String? base}) {
   if (hello.name.isNotEmpty) pi.name = hello.name;
   pi.version = hello.version;
   pi.services = hello.services;
   if (hello.internet != null) pi.internet = hello.internet;
+  for (final ip in [hello.localIp, if (base != null) Uri.tryParse(base)?.host]) {
+    if (ip != null && keptLocalIp(ip)) pi.localIp = ip;
+  }
+  // Pi joint par une adresse IP (adresse tapée, Wi-Fi de configuration) ou
+  // renommé : l'adresse de la maison devient son nom, <nom>.local. Sans
+  // identifiant, l'adresse est la clé du Pi dans la liste : inchangée.
+  final host = Uri.tryParse(pi.local)?.host ?? '';
+  final byIp = InternetAddress.tryParse(host) != null;
+  if (byIp && keptLocalIp(host)) pi.localIp = host;
+  if (pi.id.isNotEmpty && hello.name.isNotEmpty && host != '${hello.name}.local' && (byIp || host.endsWith('.local'))) {
+    pi.local = homeAddress(hello.name);
+  }
+}
+
+/// Note l'adresse IP publique derrière le nom du Pi sur internet (pour
+/// information, `internetIp`) ; rien si elle ne se trouve pas vite.
+Future<void> noteInternetIp(Pi pi) async {
+  final host = Uri.tryParse(pi.internet ?? '')?.host ?? '';
+  if (host.isEmpty) return;
+  try {
+    final found = await InternetAddress.lookup(host).timeout(const Duration(seconds: 2));
+    final ip = found.where((a) => a.type == InternetAddressType.IPv4).firstOrNull ?? found.firstOrNull;
+    if (ip != null) pi.internetIp = ip.address;
+  } catch (_) {
+    // Pas de réponse du DNS : l'adresse gardée reste.
+  }
 }
 
 /// Ouvre la console de [pi] : connexion par la clé du téléphone s'il est
@@ -100,7 +138,8 @@ Future<void> openPi(BuildContext context, Pi pi) async {
     final reached = await reach(pi);
     if (reached == null) throw ApiError('reseau');
     final (base, hello) = reached;
-    applyHello(pi, hello);
+    applyHello(pi, hello, base: base);
+    await noteInternetIp(pi);
     Session? session;
     if (pi.paired && pi.id.isNotEmpty) {
       final api = PiApi(base);
@@ -115,12 +154,14 @@ Future<void> openPi(BuildContext context, Pi pi) async {
         api.close();
       }
     }
-    await PiStore.put(pi);
+    await PiStore.put(pi, unpaired: !pi.paired);
     return (base, session);
   });
   if (opened == null || !context.mounted) return;
   final (base, session) = opened;
-  if (!pi.paired) showInfo(context, 'Connectez-vous avec votre mot de passe, puis appairez ce téléphone.');
+  if (!pi.paired) {
+    showInfo(context, 'Connectez-vous avec votre mot de passe : le téléphone sera appairé, la console s\'ouvrira ensuite sans mot de passe.');
+  }
   await Navigator.of(context).push(MaterialPageRoute<void>(
     builder: (_) => Console(pi: pi, base: base, token: session?.token),
   ));
@@ -133,17 +174,7 @@ Future<Session> pairPi(Pi pi, String base, String code, {String? piId}) async {
     final id = piId ?? pi.id;
     if (id.isEmpty) throw ApiError('refus', 0, 'Ce Pi n\'a pas d\'identifiant : l\'appairage n\'est pas possible.');
     final session = await api.pair(code, id);
-    final paired = Pi(
-      id: id,
-      name: pi.name,
-      local: pi.local,
-      internet: pi.internet,
-      services: pi.services,
-      paired: true,
-      account: session.account,
-      version: pi.version,
-    );
-    await PiStore.put(paired);
+    await PiStore.put(pi.copy(id: id, paired: true, account: session.account));
     pi
       ..paired = true
       ..account = session.account;
@@ -171,7 +202,7 @@ Future<void> unpair(BuildContext context, Pi pi, {bool quiet = false}) async {
     pi
       ..paired = false
       ..account = null;
-    await PiStore.put(pi);
+    await PiStore.put(pi, unpaired: true);
     return true;
   });
   if (done == true && context.mounted && !quiet) showInfo(context, 'Ce téléphone n\'est plus appairé à « ${pi.name} ».');

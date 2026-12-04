@@ -74,33 +74,58 @@ Future<List<Found>> discover({Duration duration = const Duration(seconds: 4)}) a
   return found.values.toList();
 }
 
-/// Adresse de la console de [pi] qui répond, avec sa réponse api/hello :
-/// la maison d'abord, puis la maison par l'adresse IP trouvée par mDNS, puis
-/// internet. Null si rien ne répond.
-Future<(String, Hello)?> reach(Pi pi) async {
-  Future<(String, Hello)?> tryBase(String base) async {
-    final api = PiApi(base);
+Future<Hello> _hello(String base) async {
+  final api = PiApi(base);
+  try {
+    return await api.hello(timeout: const Duration(seconds: 3));
+  } finally {
+    api.close();
+  }
+}
+
+/// Adresse de la console de [pi] qui répond, avec sa réponse api/hello. Les
+/// adresses gardées sont essayées l'une après l'autre, chacune quelques
+/// secondes : nom dans la maison (`<nom>.local`), adresse IP dans la maison,
+/// puis les adresses trouvées par mDNS (nouvelle adresse IP, Pi renommé),
+/// puis le nom sur internet. Null si rien ne répond. [hello] et [find] :
+/// remplacés dans les tests.
+Future<(String, Hello)?> reach(
+  Pi pi, {
+  Future<Hello> Function(String base) hello = _hello,
+  Future<List<Found>> Function()? find,
+}) async {
+  final tried = <String>{};
+  // [sameId] : la réponse doit porter l'identifiant du Pi (Pi d'un autre nom).
+  Future<(String, Hello)?> tryBase(String base, {bool sameId = false}) async {
+    if (!tried.add(base)) return null;
     try {
-      final hello = await api.hello(timeout: const Duration(seconds: 3));
-      if (pi.id.isNotEmpty && hello.id.isNotEmpty && hello.id != pi.id) return null; // un autre Pi
-      return (base, hello);
+      final answer = await hello(base);
+      if (sameId && answer.id != pi.id) return null;
+      if (pi.id.isNotEmpty && answer.id.isNotEmpty && answer.id != pi.id) return null; // un autre Pi
+      return (base, answer);
     } on ApiError {
       return null;
-    } finally {
-      api.close();
     }
   }
 
-  final home = await tryBase(pi.local);
-  if (home != null) return home;
+  final internet = pi.internet;
+  for (final base in pi.bases) {
+    if (base == internet) continue;
+    final reached = await tryBase(base);
+    if (reached != null) return reached;
+  }
+  // mDNS : le Pi de ce nom d'abord, puis, si le Pi a un identifiant, les
+  // autres (renommé ; l'identifiant écarte un autre Pi).
   final host = Uri.tryParse(pi.local)?.host ?? '';
-  for (final f in await discover(duration: const Duration(seconds: 3))) {
-    if (f.host != host) continue;
-    for (final base in f.addresses.skip(1)) {
-      final byIp = await tryBase(base);
-      if (byIp != null) return byIp;
+  final found = [...await (find ?? () => discover(duration: const Duration(seconds: 3)))()];
+  found.sort((a, b) => (a.host == host ? 0 : 1).compareTo(b.host == host ? 0 : 1));
+  for (final f in found) {
+    if (f.host != host && pi.id.isEmpty) continue;
+    for (final base in f.addresses) {
+      final reached = await tryBase(base, sameId: f.host != host);
+      if (reached != null) return reached;
     }
   }
-  if (pi.internet != null) return tryBase(pi.internet!);
+  if (internet != null && internet.isNotEmpty) return tryBase(internet);
   return null;
 }

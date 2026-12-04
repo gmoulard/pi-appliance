@@ -59,7 +59,7 @@ class ApiError implements Exception {
   /// La raison en langage courant, avec ce qu'il faut faire.
   String get text => switch (reason) {
         'code' => 'Ce code d\'appairage a expiré ou a déjà servi. Affichez un nouveau code dans « Mon Pi ».',
-        'inconnu' => 'Ce téléphone n\'est plus appairé à ce Pi. Connectez-vous avec votre mot de passe, puis appairez-le de nouveau.',
+        'inconnu' => 'Ce téléphone n\'est plus appairé à ce Pi. Connectez-vous avec votre mot de passe : il sera appairé de nouveau.',
         'heure' => 'L\'heure du téléphone n\'est pas juste. Réglez-la (heure automatique), puis réessayez.',
         'essais' => 'Trop d\'essais. Attendez quelques minutes, puis réessayez.',
         'reseau' => 'Le Pi ne répond pas. Vérifiez que le téléphone est sur le même réseau que le Pi.',
@@ -73,12 +73,16 @@ class ApiError implements Exception {
 
 /// Réponse de api/hello.
 class Hello {
-  const Hello({required this.name, required this.version, required this.id, required this.services, this.internet});
+  const Hello({required this.name, required this.version, required this.id, required this.services, this.internet, this.localIp});
   final String name;
   final String version;
   final String id;
   final List<Service> services;
   final String? internet;
+
+  /// Adresse IP du Pi dans la maison (consoles après la 0.3.5, demandes
+  /// venues de la maison seulement).
+  final String? localIp;
 
   static Hello fromJson(Map<String, Object?> m) => Hello(
         name: m['name'] as String? ?? '',
@@ -89,6 +93,7 @@ class Hello {
             if (s is Map) Service.fromJson(s.cast<String, Object?>()),
         ],
         internet: m['internet'] as String?,
+        localIp: m['local_ip'] as String?,
       );
 }
 

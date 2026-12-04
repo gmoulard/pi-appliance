@@ -5,7 +5,8 @@ Application Flutter de pi-appliance (TODO-5.31, spécification 5.2 et 8.1). Elle
 - **installer un nouveau Pi** : le téléphone rejoint lui-même le Wi-Fi de configuration `pi-appliance-…`, sans passer par les réglages, puis ouvre l'assistant de la console (`https://10.42.0.1/pi-appliance/`) ; à défaut, Wi-Fi rejoint dans les réglages du téléphone, puis bouton « Wi-Fi du Pi rejoint dans les réglages » (Android : trafic de l'application forcé sur le Wi-Fi) ; quand le Pi ferme ce Wi-Fi pour passer sur le réseau de la maison, l'application le voit (il ne répond plus) et propose « Revenir à Mes Pi » ;
 - **ajouter un Pi déjà installé** : code QR de la carte « Application mobile » de « Mon Pi » (le téléphone est aussi appairé), recherche sur le réseau de la maison (mDNS `_https._tcp`, `path=/pi-appliance/`), ou adresse tapée ;
 - **ouvrir la console sans mot de passe** une fois le téléphone appairé : clé P-256 gardée par le téléphone (Android Keystore, Secure Enclave de l'iPhone), messages signés envoyés à `api/device/login` ;
-- **« Appairer ce téléphone »** après une connexion par mot de passe dans la console (par exemple juste après la création du compte au premier démarrage) : code demandé à `api/device/code`, puis `api/device/pair` ; depuis internet, seulement pour un compte avec double authentification ;
+- **appairer le téléphone tout seul**, sans bouton, dès qu'une session est ouverte par mot de passe dans la console (connexion, ou compte créé par l'assistant au premier démarrage) : cookie de session de la vue web regardé après chaque page chargée et toutes les 3 secondes, Pi gardé dans « Mes Pi » (identifiant, adresse `<nom>.local`), code demandé à `api/device/code`, puis `api/device/pair`, sans rechargement de la page ; depuis internet, seulement pour un compte avec double authentification (refus : rien n'est dit, nouvel essai à la page suivante) ;
+- **joindre le Pi par la première adresse qui répond** : nom dans la maison (`<nom>.local`), adresse IP dans la maison (`local_ip` de `api/hello`, ou adresse IP privée qui a répondu), Pi trouvés par mDNS (Pi renommé reconnu à son identifiant), nom sur internet ; l'adresse IP derrière le nom sur internet est gardée pour information (la console sur internet ne s'ouvre que par son nom) ;
 - **Services** ouverts dans le navigateur du téléphone (`openInBrowser` de `lib/actions.dart`), comme les liens de la console vers une page qui n'est pas la console (`opensInBrowser`) ;
 
 ## Charte graphique
@@ -19,13 +20,13 @@ Celle du site et de la console ([docs/charte-graphique.md](../docs/charte-graphi
 | `lib/main.dart` | Liste des Pi (« Mes Pi ») |
 | `lib/ajout.dart` | Ajouter un Pi : en tête « Installer un nouveau Pi », puis code QR, recherche, adresse tapée |
 | `lib/nouveau.dart` | Installer un nouveau Pi par son Wi-Fi de configuration |
-| `lib/console.dart` | Console (ou service) dans une vue web, cookie de session posé, bouton « Appairer ce téléphone » |
+| `lib/console.dart` | Console (ou service) dans une vue web, cookie de session posé, appairage automatique |
 | `lib/veille.dart` | Fin de l'installation : le Pi ne répond plus sur son Wi-Fi de configuration |
 | `lib/charte.dart` | Charte graphique : couleurs, thème, symbole, boutons, cartes, bandeaux |
 | `lib/actions.dart` | Ouvrir, appairer, désappairer, messages |
 | `lib/api.dart` | Demandes à la console (`api/hello`, `api/device/…`, `api/health`, `api/updates…`), en-tête `X-Pi-Appliance` |
-| `lib/decouverte.dart` | Recherche mDNS, adresse qui répond (maison, maison par IP, internet) |
-| `lib/pi.dart` | Pi gardés sur le téléphone, lien d'ajout `#add?…` |
+| `lib/decouverte.dart` | Recherche mDNS, adresse qui répond (nom dans la maison, IP gardée, mDNS, internet) |
+| `lib/pi.dart` | Pi gardés sur le téléphone (avec leurs adresses), lien d'ajout `#add?…` |
 | `lib/natif.dart` | Contrat avec le code natif |
 | `android/app/src/main/kotlin/com/pi_appliance/app/PiPlugin.kt` | Wi-Fi du Pi (`WifiNetworkSpecifier`), clé (Keystore), réseau |
 | `android/app/src/main/kotlin/com/pi_appliance/app/SuiviService.kt` | Service au premier plan pendant l'installation |

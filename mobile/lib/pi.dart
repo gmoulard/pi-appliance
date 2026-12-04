@@ -31,12 +31,24 @@ class Service {
       Service(m['name'] as String? ?? '', m['address'] as String? ?? '', internet: m['internet'] as String?);
 }
 
+/// Adresse du Pi sur son Wi-Fi de configuration (spécification 5.1) : jamais
+/// gardée comme adresse de la maison.
+const setupHost = '10.42.0.1';
+
+/// Adresse de la console d'après le nom du Pi dans la maison, `https://<nom>.local/pi-appliance`.
+String homeAddress(String name) => 'https://$name.local/pi-appliance';
+
+/// Adresse de la console d'après une adresse IP (entre crochets en IPv6).
+String ipAddress(String ip) => 'https://${ip.contains(':') ? '[$ip]' : ip}/pi-appliance';
+
 class Pi {
   Pi({
     required this.id,
     required this.name,
     required this.local,
+    this.localIp,
     this.internet,
+    this.internetIp,
     this.services = const [],
     this.paired = false,
     this.account,
@@ -47,11 +59,20 @@ class Pi {
   final String id;
   String name;
 
-  /// Adresse de la console à la maison, `https://<nom>.local/pi-appliance`.
+  /// Adresse de la console à la maison par son nom, `https://<nom>.local/pi-appliance`.
   String local;
 
-  /// Adresse de la console sur internet, s'il en a une.
+  /// Adresse IP du Pi dans la maison (`192.168.1.20`), si elle est connue :
+  /// essayée quand le téléphone ne trouve pas `<nom>.local`.
+  String? localIp;
+
+  /// Adresse de la console sur internet (par son nom), s'il en a une.
   String? internet;
+
+  /// Adresse IP publique derrière le nom sur internet, notée par le
+  /// téléphone. Gardée pour information : la console sur internet ne s'ouvre
+  /// que par son nom (certificat et aiguillage de Traefik).
+  String? internetIp;
   List<Service> services;
 
   /// Téléphone appairé : connexion par la clé du téléphone, sans mot de passe.
@@ -62,11 +83,37 @@ class Pi {
   /// Clé dans la liste : l'identifiant, sinon l'adresse de la maison.
   String get key => id.isNotEmpty ? id : local;
 
+  /// Adresses de la console à essayer, dans l'ordre : nom dans la maison, IP
+  /// dans la maison, nom sur internet.
+  List<String> get bases => {
+        if (local.isNotEmpty) local,
+        if (localIp != null && localIp!.isNotEmpty) ipAddress(localIp!),
+        if (internet != null && internet!.isNotEmpty) internet!,
+      }.toList();
+
+  /// Copie, avec un autre identifiant ou un autre appairage.
+  Pi copy({String? id, bool? paired, String? account}) => Pi(
+        id: id ?? this.id,
+        name: name,
+        local: local,
+        localIp: localIp,
+        internet: internet,
+        internetIp: internetIp,
+        services: services,
+        paired: paired ?? this.paired,
+        account: account ?? this.account,
+        version: version,
+      );
+
+  // Clés local_ip et internet_ip absentes des Pi gardés par les versions
+  // précédentes de l'application : lues comme inconnues.
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,
         'local': local,
+        if (localIp != null) 'local_ip': localIp,
         if (internet != null) 'internet': internet,
+        if (internetIp != null) 'internet_ip': internetIp,
         'services': [for (final s in services) s.toJson()],
         'paired': paired,
         if (account != null) 'account': account,
@@ -77,7 +124,9 @@ class Pi {
         id: m['id'] as String? ?? '',
         name: m['name'] as String? ?? '',
         local: m['local'] as String? ?? '',
+        localIp: m['local_ip'] as String?,
         internet: m['internet'] as String?,
+        internetIp: m['internet_ip'] as String?,
         services: [
           for (final s in (m['services'] as List<Object?>? ?? const []))
             if (s is Map) Service.fromJson(s.cast<String, Object?>()),
@@ -159,15 +208,19 @@ class PiStore {
   }
 
   /// Ajoute le Pi, ou remplace celui qui a la même clé (gardant l'appairage
-  /// si [pi] n'en dit rien).
-  static Future<List<Pi>> put(Pi pi) async {
+  /// et les adresses si [pi] n'en dit rien). [unpaired] : le téléphone vient
+  /// d'être désappairé, l'appairage gardé est oublié.
+  static Future<List<Pi>> put(Pi pi, {bool unpaired = false}) async {
     final pis = await load();
     final i = pis.indexWhere((p) => p.key == pi.key || (pi.id.isNotEmpty && p.local == pi.local && p.id.isEmpty));
     if (i >= 0) {
-      if (!pi.paired && pis[i].paired) {
+      if (!unpaired && !pi.paired && pis[i].paired) {
         pi.paired = true;
         pi.account ??= pis[i].account;
       }
+      pi.localIp ??= pis[i].localIp;
+      pi.internet ??= pis[i].internet;
+      pi.internetIp ??= pis[i].internetIp;
       pis[i] = pi;
     } else {
       pis.add(pi);

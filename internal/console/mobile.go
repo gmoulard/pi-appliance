@@ -56,6 +56,10 @@ type Hello struct {
 	ID       string         `json:"id"`
 	Services []HelloService `json:"services"`
 	Internet string         `json:"internet,omitempty"`
+	// LocalIP : adresse IPv4 du Pi sur le réseau de la maison, donnée aux
+	// seules demandes venues de la maison ; l'application mobile la garde
+	// pour joindre le Pi quand le téléphone ne résout pas <nom>.local.
+	LocalIP string `json:"local_ip,omitempty"`
 }
 
 // HelloService : un service qui a une page web, et son adresse complète.
@@ -156,10 +160,14 @@ func (c *console) helloServices() []HelloService {
 	return list
 }
 
-func (c *console) hello() Hello {
+// hello : fromHome, demande venue de la maison (adresse IP du Pi donnée).
+func (c *console) hello(fromHome bool) Hello {
 	hello := Hello{Name: c.piName(), Version: c.Version, ID: DeviceID(c.DevicePublicKey), Services: c.helloServices()}
 	if host := c.internetHost(); host != "" && c.internetEnabled() {
 		hello.Internet = "https://" + host + BasePath
+	}
+	if fromHome {
+		hello.LocalIP = localIPv4()
 	}
 	return hello
 }
@@ -167,7 +175,8 @@ func (c *console) hello() Hello {
 // NE PAS élargir : api/hello est ouverte à tous, sans connexion, et sur
 // internet (Traefik, console.yml) ; elle ne dit que le nom, la version,
 // l'empreinte de la clé publique et les adresses des services (à la maison,
-// et sur internet pour ceux qui y sont déjà ouverts). CORS pour
+// et sur internet pour ceux qui y sont déjà ouverts), plus l'adresse IP du Pi
+// dans la maison aux seules demandes venues de la maison. CORS pour
 // l'application mobile seulement (mobileOrigins : adresse définitive et
 // adresse provisoire de GitHub Pages), sans cookie ; une autre origine reçoit
 // l'adresse définitive, que le navigateur refuse.
@@ -183,7 +192,7 @@ func helloHeaders(w http.ResponseWriter, r *http.Request) {
 
 func (c *console) helloGet(w http.ResponseWriter, r *http.Request) {
 	helloHeaders(w, r)
-	writeJSON(w, http.StatusOK, c.hello())
+	writeJSON(w, http.StatusOK, c.hello(!c.fromInternet(r)))
 }
 
 // helloPreflight : demande préalable du navigateur ; Access-Control-Allow-Private-Network
@@ -199,7 +208,7 @@ func (c *console) helloPreflight(w http.ResponseWriter, r *http.Request) {
 // mobileLink : https://www.pi-appliance.com/app/#add?id=…&l=…&n=…&s=…&s=…&w=…
 // (spécification 5.2) ; un paramètre s par service, « <nom>,<adresse> ».
 func (c *console) mobileLink() string {
-	hello := c.hello()
+	hello := c.hello(false)
 	values := url.Values{}
 	values.Set("n", hello.Name)
 	values.Set("l", "https://"+hello.Name+".local"+BasePath)

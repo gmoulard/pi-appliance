@@ -71,4 +71,26 @@ void main() {
     );
     expect(Pi.fromJson(pi.toJson()).toJson(), pi.toJson());
   });
+
+  test('les quatre adresses gardées, et lues d\'un Pi gardé avant elles', () {
+    final pi = Pi(
+      id: 'f2b4ee79f5ba587b',
+      name: 'salon',
+      local: 'https://salon.local/pi-appliance',
+      localIp: '192.168.1.20',
+      internet: 'https://salon.pi-appliance.com/pi-appliance',
+      internetIp: '203.0.113.9',
+    );
+    final relu = Pi.fromJson(pi.toJson());
+    expect((relu.localIp, relu.internetIp), ('192.168.1.20', '203.0.113.9'));
+    expect(relu.bases, [
+      'https://salon.local/pi-appliance',
+      'https://192.168.1.20/pi-appliance',
+      'https://salon.pi-appliance.com/pi-appliance',
+    ]);
+    final ancien = Pi.fromJson({'id': 'a', 'name': 'salon', 'local': 'https://salon.local/pi-appliance', 'paired': true});
+    expect((ancien.localIp, ancien.internetIp, ancien.paired), (null, null, true));
+    expect(ancien.bases, ['https://salon.local/pi-appliance']);
+    expect(ipAddress('fd00::5'), 'https://[fd00::5]/pi-appliance');
+  });
 }
