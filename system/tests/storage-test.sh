@@ -195,6 +195,21 @@ umount "$DATA_MOUNT"
 got=$( (check_sd) 2>/dev/null || true)
 check "sd déjà sur la carte" [ "$(echo "$got" | jq -r .error)" = already ]
 
+# Partition du disque formaté : lsblk dessine l'arborescence sans -l, comme
+# sur un vrai Pi (« └─/dev/sda1 »).
+tree_lsblk() {
+	case " $* " in
+	*" -l "*) printf '/dev/sda  disk
+/dev/sda1 part
+' ;;
+	*) printf '/dev/sda    disk
+ââ/dev/sda1 part
+' ;;
+	esac
+}
+got=$(lsblk() { tree_lsblk "$@"; }; first_partition /dev/sda)
+check "partition du disque formaté" [ "$got" = /dev/sda1 ]
+
 if [ "$failures" -gt 0 ]; then
 	echo "$failures échec(s)"
 	exit 1

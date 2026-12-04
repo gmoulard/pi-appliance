@@ -254,6 +254,13 @@ use_partition() {
 	jq -n '{ok: true}'
 }
 
+# first_partition <disque> : première partition du disque. NE PAS retirer -l :
+# sans lui, lsblk dessine l'arborescence et rend « └─/dev/sda1 » (essai sur un
+# vrai Pi du 2026-12-04 : mkfs.ext4 ne trouvait pas la partition).
+first_partition() {
+	lsblk -l -n -p -o NAME,TYPE "$1" | awk '$2 == "part" { print $1; exit }'
+}
+
 format_disk() {
 	disk=$1
 	if usb_disks | jq -e --arg dev "$disk" 'any(.[]; .device == $dev and .mounted)' >/dev/null; then
@@ -263,7 +270,7 @@ format_disk() {
 	wipefs --all --quiet "$disk"
 	printf 'label: gpt\n,,L\n' | sfdisk --quiet "$disk"
 	udevadm settle
-	part=$(lsblk -n -p -o NAME,TYPE "$disk" | awk '$2 == "part" { print $1; exit }')
+	part=$(first_partition "$disk")
 	if [ -z "$part" ]; then
 		set_move failed format-failed "Le formatage du disque a échoué."
 		fail format-failed "Le formatage du disque a échoué."

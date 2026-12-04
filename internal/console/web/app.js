@@ -3197,14 +3197,14 @@ function cockpitInServices() {
   return Boolean(status.installed);
 }
 
-function cardName(card) {
+function cardTitle(card) {
   const title = card.querySelector("h3");
   return title ? title.textContent : "";
 }
 
 function placeCockpit() {
-  const name = cardName(cockpitBox);
-  const after = (card) => card !== cockpitBox && cardName(card).localeCompare(name, LOCALE, { sensitivity: "base" }) > 0;
+  const name = cardTitle(cockpitBox);
+  const after = (card) => card !== cockpitBox && cardTitle(card).localeCompare(name, LOCALE, { sensitivity: "base" }) > 0;
   if (cockpitInServices()) {
     servicesList.insertBefore(cockpitBox, [...servicesList.children].find(after) || null);
     noServices.hidden = true;

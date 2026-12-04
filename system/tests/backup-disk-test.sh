@@ -67,6 +67,24 @@ if [ "$(cat "$TMP/umount")" != "$BACKUP_MOUNT" ] || [ -e "$TMP/forbidden" ]; the
 	failures=$((failures + 1))
 fi
 
+# Partition du disque formaté : lsblk dessine l'arborescence sans -l, comme
+# sur un vrai Pi (« └─/dev/sda1 »).
+tree_lsblk() {
+	case " $* " in
+	*" -l "*) printf '/dev/sda  disk
+/dev/sda1 part
+' ;;
+	*) printf '/dev/sda    disk
+ââ/dev/sda1 part
+' ;;
+	esac
+}
+got=$(lsblk() { tree_lsblk "$@"; }; first_partition /dev/sda)
+if [ "$got" != /dev/sda1 ]; then
+	echo "ÉCHEC partition du disque formaté : $got"
+	failures=$((failures + 1))
+fi
+
 if [ "$failures" -gt 0 ]; then
 	echo "$failures échec(s)"
 	exit 1
