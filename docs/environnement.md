@@ -6,21 +6,19 @@ Les services hors du dépôt dont dépend pi-appliance, et comment y accéder. C
 
 Clés de l'API OVH à créer ou à refaire : [clefOVH.md](clefOVH.md).
 
-- **DNS** : zone hébergée publique dans **AWS Route 53**, profil AWS `default`, région `eu-west-3`. Tranché le 2026-11-26 : la zone passe chez **OVH** (TODO-3.19) ; clés de l'API OVH dans les secrets GitHub Actions `OVH_Application_name`, `OVH_Application_key`, `OVH_Application_secret`, `OVH_Consumer_Key`, et sur le Pi du projet pour le service d'adresses (TODO-3.20), jamais sur les Pi des utilisateurs.
-  - Identifiant de la zone : `Z01037363SBTB2LIT0ZB4`.
-  - Serveurs de noms (délégation vérifiée le 2026-11-19) : `ns-508.awsdns-63.com`, `ns-961.awsdns-56.net`, `ns-1861.awsdns-40.co.uk`, `ns-1453.awsdns-53.org`.
-- **Ce n'est pas encore OVH** : tant que les serveurs de noms annoncés sont ceux d'AWS ci-dessus, une modification de zone faite chez OVH n'a aucun effet.
+- **DNS** : zone chez **OVH** (tranché le 2026-11-26, TODO-3.19), serveurs de noms `dns17.ovh.net` et `ns17.ovh.net` (délégation au registre depuis le 2026-11-25, DNSSEC actif ; plus aucun serveur AWS chez les résolveurs, constat du 2026-12-02). Clés de l'API OVH dans les secrets GitHub Actions `OVH_Application_name`, `OVH_Application_key`, `OVH_Application_secret`, `OVH_Consumer_Key`, et sur les Pi de la tour de contrôle pour le service d'adresses (TODO-3.20), jamais sur les Pi des utilisateurs.
+- L'ancienne zone d'AWS Route 53 n'est plus annoncée : une modification faite dans Route 53 n'a plus d'effet. Elle n'est pas encore supprimée (étape 4 ci-dessous).
 
 ### Passage chez OVH (TODO-3.19)
 
 Étapes, à faire par l'utilisateur (les clés et la délégation ne sont pas dans le dépôt) :
 
-État au 2026-11-30 : étape 3 faite (serveurs de noms `dns17.ovh.net`, `ns17.ovh.net`, `www` en service), et `app` (`CNAME gmoulard.github.io.`, créée le 2026-11-30 ; certificat HTTPS de GitHub Pages en attente, TODO-3.19). Les lignes ci-dessus sur Route 53 ne sont plus à jour. Vérifier par DNS sur HTTPS (`https://dns.google/resolve?name=app.pi-appliance.com`) : la Livebox de la maison modifie les réponses DNS ordinaires.
+État au 2026-12-02 : étape 3 faite ; racine, `www`, SPF et DMARC en place ; `app` (`CNAME gmoulard.github.io.`, créée le 2026-11-30) répond en HTTPS mais `http://app` ne renvoie pas encore vers https (« Enforce HTTPS » à cocher dans GitHub Pages) ; entrées DKIM d'Amazon SES présentes mais non vérifiées ; `vdl`, `envoi`, `adresses` et `stats` absents ; étape 4 pas faite. Vérifier par DNS sur HTTPS (`https://dns.google/resolve?name=app.pi-appliance.com`) : la Livebox de la maison modifie les réponses DNS ordinaires.
 
-1. Recréer dans la zone OVH les enregistrements de Route 53 : ceux du site (ci-dessous), `app` (adresse du code QR de « Mon Pi » ; l'application web du dépôt pi-appliance-pwa est abandonnée depuis le 2026-11-30, TODO-5.31), `adresses` et `stats` (Pi du projet, quand ces services seront installés), ceux d'Amazon SES (trois `CNAME` DKIM, SPF s'il y en a un, `_dmarc`), les sous-domaines de machines encore utiles et les adresses `<nom>` déjà réservées (en `A` vers l'adresse IP de leur box, TODO-3.20).
+1. Recréer dans la zone OVH les enregistrements de l'ancienne zone : ceux du site (ci-dessous), `app` (adresse du code QR de « Mon Pi » ; l'application web du dépôt pi-appliance-pwa est abandonnée depuis le 2026-11-30, TODO-5.31), `adresses` et `stats` (Pi du projet, quand ces services seront installés), ceux d'Amazon SES (trois `CNAME` DKIM, SPF s'il y en a un, `_dmarc`), les sous-domaines de machines encore utiles et les adresses `<nom>` déjà réservées (en `A` vers l'adresse IP de leur box, TODO-3.20).
 2. Vérifier les clés et la zone avec le workflow « OVH » (`.github/workflows/ovh.yml`, action « verifier ») ; il écrit aussi une entrée DynHost à la demande (action « dynhost »).
 3. Changer les serveurs de noms du domaine pour ceux d'OVH (donnés par le workflow), puis vérifier : `dig NS pi-appliance.com`, www.pi-appliance.com et app.pi-appliance.com en HTTPS, e-mails d'Amazon SES toujours signés DKIM.
-4. Supprimer la zone Route 53 et l'utilisateur IAM du service d'adresses s'il a été créé.
+4. Supprimer la zone Route 53 (identifiant `Z01037363SBTB2LIT0ZB4`) et l'utilisateur IAM du service d'adresses s'il a été créé.
 
 ### Enregistrements du site
 
@@ -56,11 +54,11 @@ La tour de contrôle pi-appliance (« Service d'adresses pi-appliance » jusqu'a
 La CLI n'est pas installée sur le poste Windows. Elle tourne dans Docker (image `amazon/aws-cli`), avec la configuration AWS dans `%USERPROFILE%\AWS\.aws` (pas dans `%USERPROFILE%\.aws`) :
 
 ```powershell
-docker run --rm -v "$env:USERPROFILE\AWS\.aws:/root/.aws:ro" amazon/aws-cli route53 list-resource-record-sets --hosted-zone-id Z01037363SBTB2LIT0ZB4
+docker run --rm -v "$env:USERPROFILE\AWS\.aws:/root/.aws:ro" amazon/aws-cli sts get-caller-identity
 ```
 
 - Lecture seule (`:ro`) suffit pour les commandes qui utilisent des clés d'accès. Une connexion SSO (`aws sso login`) écrit son cache : montez alors le dossier sans `:ro`.
-- Choisir un autre profil : `-e AWS_PROFILE=<profil>`. Le domaine est sur le profil `default`.
+- Choisir un autre profil : `-e AWS_PROFILE=<profil>`. Le compte AWS du projet (gardé, TODO-3.19) est sur le profil `default`.
 
 ## Poste de développement
 
