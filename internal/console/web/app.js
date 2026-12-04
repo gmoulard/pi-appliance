@@ -170,9 +170,32 @@ function addRevealButton(input) {
     input.form.addEventListener("reset", () => show(false));
     input.form.addEventListener("submit", () => show(false));
   }
+  allowCopy(input);
   const wrapper = element("span", undefined, "password");
   input.replaceWith(wrapper);
   wrapper.append(input, button);
+}
+
+// Copier-coller dans les mots de passe (demande de l'utilisateur du
+// 2026-12-04) : coller y marche toujours, mais le navigateur refuse de copier
+// un mot de passe masqué. Ctrl+C (ou Cmd+C) et Ctrl+X copient quand même la
+// partie sélectionnée ; sur un téléphone, « Afficher » rend le texte copiable.
+// NE PAS ajouter d'onpaste ni d'oncopy qui bloquerait le copier-coller.
+function allowCopy(input) {
+  input.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if (input.type !== "password" || !(event.ctrlKey || event.metaKey) || event.altKey || (key !== "c" && key !== "x")) return;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    if (start === null || start === end || !navigator.clipboard) return;
+    event.preventDefault();
+    navigator.clipboard.writeText(input.value.slice(start, end)).then(() => {
+      if (key === "x" && !input.readOnly) {
+        input.setRangeText("", start, end, "start");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }).catch(() => {});
+  });
 }
 
 for (const input of document.querySelectorAll('input[type="password"]')) {
@@ -3921,7 +3944,7 @@ function showWifiList({ networks }) {
     const button = element("button");
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
-    button.append(element("span", network.ssid), element("span", `${SECURITY[network.security] || ""} · ${signalText(network.signal)}`, "meta"));
+    button.append(element("span", network.ssid), element("span", [SECURITY[network.security], signalText(network.signal)].filter(Boolean).join(" · "), "meta"));
     if (network.security === "enterprise") {
       button.disabled = true;
       button.title = t("Les Wi-Fi d'entreprise ne sont pas encore pris en charge.");
@@ -4573,7 +4596,7 @@ relayLeave.addEventListener("click", async () => {
 });
 
 // Assistant de premier démarrage (spécification 5.1) : compte administrateur,
-// langue, réseau de la maison et son test, adresse sur internet, accès depuis
+// réseau de la maison et son test, adresse sur internet, accès depuis
 // internet, autres comptes, puis redémarrage. Chaque étape se passe et se
 // refait plus tard dans la console, avec les mêmes cartes. Les statistiques
 // n'ont pas d'étape tant que la fonction est désactivée (TODO-4.7). Les
@@ -4583,8 +4606,6 @@ const wizardHelp = document.getElementById("wizardHelp");
 const wizardNext = document.getElementById("wizardNext");
 const wizardSkip = document.getElementById("wizardSkip");
 const wizardContinue = document.getElementById("wizardContinue");
-const wizardLanguageField = document.getElementById("wizardLanguageField");
-const wizardLanguage = document.getElementById("wizardLanguage");
 const wizardTestButton = document.getElementById("wizardTest");
 const wizardChecks = document.getElementById("wizardChecks");
 const wizardReboot = document.getElementById("wizardReboot");
@@ -4592,12 +4613,8 @@ const wizardRebootButton = document.getElementById("wizardRebootButton");
 const wizardRebootCancel = document.getElementById("wizardRebootCancel");
 const addressBox = document.getElementById("addressBox");
 const internetStateLine = document.getElementById("internetState");
-const WIZARD_STEPS = ["language", "network", "check", "update", "address", "access", "users", "reboot"];
+const WIZARD_STEPS = ["network", "check", "update", "address", "access", "users", "reboot"];
 const stepItems = Object.fromEntries(WIZARD_STEPS.map((step) => [step, document.getElementById(`step${step[0].toUpperCase()}${step.slice(1)}`)]));
-// Étape de la langue déjà vue sur cette adresse de la console (la langue
-// choisie est gardée par adresse : après le passage au Wi-Fi de la maison,
-// la question revient une fois).
-const WIZARD_LANGUAGE_KEY = "pi-wizard-language";
 const REBOOT_COUNTDOWN = 10;
 let wizardStep = null;
 let wizardTimer = null;
@@ -4608,33 +4625,6 @@ let wizardPassed = false;
 // rendue par la session (spécification 5.1).
 let wizardUpdated = false;
 let rebootTimer = null;
-
-for (const language of LANGUAGES) {
-  const option = element("option", language.name);
-  option.value = language.code;
-  option.lang = language.code;
-  wizardLanguage.append(option);
-}
-wizardLanguage.value = LANGUAGE;
-wizardLanguage.addEventListener("change", () => {
-  try {
-    window.localStorage.setItem(LANGUAGE_KEY, wizardLanguage.value);
-  } catch {
-    // Sans stockage, le choix ne dure que le temps de cette page.
-  }
-  const url = new URL(window.location.href);
-  url.searchParams.set("lang", wizardLanguage.value);
-  window.location.replace(url);
-});
-
-function sessionFlag(key, set) {
-  try {
-    if (set) window.sessionStorage.setItem(key, "1");
-    return window.sessionStorage.getItem(key) === "1";
-  } catch {
-    return Boolean(set);
-  }
-}
 
 // Cartes de la console montrées pendant une étape, remises en état après.
 function resetWizardViews() {
@@ -4650,7 +4640,7 @@ function setStep(step) {
   });
   clearInterval(wizardTimer);
   clearInterval(rebootTimer);
-  for (const node of [wizardChecks, wizardReboot, wizardTestButton, wizardRebootButton, wizardRebootCancel, wizardContinue, wizardSkip, wizardNext, wizardLanguageField, networkSection, internetAddressSection, accessSection, accountsSection]) {
+  for (const node of [wizardChecks, wizardReboot, wizardTestButton, wizardRebootButton, wizardRebootCancel, wizardContinue, wizardSkip, wizardNext, networkSection, internetAddressSection, accessSection, accountsSection]) {
     node.hidden = true;
   }
   resetWizardViews();
@@ -4665,13 +4655,8 @@ async function startWizard() {
   wizardPassed = false;
   const session = await api("session").catch(() => null);
   wizardUpdated = Boolean(session && session.wizard_updated);
-  if (!sessionFlag(WIZARD_LANGUAGE_KEY)) {
-    setStep("language");
-    wizardHelp.textContent = t("Choisissez la langue de la console. Vous pourrez la changer à tout moment en bas de la page.");
-    wizardLanguageField.hidden = false;
-    wizardContinue.hidden = false;
-    return;
-  }
+  // Pas d'étape de la langue (décision de l'utilisateur du 2026-12-04) : celle
+  // du navigateur, sinon le français ; elle se change en bas de la page.
   await networkStep();
 }
 
@@ -4991,9 +4976,6 @@ function rebootStep() {
 
 async function nextStep() {
   switch (wizardStep) {
-    case "language":
-      sessionFlag(WIZARD_LANGUAGE_KEY, true);
-      return networkStep();
     case "check":
     case "update":
       return wizardNetwork ? addressStep() : usersStep();
@@ -5567,9 +5549,9 @@ function showRecoveryCodes(codes) {
 }
 
 // Proposition de la double authentification à chaque nouveau compte
-// (spécification 8.1, TODO-3.14) : premier administrateur, invitation
-// acceptée, compte créé par pia user add. Exigée par l'administrateur : pas de
-// « Plus tard ».
+// (spécification 8.1, TODO-3.14) : invitation acceptée, compte créé par pia
+// user add ; pas au premier administrateur (décision du 2026-12-04), qui la
+// trouve dans « Mon compte ». Exigée par l'administrateur : pas de « Plus tard ».
 const twoFactorOffer = document.getElementById("twoFactorOffer");
 const twoFactorOfferHelp = document.getElementById("twoFactorOfferHelp");
 const offerEmail = document.getElementById("offerEmail");

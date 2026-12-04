@@ -177,19 +177,24 @@ func (f twoFactorFixture) restricted(t *testing.T, cookie *http.Cookie, admin bo
 }
 
 // A. Premier administrateur (assistant de premier démarrage) : la double
-// authentification est proposée, et « Plus tard » est retenu.
-func TestSetupOffersTwoFactor(t *testing.T) {
+// authentification n'est pas proposée (décision de l'utilisateur du
+// 2026-12-04) ; elle l'est à un compte invité, et « Plus tard » est retenu.
+func TestSetupDoesNotOfferTwoFactor(t *testing.T) {
 	f := newTwoFactorFixture(t, true)
 	admin := f.admin(t)
 	state := f.session(t, admin)
-	if state.Account == nil || !state.Account.TwoFactorOffer || !state.EmailCodes {
+	if state.Account == nil || state.Account.TwoFactorOffer || state.Account.TwoFactor || !state.EmailCodes {
 		t.Fatalf("après la création de l'administrateur : %+v %+v", state, state.Account)
 	}
-	later := f.do(http.MethodPost, "/pi-appliance/api/account/two-factor/later", "", "", admin)
+	paul := f.acceptInvite(t, f.invite2(t, admin, "paul"))
+	if !f.session(t, paul).Account.TwoFactorOffer {
+		t.Fatal("non proposée au compte invité")
+	}
+	later := f.do(http.MethodPost, "/pi-appliance/api/account/two-factor/later", "", "", paul)
 	if later.Code != http.StatusOK || decode[auth.Public](t, later).TwoFactorOffer {
 		t.Fatalf("« Plus tard » : %d %s", later.Code, later.Body.String())
 	}
-	if f.session(t, admin).Account.TwoFactorOffer {
+	if f.session(t, paul).Account.TwoFactorOffer {
 		t.Fatal("proposée de nouveau après « Plus tard »")
 	}
 }

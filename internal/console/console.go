@@ -544,6 +544,14 @@ func (c *console) setup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c.Accounts.SetLanguage(account.Name, request.Lang)
+	// Premier administrateur : pas de proposition de double authentification
+	// pendant la mise en route (décision de l'utilisateur du 2026-12-04,
+	// spécification 8.1) ; elle reste possible dans « Mon compte ».
+	if offered, err := c.Accounts.DismissTwoFactorOffer(account.Name); err == nil {
+		account = offered
+	} else {
+		log.Printf("proposition de double authentification : %v", err)
+	}
 	if err := c.saveACMEEmail(account.Email); err != nil {
 		log.Printf("adresse de contact Let's Encrypt : %v", err)
 		writeError(w, http.StatusInternalServerError, "Le compte est créé, mais l'adresse de contact ACME n'a pas pu être enregistrée. Corrigez le problème puis reconnectez-vous.")

@@ -497,25 +497,35 @@ a {
   gap: 0.5rem;
 }
 
+/* Chaque Wi-Fi trouvé est un bouton framboise, large et facile à toucher
+   (demande de l'utilisateur du 2026-12-04) ; le Wi-Fi choisi est entouré. */
 .wifi-list button {
   width: 100%;
+  min-height: 3.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  background: var(--card);
-  color: var(--ink);
-  border: 2px solid var(--line);
-  box-shadow: none;
+  padding: 0.5rem 1.5rem;
+  border: 3px solid transparent;
   text-align: start;
+  overflow-wrap: anywhere;
 }
 
 .wifi-list button[aria-pressed="true"] {
-  border-color: var(--brand);
+  background: var(--brand-dark);
+  border-color: var(--brand-pale);
+  outline: 3px solid var(--brand);
+}
+
+.wifi-list button:disabled {
+  cursor: not-allowed;
 }
 
 .wifi-list .meta {
   flex: none;
+  color: var(--brand-pale);
+  font-weight: 400;
 }
 
 /* Sauvegardes : bouton et heure de la nuit, puis une ligne par sauvegarde. */
