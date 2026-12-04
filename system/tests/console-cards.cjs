@@ -28,9 +28,11 @@ function check(label, ok, detail = "") {
   }
 }
 
+// Sans « #twoFactorOffer » : la double authentification n'est plus proposée
+// au premier administrateur, celui de ce test (TODO-2.101, 2026-12-04).
 const PI_CARDS = [
   "#updatesBox", "#versionsBox", "#piNow", "#nameForm", "#mobileBox", "#backupBox",
-  "a[href='diagnostic']", "#piHistory", "#twoFactorOffer", "#internetAddressSection", "#accessSection",
+  "a[href='diagnostic']", "#piHistory", "#internetAddressSection", "#accessSection",
   "#mailSection", "#alertsSection", "#accountsSection", "#accountSection",
 ];
 
