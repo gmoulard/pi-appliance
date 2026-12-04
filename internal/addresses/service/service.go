@@ -110,6 +110,7 @@ func Open(path string, dns DNS) (*Service, error) {
 // Handler : API du service (addresses/protocol.go).
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("GET /api/names/{name}", s.check)
 	mux.HandleFunc("GET /api/mine", s.signed(s.mine))
 	mux.HandleFunc("POST /api/names", s.signed(s.reserve))
