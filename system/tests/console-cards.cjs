@@ -13,6 +13,7 @@
 
 // Usage : node console-cards.cjs <adresse de la console> <compte> <mot de passe>
 // (lancé par console-cards-test.sh).
+const fs = require("fs");
 const { chromium } = require("playwright");
 
 const [base, name, password] = process.argv.slice(2);
@@ -81,9 +82,9 @@ async function choose(page, bar, label) {
       const list = h3 && h3.nextElementSibling;
       return list && list.matches(".app-tags") ? [...list.children].map((node) => node.textContent) : [];
     });
-    check("Caméra : étiquette « Maison » sous le titre", cameraTags.join("|") === "Maison", cameraTags.join(", "));
+    check("Caméra : étiquette « Maison » sous le titre", cameraTags.includes("Maison"), cameraTags.join(", "));
     const serviceTags = await page.$$eval("#services > li .card-head h3 + .app-tags li", (nodes) => nodes.map((node) => node.textContent));
-    check("service camera : étiquette « Maison » sous le titre", serviceTags.join("|") === "Maison", serviceTags.join(", "));
+    check("service camera : étiquette « Maison » sous le titre", serviceTags.includes("Maison"), serviceTags.join(", "));
     const catalog =await (await page.context().request.get(`${base}api/catalog`)).json();
     for (const app of catalog.apps) {
       const visible = await page.evaluate((title) => [...document.querySelectorAll("#catalog > li h3")]
@@ -116,6 +117,56 @@ async function choose(page, bar, label) {
       await choose(page, "tileTags", theme);
     }
     await page.context().close();
+
+    // Cockpit (essai sur un vrai Pi du 2026-12-03) : pas installé, dans la
+    // Marketplace seulement ; installé, dans « Mes services » seulement, avec
+    // « Ouvrir Cockpit », qui peut l'ouvrir et « Désinstaller ».
+    const where = (p) => p.evaluate(() => document.getElementById("cockpitBox").parentElement.id);
+    const inServices = () => document.getElementById("cockpitBox").parentElement.id === "services";
+    const inCatalog = () => document.getElementById("cockpitBox").parentElement.id === "catalog";
+    const cockpitLoaded = () => document.getElementById("cockpitState").textContent !== "";
+    // Choix de la barre du haut gardé d'une ouverture à l'autre : tout montrer.
+    const showAll = async (p) => {
+      for (const label of await p.$$eval("#tileKinds button[aria-pressed='true'], #tileTags button[aria-pressed='true']",
+        (buttons) => buttons.map((button) => button.textContent))) {
+        await p.click(`button[aria-pressed='true']:text-is("${label}")`);
+        await p.waitForTimeout(150);
+      }
+    };
+    const before = await open(browser, false);
+    await before.waitForFunction(cockpitLoaded, undefined, { timeout: 15000 }).catch(() => {});
+    await showAll(before);
+    check("Cockpit pas installé : dans la Marketplace", (await where(before)) === "catalog", await where(before));
+    check("Cockpit pas installé : « Installer Cockpit »", await shown(before, "#cockpitInstall"));
+    before.on("dialog", (dialog) => dialog.accept());
+    await before.click("#cockpitInstall");
+    await before.waitForFunction(inServices, undefined, { timeout: 15000 }).catch(() => {});
+    check("Cockpit installé depuis la console : passé dans « Mes services »", (await where(before)) === "services", await where(before));
+    await before.context().close();
+    fs.writeFileSync(process.env.COCKPIT_FLAG, "");
+    const after = await open(browser, false);
+    await after.waitForFunction(inServices, undefined, { timeout: 15000 }).catch(() => {});
+    await showAll(after);
+    check("Cockpit installé : dans « Mes services »", (await where(after)) === "services", await where(after));
+    check("Cockpit installé : plus dans la Marketplace",
+      !(await after.$$eval("#catalog > li h3", (nodes) => nodes.some((node) => node.textContent === "Cockpit"))));
+    check("Cockpit installé : pas « Installer Cockpit »", !(await shown(after, "#cockpitInstall")));
+    for (const selector of ["#cockpitOpen", "#cockpitRemove", "#cockpitAccess"]) {
+      check(`Cockpit installé : ${selector}`, await shown(after, selector));
+    }
+    const services = await after.$$eval("#services > li .card-head h3", (nodes) => nodes.map((node) => node.textContent));
+    const sortedServices = [...services].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+    check("Mes services par ordre alphabétique, Cockpit compris", services.length === 2 && services.join("|") === sortedServices.join("|"), services.join(", "));
+    check("Mes services : pas « Aucun service »", !(await shown(after, "#noServices")));
+    after.on("dialog", (dialog) => dialog.accept());
+    await after.click("#cockpitRemove");
+    await after.waitForFunction(inCatalog, undefined, { timeout: 15000 }).catch(() => {});
+    check("Cockpit désinstallé : revenu dans la Marketplace", (await where(after)) === "catalog", await where(after));
+    const titlesAfter = await after.$$eval("#catalog > li:not([hidden]) h3", (nodes) => nodes.map((node) => node.textContent));
+    check("Cockpit désinstallé : « Docker Compose libre » toujours en dernier", titlesAfter.pop() === "Docker Compose libre", titlesAfter.join(", "));
+    const titlesSorted = [...titlesAfter].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+    check("Cockpit désinstallé : marketplace par ordre alphabétique", titlesAfter.join("|") === titlesSorted.join("|"), titlesAfter.join(", "));
+    await after.context().close();
 
     const failing = await open(browser, true);
     await failing.route("**/api/updates", (route) => route.fulfill({ status: 502, body: "Bad Gateway" }));

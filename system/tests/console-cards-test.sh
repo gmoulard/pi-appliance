@@ -14,7 +14,8 @@
 
 # Cartes de la console à l'écran (TODO-5.27 à 5.29) : la console de ce dépôt,
 # sans Pi ni Docker, avec un faux script des correctifs du système et un
-# service « camera » déjà installé, ouverte
+# service « camera » déjà installé, un faux cockpit.sh (Cockpit installé ou
+# non, dans « Mes services » ou dans la Marketplace), ouverte
 # dans Chromium sans tête par console-cards.cjs (Playwright).
 #
 # Usage : sh system/tests/console-cards-test.sh
@@ -51,6 +52,22 @@ status) echo '{"packages":[{"name":"openssl","security":true},{"name":"curl","se
 esac
 EOF
 chmod +x "$TMP/updates.sh"
+# Faux cockpit.sh : installé tant que le fichier « cockpit-installed » existe ;
+# l'installation et le retrait sont immédiats.
+cat >"$TMP/cockpit.sh" <<EOF
+#!/bin/sh
+flag="$TMP/cockpit-installed"
+case "\$1" in
+status)
+	if [ -f "\$flag" ]; then installed=true; else installed=false; fi
+	echo "{\"installed\":\$installed,\"active\":\$installed,\"accounts\":[],\"path\":\"/cockpit/\",\"job\":null}" ;;
+install) touch "\$flag"; echo '{}' ;;
+remove) rm -f "\$flag"; echo '{}' ;;
+sync) cat >/dev/null; echo '{"accounts":{},"conflicts":[]}' ;;
+*) echo '{}' ;;
+esac
+EOF
+chmod +x "$TMP/cockpit.sh"
 mkdir -p "$TMP/data/services/camera" "$TMP/tls"
 printf '{"name":"camera","app":"camera","app_name":"Caméra et timelapse","address":"camera-pi-essai.local","installed_at":"2026-11-25T00:00:00Z"}\n' \
 	>"$TMP/data/services/camera/instance.json"
@@ -58,7 +75,7 @@ printf '{"name":"camera","app":"camera","app_name":"Caméra et timelapse","addre
 "$TMP/pi-appliance" -addr "127.0.0.1:$PORT" -data "$TMP/data" -domain pi-essai.local \
 	-reset-file "" -network-script "" -stats-url "" -storage-script "" -backup-script "" \
 	-updates-script "$TMP/updates.sh" -diagnostic-script "" -diagnostic-file "" -rescue-addr "" -tls-dir "$TMP/tls" \
-	-cockpit-script "" -ssh-login-script "" -release-repo "" -catalog-url "" -cli-token-file "$TMP/token" \
+	-cockpit-script "$TMP/cockpit.sh" -ssh-login-script "" -release-repo "" -catalog-url "" -cli-token-file "$TMP/token" \
 	-addresses-url "" -upnp=false -mail-relay=false >"$TMP/console.log" 2>&1 &
 CONSOLE_PID=$!
 
@@ -75,4 +92,5 @@ curl -fsS --noproxy '*' -c "$TMP/cookies" -H 'X-Pi-Appliance: 1' -H 'Content-Typ
 	-o /dev/null "$API/setup"
 curl -fsS --noproxy '*' -b "$TMP/cookies" -H 'X-Pi-Appliance: 1' -X POST -o /dev/null "$API/wizard"
 
-node "$ROOT/system/tests/console-cards.cjs" "http://127.0.0.1:$PORT/pi-appliance/" essai Essai-des-cartes-2026
+COCKPIT_FLAG="$TMP/cockpit-installed" \
+	node "$ROOT/system/tests/console-cards.cjs" "http://127.0.0.1:$PORT/pi-appliance/" essai Essai-des-cartes-2026

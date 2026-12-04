@@ -366,6 +366,8 @@ async function loadServices() {
     card.append(cardHead(service.app, `${service.name} (${service.app_name})`, detail, service.tags || []), actions);
     return card;
   }));
+  // Cockpit installé : sa carte reprend sa place parmi les services.
+  placeCockpit();
 }
 
 // Dépôt des fichiers d'un site par Nextcloud (spécification 6.3) : la
@@ -1166,7 +1168,8 @@ async function loadCatalog() {
   // Cockpit, installé sur le système et non dans un conteneur, a sa carte à
   // part, gardée d'un chargement à l'autre (spécification 6.4). Ordre
   // alphabétique des noms, Cockpit compris (TODO-5.27).
-  cards.push([cockpitBox.querySelector("h3").textContent, cockpitBox]);
+  // Installé, il est dans « Mes services » et pas ici (placeCockpit).
+  if (!cockpitInServices()) cards.push([cockpitBox.querySelector("h3").textContent, cockpitBox]);
   cards.sort(([a], [b]) => a.localeCompare(b, LOCALE, { sensitivity: "base" }));
   catalogList.replaceChildren(...cards.map(([, card]) => card));
   // Carte de Cockpit remplie même si « Mon Pi » n'a pas été chargé.
@@ -3132,6 +3135,40 @@ function showCockpit() {
   cockpitOpen.disabled = !status.active;
 }
 
+// Carte de Cockpit (essai sur un vrai Pi du 2026-12-03 : une fois installé, il
+// restait dans la Marketplace et n'était pas dans « Mes services ») :
+// installé, ou en cours de désinstallation, dans « Mes services » parmi les
+// services par ordre alphabétique (ouvrir, qui peut l'ouvrir, désinstaller) ;
+// pas installé, ou en cours d'installation, dans la Marketplace seulement.
+function cockpitInServices() {
+  const status = cockpitStatus;
+  if (!status) return false;
+  if (cockpitBusy(status)) return status.job.action === "remove";
+  return Boolean(status.installed);
+}
+
+function cardName(card) {
+  const title = card.querySelector("h3");
+  return title ? title.textContent : "";
+}
+
+function placeCockpit() {
+  const name = cardName(cockpitBox);
+  const after = (card) => card !== cockpitBox && cardName(card).localeCompare(name, LOCALE, { sensitivity: "base" }) > 0;
+  if (cockpitInServices()) {
+    servicesList.insertBefore(cockpitBox, [...servicesList.children].find(after) || null);
+    noServices.hidden = true;
+    return;
+  }
+  if (cockpitBox.parentElement === catalogList) return;
+  const wasService = cockpitBox.parentElement === servicesList;
+  // Le Docker Compose libre reste à la fin de la Marketplace.
+  const next = [...catalogList.children].find((card) => after(card) ||
+    (card.dataset.tags || "").split(" ").includes("docker-custom"));
+  catalogList.insertBefore(cockpitBox, next || null);
+  if (wasService) noServices.hidden = servicesList.children.length > 0;
+}
+
 // loadCockpit rend vrai quand plus rien n'est en cours.
 async function loadCockpit() {
   try {
@@ -3142,6 +3179,7 @@ async function loadCockpit() {
     // lieu de disparaître sans explication.
     cockpitStatus = null;
     if (error.status === 403 || error.status === 404) {
+      placeCockpit();
       cockpitBox.hidden = true;
       return true;
     }
@@ -3154,6 +3192,7 @@ async function loadCockpit() {
   }
   cockpitBox.hidden = false;
   showCockpit();
+  placeCockpit();
   loadCockpitAccess();
   return !cockpitBusy(cockpitStatus);
 }
