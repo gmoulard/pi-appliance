@@ -35,7 +35,10 @@ fake() {
 }
 fake systemctl 'echo "systemctl $*" >>"$FAKE/calls"
 case "$1" in is-active | is-enabled) [ -e "$FAKE/ssh-on" ] ;; enable) touch "$FAKE/ssh-on" ;; *) exit 0 ;; esac'
-fake sshd '[ -e "$FAKE/no-password" ] && echo "passwordauthentication no" || echo "passwordauthentication yes"'
+fake sshd 'case "$1" in
+-t) [ ! -e "$FAKE/sshd-refuses" ] ;;
+*) [ -e "$FAKE/no-password" ] && echo "passwordauthentication no" || echo "passwordauthentication yes" ;;
+esac'
 # Comptes du Pi : un fichier par compte dans $FAKE/users, avec ses groupes.
 fake id 'case "$1" in
 -u) [ -e "$FAKE/users/$2" ] ;;
@@ -74,7 +77,10 @@ fake loginctl 'exit 0'
 fake chpasswd 'cat >>"$FAKE/chpasswd"'
 fake ssh-keygen 'echo "ssh-keygen $*" >>"$FAKE/calls"'
 
-export PATH="$bin:$PATH" PI_STATE="$work/state"
+mkdir -p "$work/sshd_config.d"
+printf '# Raspberry Pi OS\nBanner /usr/share/userconf-pi/sshd_banner\n' >"$work/sshd_config.d/rename_user.conf"
+export PATH="$bin:$PATH" PI_STATE="$work/state" SSHD_CONF="$work/sshd_config.d/zz-pi-appliance-ssh-login.conf" \
+	SSHD_BANNER_CONF="$work/sshd_config.d/rename_user.conf"
 
 # check <nom> <valeur> <attendu>
 check() {
@@ -105,6 +111,8 @@ check "mot de passe tel quel" "$(cat "$fake/chpasswd")" "alice:une phrase de pas
 check "groupes de l'administrateur" "$(cat "$fake/users/alice")" "alice pia-ssh sudo"
 check "SSH allumé" "$(grep -c '^systemctl enable --now ssh$' "$fake/calls")" 1
 check "clés d'hôte" "$(grep -c '^ssh-keygen -A$' "$fake/calls")" 1
+check "beaucoup de clés avant le mot de passe" "$(grep -A1 '^Match Group pia-ssh$' "$SSHD_CONF" | tail -1 | tr -d '\t')" "MaxAuthTries 30"
+check "bannière de Raspberry Pi OS retirée" "$([ -e "$SSHD_BANNER_CONF" ] && echo gardée || echo retirée)" retirée
 check "groupe créé" "$(grep -c '^groupadd --system pia-ssh$' "$fake/calls")" 1
 check "nom pris sur le Pi" "$(printf 'guillaume 0 motdepasse\n' | run_enable | jq -r .user)" pia-guillaume
 check "compte du Pi intact" "$(cat "$fake/users/guillaume")" "guillaume guillaume sudo"
@@ -112,6 +120,7 @@ check "utilisateur sans sudo" "$(cat "$fake/users/pia-guillaume")" "pia-guillaum
 check "compte de Cockpit intact" "$(printf 'marie 0 motdepasse\n' | run_enable | jq -r .user)" pia-marie
 check "comptes listés" "$(run status | jq -c '[.active, .accounts]')" \
 	'[true,{"alice":"alice","guillaume":"pia-guillaume","marie":"pia-marie"}]'
+check "réglage inchangé : SSH pas relancé" "$(grep -c '^systemctl try-reload-or-restart ssh$' "$fake/calls")" 0
 check "réactivé : même compte" "$(printf 'alice 1 autre-motdepasse\n' | run_enable | jq -r .user)" alice
 check "un seul alice créé" "$(grep -c '^useradd .* alice$' "$fake/calls")" 1
 
@@ -126,6 +135,10 @@ check "mot de passe absent" "$(printf 'alice 1\n' | run_enable | jq -r .error)" 
 
 # alice devient simple utilisatrice, marie est supprimée de la console.
 check "synchronisation" "$(printf 'alice 0\nguillaume 1\n' | run sync | jq -c .removed)" '["pia-marie"]'
+rm -f "$SSHD_CONF"
+printf 'alice 0\nguillaume 1\n' | run sync >/dev/null
+check "Pi mis à jour : réglage remis" "$(grep -c MaxAuthTries "$SSHD_CONF")" 1
+check "Pi mis à jour : SSH relit son réglage" "$(grep -c '^systemctl try-reload-or-restart ssh$' "$fake/calls")" 1
 check "sudo retiré" "$(cat "$fake/users/alice")" "alice pia-ssh"
 check "sudo donné" "$(cat "$fake/users/pia-guillaume")" "pia-guillaume pia-ssh sudo"
 check "Cockpit intact" "$(cat "$fake/users/marie")" "marie sudo pia-cockpit"
@@ -134,6 +147,15 @@ check "désactivé" "$(run disable alice | jq -c .ok)" true
 check "compte supprimé" "$(grep -c '^userdel --remove alice$' "$fake/calls")" 1
 check "désactiver un inconnu" "$(run disable paul | jq -c .ok)" true
 check "désactiver sans nom" "$(run disable | jq -r .error)" invalid
+
+# Bannière qui dit autre chose, réglage refusé par sshd -t.
+printf 'Banner /etc/issue.net\n' >"$SSHD_BANNER_CONF"
+rm -f "$SSHD_CONF"
+touch "$fake/sshd-refuses"
+check "réglage refusé : compte quand même" "$(printf 'alice 1 motdepasse\n' | run_enable | jq -r .ok)" true
+check "réglage refusé : retiré" "$([ -e "$SSHD_CONF" ] && echo gardé || echo retiré)" retiré
+check "autre bannière gardée" "$([ -e "$SSHD_BANNER_CONF" ] && echo gardée || echo retirée)" gardée
+rm -f "$fake/sshd-refuses"
 
 touch "$fake/no-password"
 check "mots de passe refusés par SSH" "$(run status | jq -c .password_auth)" false

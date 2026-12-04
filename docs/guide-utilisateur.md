@@ -274,7 +274,7 @@ Dans « Mon Pi », thème « Entretien », la carte **Versions de la console** (
 
 ## Ligne de commande du Pi (SSH) {#ligne-de-commande}
 
-Pour vous connecter au Pi par SSH avec votre compte de la console : dans « Mon compte », carte **Connexion SSH**, retapez votre mot de passe et cliquez « Autoriser SSH avec mon compte » (depuis la maison). La carte donne la commande à taper, `ssh <votre nom>@<nom-du-pi>.local`, et le mot de passe est celui de la console (il suit ses changements). Un administrateur a aussi `sudo`, avec le même mot de passe ; un invité n'a pas SSH. « Ne plus autoriser SSH » efface ce compte du Pi et son dossier.
+Pour vous connecter au Pi par SSH avec votre compte de la console : dans « Mon compte », carte **Connexion SSH**, retapez votre mot de passe et cliquez « Autoriser SSH avec mon compte » (depuis la maison). La carte donne la commande à taper, `ssh <votre nom>@<nom-du-pi>.local`, et le mot de passe est celui de la console (il suit ses changements). Un administrateur a aussi `sudo`, avec le même mot de passe ; un invité n'a pas SSH. « Ne plus autoriser SSH » efface ce compte du Pi et son dossier. Si l'ordinateur répond « Too many authentication failures » sans demander le mot de passe (il essaie d'abord toutes ses clés SSH ; corrigé par une version de pi-appliance plus récente que la 0.3.6), tapez `ssh -o PubkeyAuthentication=no <votre nom>@<nom-du-pi>.local`.
 
 Pour les personnes à l'aise avec SSH, le Pi a une commande `pia` (nom long : `pi-appliance`). Tout ce qu'elle fait se fait aussi dans la console. Connectez-vous au Pi (`ssh <compte>@<nom-du-pi>.local`), puis :
 

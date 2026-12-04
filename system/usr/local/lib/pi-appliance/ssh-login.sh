@@ -31,6 +31,13 @@
 #                                 sudo suit le rôle
 #   ssh-login.sh disable <nom>    supprime le compte système et son dossier
 #
+# Réglage de sshd (enable) : un ordinateur qui présente beaucoup de clés avant
+# le mot de passe (agent SSH chargé, Windows) était coupé par « Too many
+# authentication failures » sans que le mot de passe soit demandé : pour les
+# comptes de pia-ssh, MaxAuthTries passe de 6 à 30. La bannière de Raspberry
+# Pi OS « SSH may not work until a valid user has been set up » (fausse une
+# fois un compte créé) est retirée.
+#
 # Seuls les comptes du groupe pia-ssh, créés ici, sont modifiés ou supprimés :
 # jamais un compte du Pi qui porte le même nom (celui de Raspberry Pi Imager),
 # ni un compte de Cockpit (groupe pia-cockpit). Le mot de passe n'est écrit
@@ -45,6 +52,9 @@ SSH_GROUP=${SSH_GROUP:-pia-ssh}
 COMMENT_SUFFIX=' (SSH, pi-appliance)'
 PASSWORD_MIN=8
 PASSWORD_MAX=256
+SSHD_CONF=${SSHD_CONF:-/etc/ssh/sshd_config.d/zz-pi-appliance-ssh-login.conf}
+SSHD_BANNER_CONF=${SSHD_BANNER_CONF:-/etc/ssh/sshd_config.d/rename_user.conf}
+MAX_AUTH_TRIES=30
 
 export LC_ALL=C
 
@@ -127,6 +137,33 @@ drop_user() {
 	userdel --remove "$1" >>"$LOG" 2>&1
 }
 
+# sshd_settings : MaxAuthTries des comptes de pia-ssh, bannière de Raspberry Pi
+# OS retirée ; rien n'est fait si c'est déjà en place (sync, chaque minute).
+# Réglage refusé par « sshd -t » : retiré, SSH garde l'ancien. SSH en marche
+# relit son réglage.
+sshd_settings() {
+	wanted=$(printf '# pi-appliance : comptes SSH de la console (ssh-login.sh). Un ordinateur qui\n# présente beaucoup de clés avant le mot de passe peut encore taper le mot de passe.\nMatch Group %s\n\tMaxAuthTries %s' \
+		"$SSH_GROUP" "$MAX_AUTH_TRIES")
+	changed=false
+	if [ "$(cat "$SSHD_CONF" 2>/dev/null || true)" != "$wanted" ]; then
+		mkdir -p "$(dirname "$SSHD_CONF")"
+		printf '%s\n' "$wanted" >"$SSHD_CONF"
+		changed=true
+	fi
+	if [ -f "$SSHD_BANNER_CONF" ] && ! grep -v '^[[:space:]]*\(#\|$\)' "$SSHD_BANNER_CONF" | grep -qvi '^[[:space:]]*banner[[:space:]].*userconf'; then
+		rm -f "$SSHD_BANNER_CONF"
+		changed=true
+	fi
+	if [ "$changed" = false ]; then return 0; fi
+	if ! sshd -t >>"$LOG" 2>&1; then
+		rm -f "$SSHD_CONF"
+		return 0
+	fi
+	if systemctl is-active --quiet ssh; then
+		systemctl try-reload-or-restart ssh >>"$LOG" 2>&1 || true
+	fi
+}
+
 ssh_state() {
 	active=false
 	enabled=false
@@ -189,6 +226,7 @@ enable_login() {
 	fi
 	# Clés d'hôte absentes (SSH jamais allumé sur cette carte) : sshd refuserait de démarrer.
 	if command -v ssh-keygen >/dev/null 2>&1; then ssh-keygen -A >>"$LOG" 2>&1 || true; fi
+	sshd_settings
 	if ! systemctl enable --now ssh >>"$LOG" 2>&1; then
 		fail failed "Le compte est prêt, mais SSH ne démarre pas."
 	fi
@@ -228,6 +266,8 @@ sync_accounts() {
 		fi
 	done
 	rm -f "$keep"
+	# Pi mis à jour après « Autoriser SSH » : le réglage de sshd suit.
+	if [ -n "$(members)" ]; then sshd_settings; fi
 	jq -n --argjson removed "$removed" '{ok: true, removed: $removed}'
 }
 
