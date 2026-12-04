@@ -6980,28 +6980,37 @@ async function showConsole(account, wizard) {
   // retarder l'ouverture de la page ; attendu seulement avant le catalogue, dont
   // les jauges d'installation s'en servent.
   let resourcesReady = Promise.resolve();
+  let adminSections = Promise.resolve();
   if (account.role === "admin") {
     resourcesReady = loadResources().catch(() => null);
     startDashboard();
-    internetAddressSection.hidden = false;
-    await loadAddress();
-    await loadInternet();
-    accessSection.hidden = false;
-    await loadAccess();
-    await loadRelay();
-    internetAddressTimer = setInterval(loadAddress, 15000);
-    await loadStats();
-    await loadNetwork();
-    accountsSection.hidden = false;
-    await loadAccounts();
-    await loadMail();
-    await loadAlerts();
+    adminSections = loadAdminSections();
   }
-  await resourcesReady;
-  await loadCatalog();
-  await loadServices();
-  if (account.role !== "admin") await loadCockpitAccess();
+  // NE PAS attendre les écrans de l'administrateur avant la marketplace : une
+  // dizaine de lectures à la suite la retardaient de plusieurs secondes sur un Pi.
+  const catalogAndServices = (async () => {
+    await resourcesReady;
+    await loadCatalog();
+    await loadServices();
+    if (account.role !== "admin") await loadCockpitAccess();
+  })();
+  await Promise.all([adminSections, catalogAndServices]);
   catalogRefreshed.then((result) => result && showCatalogRefresh(result)).catch(() => null);
+}
+
+async function loadAdminSections() {
+  internetAddressSection.hidden = false;
+  accessSection.hidden = false;
+  accountsSection.hidden = false;
+  internetAddressTimer = setInterval(loadAddress, 15000);
+  await Promise.all([
+    loadAddress().then(loadInternet).then(loadAccess).then(loadRelay),
+    loadStats(),
+    loadNetwork(),
+    loadAccounts(),
+    loadMail(),
+    loadAlerts(),
+  ]);
 }
 
 api("health")
