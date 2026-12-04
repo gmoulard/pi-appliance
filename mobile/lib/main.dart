@@ -94,7 +94,7 @@ class _AccueilState extends State<Accueil> {
         await showServices(context, pi);
       case 'desappairer':
         if (await confirm(context, 'Désappairer ce téléphone ?',
-            'Il faudra de nouveau le mot de passe, ou un nouveau code d\'appairage, pour ouvrir la console de « ${pi.name} ».')) {
+            'Il faudra de nouveau le mot de passe pour ouvrir la console de « ${pi.name} » ; le téléphone sera alors appairé de nouveau.')) {
           if (!mounted) return;
           await unpair(context, pi);
         }
@@ -248,7 +248,7 @@ class _Vide extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 28),
-            BoutonPrincipal(onPressed: onNew, icon: Icons.power, label: 'Installer un nouveau Pi', sombre: true),
+            BoutonPrincipal(onPressed: onNew, icon: Icons.power, label: 'Installer un nouveau Pi'),
             const SizedBox(height: 14),
             BoutonSecondaire(onPressed: onAdd, icon: Icons.add, label: 'Ajouter un Pi déjà installé'),
           ],

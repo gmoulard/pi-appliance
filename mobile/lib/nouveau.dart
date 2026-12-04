@@ -14,8 +14,9 @@
 // Installer un Pi qui vient d'être branché : le téléphone rejoint son Wi-Fi de
 // configuration (`pi-appliance-XXXX`, ouvert, Pi à 10.42.0.1 ; spécification
 // 5.1) sans passer par les réglages, puis ouvre l'assistant de la console.
-// Après la création du compte, « Appairer ce téléphone » (code d'appairage
-// demandé à la session, à la maison seulement). Si le téléphone ne sait pas
+// Dès la création du compte, le Pi est gardé dans « Mes Pi » (adresse
+// <nom>.local, identifiant) et le téléphone appairé tout seul (console.dart,
+// _autoPair). Si le téléphone ne sait pas
 // rejoindre ce Wi-Fi lui-même, il est rejoint dans les réglages et
 // l'application y fait passer son trafic (sans quoi Android l'envoie par les
 // données mobiles, ce Wi-Fi n'ayant pas internet).
@@ -29,7 +30,7 @@ import 'natif.dart';
 import 'pi.dart';
 
 /// Adresse de la console sur le Wi-Fi de configuration.
-const setupBase = 'https://10.42.0.1/pi-appliance';
+const setupBase = 'https://$setupHost/pi-appliance';
 
 class Nouveau extends StatelessWidget {
   const Nouveau({super.key});
@@ -99,8 +100,9 @@ class Nouveau extends StatelessWidget {
             const Etape(
               numero: 3,
               titre: 'Suivez l\'assistant',
-              texte: 'Choisissez le réseau de la maison et créez votre compte, '
-                  'puis touchez « Appairer ce téléphone » : la console s\'ouvrira ensuite sans mot de passe.',
+              texte: 'Choisissez le réseau de la maison et créez votre compte. '
+                  'Le Pi est alors gardé dans « Mes Pi » et le téléphone s\'y relie tout seul : '
+                  'sa console s\'ouvrira ensuite sans mot de passe.',
             ),
             const SizedBox(height: 12),
             const Etape(

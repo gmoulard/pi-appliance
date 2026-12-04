@@ -75,7 +75,15 @@ func mobileFixture(t *testing.T, domain string) (fixture, string) {
 	return fixture{handler: handler, accounts: accounts, manager: manager}, hex.EncodeToString(sum[:])[:16]
 }
 
+// withLocalIP remplace l'adresse IP du Pi dans la maison le temps du test.
+func withLocalIP(t *testing.T, ip string) {
+	saved := localIPv4
+	localIPv4 = func() string { return ip }
+	t.Cleanup(func() { localIPv4 = saved })
+}
+
 func TestHello(t *testing.T) {
+	withLocalIP(t, "")
 	f, id := mobileFixture(t, "controltower.local")
 	cookie := f.admin(t)
 	if response := f.install(`{"app": "nextcloud"}`, cookie); response.Code != http.StatusCreated {
@@ -146,6 +154,23 @@ func TestHelloInternet(t *testing.T) {
 	}
 	if hello := decode[Hello](t, f.do(http.MethodGet, "/pi-appliance/api/hello", "", "", nil)); hello.Internet != "https://vdl.example.org/pi-appliance" {
 		t.Fatalf("console ouverte sur internet : %q", hello.Internet)
+	}
+}
+
+// L'adresse IP du Pi dans la maison : pour une demande venue de la maison,
+// jamais pour une demande venue d'internet.
+func TestHelloLocalIP(t *testing.T) {
+	withLocalIP(t, "192.168.1.42")
+	f, _ := mobileFixture(t, "controltower.local")
+	if hello := decode[Hello](t, f.do(http.MethodGet, "/pi-appliance/api/hello", "", "", nil)); hello.LocalIP != "192.168.1.42" {
+		t.Fatalf("depuis la maison : local_ip %q", hello.LocalIP)
+	}
+	response := f.fromOutside(http.MethodGet, "/pi-appliance/api/hello", "", nil)
+	if response.Code != http.StatusOK {
+		t.Fatalf("depuis internet : code %d", response.Code)
+	}
+	if body := response.Body.String(); strings.Contains(body, "local_ip") || strings.Contains(body, "192.168.1.42") {
+		t.Fatalf("depuis internet, l'adresse de la maison ne doit pas sortir : %s", body)
 	}
 }
 

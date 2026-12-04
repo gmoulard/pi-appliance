@@ -25,4 +25,49 @@ void main() {
     applyHello(pi, Hello.fromJson({'name': 'pi-vdl', 'version': 'v0.3.2', 'id': 'abc', 'services': []}));
     expect(pi.internet, 'https://vdl.moulard.org/pi-appliance');
   });
+
+  Hello hello(String name, {String? localIp}) =>
+      Hello.fromJson({'name': name, 'version': 'v0.3.6', 'id': 'abc', 'services': [], 'local_ip': ?localIp});
+
+  test('adresse IP de la maison reprise de api/hello et de l\'adresse jointe', () {
+    final pi = Pi(id: 'abc', name: 'salon', local: 'https://salon.local/pi-appliance');
+    applyHello(pi, hello('salon', localIp: '192.168.1.20'));
+    expect(pi.localIp, '192.168.1.20');
+    expect(pi.local, 'https://salon.local/pi-appliance');
+    // Console d'avant local_ip, jointe par son adresse IP (mDNS).
+    applyHello(pi, hello('salon'), base: 'https://192.168.1.31/pi-appliance');
+    expect(pi.localIp, '192.168.1.31');
+    // Une adresse d'internet n'est pas une adresse de la maison.
+    applyHello(pi, hello('salon'), base: 'https://salon.pi-appliance.com/pi-appliance');
+    expect(pi.localIp, '192.168.1.31');
+    expect(pi.bases, ['https://salon.local/pi-appliance', 'https://192.168.1.31/pi-appliance']);
+  });
+
+  test('installation : l\'adresse du Wi-Fi de configuration devient <nom>.local', () {
+    final pi = Pi(id: 'abc', name: 'pi-appliance-ab12', local: 'https://10.42.0.1/pi-appliance');
+    applyHello(pi, hello('salon', localIp: '10.42.0.1'), base: 'https://10.42.0.1/pi-appliance');
+    expect(pi.local, 'https://salon.local/pi-appliance');
+    expect(pi.localIp, isNull);
+  });
+
+  test('adresse tapée par IP, puis Pi renommé', () {
+    final pi = Pi(id: 'abc', name: '', local: 'https://192.168.1.20/pi-appliance');
+    applyHello(pi, hello('salon'));
+    expect((pi.local, pi.localIp), ('https://salon.local/pi-appliance', '192.168.1.20'));
+    applyHello(pi, hello('garage'));
+    expect(pi.local, 'https://garage.local/pi-appliance');
+    // Sans identifiant, l'adresse est la clé du Pi : inchangée.
+    final old = Pi(id: '', name: 'salon', local: 'https://salon.local/pi-appliance');
+    applyHello(old, hello('garage'));
+    expect(old.local, 'https://salon.local/pi-appliance');
+  });
+
+  test('adresses IP gardées', () {
+    for (final ip in ['192.168.1.20', '10.0.0.5', 'fd00::5']) {
+      expect(keptLocalIp(ip), isTrue, reason: ip);
+    }
+    for (final ip in ['10.42.0.1', '127.0.0.1', 'fe80::1', '8.8.8.8', 'salon.local']) {
+      expect(keptLocalIp(ip), isFalse, reason: ip);
+    }
+  });
 }

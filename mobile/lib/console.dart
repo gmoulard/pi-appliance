@@ -14,11 +14,17 @@
 // La console du Pi dans l'application (ses services s'ouvrent dans le
 // navigateur du téléphone). Session ouverte par la
 // clé du téléphone : son cookie est posé dans la vue web avant le chargement.
-// Pas encore appairé : bouton « Appairer ce téléphone », qui demande un code
-// d'appairage à la session ouverte par mot de passe (api/device/code), puis
-// appaire (api/device/pair). Installation par le Wi-Fi de configuration :
-// quand le Pi ne répond plus (il a fermé ce Wi-Fi), écran « Le Pi a rejoint le réseau de
-// la maison ».
+// Pas encore appairé : dès qu'une session est ouverte par mot de passe dans la
+// vue web (cookie de session, regardé après chaque page chargée et toutes les
+// 3 secondes), le téléphone s'appaire tout seul, sans bouton : code
+// d'appairage demandé à cette session (api/device/code), puis api/device/pair ;
+// le Pi est d'abord gardé dans « Mes Pi » (adresse <nom>.local et identifiant).
+// Refusé (loin de la maison sans double authentification, session expirée) :
+// rien n'est dit, nouvel essai à la page suivante. Installation par le Wi-Fi
+// de configuration : quand le Pi ne répond plus (il a fermé ce Wi-Fi), écran
+// « Le Pi a rejoint le réseau de la maison ».
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -66,12 +72,27 @@ class _ConsoleState extends State<Console> {
   /// Le Pi a fermé son Wi-Fi de configuration (installation seulement).
   bool _fin = false;
 
+  /// Le Pi de cette console ; remplacé par celui qui porte son identifiant
+  /// quand il est gardé dans « Mes Pi » (installation).
+  late Pi _pi = widget.pi;
+
+  /// Le Pi est gardé dans « Mes Pi » (installation : une fois le compte créé).
+  bool _saved = false;
+
+  /// Appairage automatique : regard sur le cookie de session, essai en cours,
+  /// session refusée (réessayée à la page suivante).
+  Timer? _guet;
+  bool _pairing = false;
+  String? _refused;
+
   String get _start => '${widget.base}/';
 
   @override
   void initState() {
     super.initState();
+    _saved = !widget.setup;
     _prepare();
+    if (!_pi.paired) _guet = Timer.periodic(const Duration(seconds: 3), (_) => _autoPair());
     if (widget.setup) {
       _veille = Veille(check: _repond, onPerdu: () {
         if (mounted) setState(() => _fin = true);
@@ -92,6 +113,7 @@ class _ConsoleState extends State<Console> {
 
   @override
   void dispose() {
+    _guet?.cancel();
     _veille?.stop();
     if (widget.setup) {
       Natif.quitterWifiPi().catchError((_) {});
@@ -118,37 +140,58 @@ class _ConsoleState extends State<Console> {
     );
   }
 
-  /// Appaire le téléphone avec la session ouverte dans la vue web.
-  Future<void> _pair() async {
-    final cookie = await CookieManager.instance().getCookie(url: WebUri('${widget.base}/'), name: sessionCookie);
-    if (!mounted) return;
-    final token = cookie?.value as String?;
-    if (token == null || token.isEmpty) {
-      showError(context, ApiError('session'));
-      return;
-    }
-    final session = await busy(context, 'Appairage du téléphone…', () async {
+  /// Appaire le téléphone, sans rien demander, dès qu'une session est ouverte
+  /// par mot de passe dans la vue web ; garde d'abord le Pi dans « Mes Pi ».
+  /// La session de la vue web reste celle du mot de passe : pas de
+  /// rechargement, l'assistant continue.
+  Future<void> _autoPair() async {
+    if (_pi.paired || _pairing || _fin || !_ready || !mounted) return;
+    _pairing = true;
+    String? token;
+    try {
+      final cookie = await CookieManager.instance().getCookie(url: WebUri('${widget.base}/'), name: sessionCookie);
+      token = cookie?.value as String?;
+      if (token == null || token.isEmpty || token == _refused) return;
       final api = PiApi(widget.base);
+      final Hello hello;
       try {
-        final hello = await api.hello();
-        applyHello(widget.pi, hello);
-        // Installation par le Wi-Fi de configuration : le Pi sera ensuite à
-        // son adresse de la maison, <nom>.local.
-        if (Uri.parse(widget.pi.local).host == Uri.parse(widget.base).host && !widget.pi.local.contains('.local')) {
-          widget.pi.local = 'https://${hello.name}.local/pi-appliance';
-        }
-        final code = await api.deviceCode(token);
-        return pairPi(widget.pi, widget.base, code.code, piId: code.piId);
+        hello = await api.hello();
       } finally {
         api.close();
       }
-    });
-    if (session == null || !mounted) return;
-    await _putCookie(session.token);
-    setState(() {});
-    if (!mounted) return;
-    showInfo(context, 'Téléphone appairé : la console s\'ouvrira désormais sans mot de passe.');
-    if (mounted) await _web?.reload();
+      // Installation : le Pi prend son identifiant ; son adresse de la maison
+      // devient <nom>.local (applyHello), celle du Wi-Fi de configuration
+      // n'est pas gardée.
+      final pi = _pi.id.isEmpty && hello.id.isNotEmpty ? _pi.copy(id: hello.id) : _pi;
+      applyHello(pi, hello, base: widget.base);
+      await PiStore.put(pi);
+      if (!mounted) return;
+      setState(() {
+        _pi = pi;
+        _saved = true;
+      });
+      final code = await _code(token);
+      await pairPi(pi, widget.base, code.code, piId: code.piId);
+      _guet?.cancel();
+      if (!mounted) return;
+      setState(() {});
+      showInfo(context, 'Téléphone appairé : « ${pi.name} » s\'ouvrira désormais sans mot de passe.');
+    } catch (_) {
+      // Loin de la maison sans double authentification, session expirée, Pi
+      // qui ne répond pas : rien à dire, nouvel essai à la page suivante.
+      _refused = token;
+    } finally {
+      _pairing = false;
+    }
+  }
+
+  Future<DeviceCode> _code(String token) async {
+    final api = PiApi(widget.base);
+    try {
+      return await api.deviceCode(token);
+    } finally {
+      api.close();
+    }
   }
 
   @override
@@ -170,12 +213,12 @@ class _ConsoleState extends State<Console> {
           title: Row(children: [
             const Symbole(size: 28),
             const SizedBox(width: 10),
-            Expanded(child: Text(widget.title ?? widget.pi.name, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(widget.title ?? _pi.name, overflow: TextOverflow.ellipsis)),
           ]),
           actions: [
             IconButton(tooltip: 'Recharger', icon: const Icon(Icons.refresh), onPressed: () => _web?.reload()),
-            if (widget.pi.services.isNotEmpty)
-              IconButton(tooltip: 'Services', icon: const Icon(Icons.apps), onPressed: () => showServices(context, widget.pi)),
+            if (_pi.services.isNotEmpty)
+              IconButton(tooltip: 'Services', icon: const Icon(Icons.apps), onPressed: () => showServices(context, _pi)),
           ],
           bottom: _progress < 1
               ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(value: _progress))
@@ -183,7 +226,8 @@ class _ConsoleState extends State<Console> {
         ),
         body: _fin
             ? FinInstallation(
-                paired: widget.pi.paired,
+                paired: _pi.paired,
+                saved: _saved,
                 onRetour: () => Navigator.of(context).pop(),
                 onRester: () {
                   _veille?.reprendre();
@@ -210,6 +254,12 @@ class _ConsoleState extends State<Console> {
                 },
                 onWebViewCreated: (controller) => _web = controller,
                 onProgressChanged: (_, progress) => setState(() => _progress = progress / 100),
+                // Page chargée : session peut-être ouverte par mot de passe,
+                // appairage essayé (de nouveau, même après un refus).
+                onLoadStop: (_, _) {
+                  _refused = null;
+                  _autoPair();
+                },
                 // Certificat fait par le Pi lui-même : accepté pour les seules
                 // adresses de la maison (api.dart, isHomeHost).
                 onReceivedServerTrustAuthRequest: (_, challenge) async => ServerTrustAuthResponse(
@@ -218,18 +268,6 @@ class _ConsoleState extends State<Console> {
                       : ServerTrustAuthResponseAction.CANCEL,
                 ),
               ),
-        bottomNavigationBar: !widget.pi.paired && !_fin
-            ? SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                  child: BoutonPrincipal(
-                    onPressed: _pair,
-                    icon: Icons.phonelink_lock,
-                    label: 'Appairer ce téléphone',
-                  ),
-                ),
-              )
-            : null,
       ),
     );
   }
@@ -238,10 +276,13 @@ class _ConsoleState extends State<Console> {
 /// Le Pi a fermé son Wi-Fi de configuration : il est passé sur le réseau de
 /// la maison. La suite de l'assistant se fait depuis « Mes Pi ».
 class FinInstallation extends StatelessWidget {
-  const FinInstallation({super.key, required this.paired, required this.onRetour, required this.onRester});
+  const FinInstallation({super.key, required this.paired, this.saved = false, required this.onRetour, required this.onRester});
 
-  /// Téléphone appairé : le Pi est déjà dans « Mes Pi ».
+  /// Téléphone appairé : le Pi est dans « Mes Pi » et s'ouvre sans mot de passe.
   final bool paired;
+
+  /// Pi gardé dans « Mes Pi » (compte créé), sans appairage.
+  final bool saved;
   final VoidCallback onRetour;
   final VoidCallback onRester;
 
@@ -261,6 +302,9 @@ class FinInstallation extends StatelessWidget {
             paired
                 ? 'Le Pi est dans « Mes Pi ». Touchez « Revenir à Mes Pi », puis ouvrez-le pour finir l\'assistant : '
                     'test du réseau et mise à jour du Pi.'
+                : saved
+                ? 'Le Pi est dans « Mes Pi ». Touchez « Revenir à Mes Pi », puis ouvrez-le et connectez-vous avec '
+                    'votre mot de passe pour finir l\'assistant : le téléphone sera appairé en même temps.'
                 : 'Touchez « Revenir à Mes Pi », puis « Ajouter un Pi » : le téléphone le retrouve sur le réseau '
                     'de la maison. Connectez-vous avec votre mot de passe pour finir l\'assistant.',
           ),

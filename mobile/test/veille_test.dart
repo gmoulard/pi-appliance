@@ -94,4 +94,16 @@ void main() {
     );
     expect(find.textContaining('puis « Ajouter un Pi »'), findsOneWidget);
   });
+
+  testWidgets('écran de fin : gardé dans « Mes Pi », pas encore appairé', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FinInstallation(paired: false, saved: true, onRetour: () {}, onRester: () {}),
+        ),
+      ),
+    );
+    expect(find.textContaining('Le Pi est dans « Mes Pi »'), findsOneWidget);
+    expect(find.textContaining('« Ajouter un Pi »'), findsNothing);
+  });
 }

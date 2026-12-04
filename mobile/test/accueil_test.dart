@@ -14,6 +14,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pi_appliance/ajout.dart';
+import 'package:pi_appliance/charte.dart';
 import 'package:pi_appliance/main.dart';
 import 'package:pi_appliance/pi.dart';
 
@@ -23,6 +24,9 @@ void main() {
     expect(find.text('Aucun Pi pour l\'instant'), findsOneWidget);
     expect(find.text('Installer un nouveau Pi'), findsOneWidget);
     expect(find.text('Ajouter un Pi déjà installé'), findsOneWidget);
+    // « Installer un nouveau Pi » : bouton principal framboise, pas aubergine.
+    final installer = tester.widget<BoutonPrincipal>(find.ancestor(of: find.text('Installer un nouveau Pi'), matching: find.byType(BoutonPrincipal)));
+    expect(installer.sombre, isFalse);
   });
 
   testWidgets('liste des Pi', (tester) async {
@@ -43,5 +47,6 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: Ajout()));
     final installer = tester.getTopLeft(find.text('Installer un nouveau Pi')).dy;
     expect(installer, lessThan(tester.getTopLeft(find.text('Scanner le code QR')).dy));
+    expect(find.ancestor(of: find.text('Installer un nouveau Pi'), matching: find.byType(BoutonPrincipal)), findsOneWidget);
   });
 }

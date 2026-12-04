@@ -82,7 +82,7 @@ class Ajout extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            BoutonSecondaire(
+            BoutonPrincipal(
               label: 'Installer un nouveau Pi',
               icon: Icons.power,
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const Nouveau())),
@@ -171,15 +171,9 @@ Future<void> addPi(BuildContext context, Pi pi, {String? code, bool replace = tr
     final reached = await reach(pi);
     if (reached == null) throw ApiError('reseau');
     final (base, hello) = reached;
-    applyHello(pi, hello);
-    final found = Pi(
-      id: hello.id,
-      name: pi.name,
-      local: pi.local,
-      internet: pi.internet,
-      services: pi.services,
-      version: pi.version,
-    );
+    final found = pi.copy(id: hello.id, paired: false);
+    applyHello(found, hello, base: base);
+    await noteInternetIp(found);
     String? token;
     if (code != null) {
       token = (await pairPi(found, base, code)).token;
