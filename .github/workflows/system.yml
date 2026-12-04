@@ -53,7 +53,10 @@ jobs:
           for f in $(grep -rlE '^#!/bin/(ba)?sh' image system) system/usr/local/lib/pi-appliance/*.sh; do
             grep -qx 'set -eu' "$f" || { echo "$f : « set -eu » manquant"; status=1; }
           done
-          for f in $(find image system -type f ! -name '*.json') .github/workflows/image.yml .github/workflows/system.yml .github/workflows/catalog.yml; do
+          # pi-appliance.1 : une seule ligne « .so man1/pia.1 » (renvoi de man), sans en-tête.
+          alias=system/usr/local/share/man/man1/pi-appliance.1
+          workflows=".github/workflows/image.yml .github/workflows/system.yml .github/workflows/catalog.yml"
+          for f in $(find image system -type f ! -name '*.json' ! -path "$alias") $workflows; do
             grep -q 'CC BY-NC-ND 4.0' "$f" || { echo "$f : en-tête de licence manquant"; status=1; }
           done
           exit "$status"
