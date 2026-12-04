@@ -76,7 +76,10 @@ async function choose(page, bar, label) {
       .map((node) => node.id || node.className));
     check("Mon Pi : chaque case montre ses thèmes", untagged.length === 0, untagged.join(", "));
     const updateTags = await page.$$eval("#updatesBox > h3 + .app-tags li", (nodes) => nodes.map((node) => node.textContent));
-    check("Mises à jour : étiquettes « État » et « Entretien » sous le titre", updateTags.join("|") === "État|Entretien", updateTags.join(", "));
+    check("Mises à jour : étiquette « Interne » sous le titre", updateTags.join("|") === "Interne", updateTags.join(", "));
+    const shared = await page.evaluate(() => [...document.querySelectorAll("main [data-theme]")]
+      .filter((node) => node.dataset.theme.split(" ").length !== 1).map((node) => node.id || node.tagName));
+    check("Mon Pi : un seul thème par case", shared.length === 0, shared.join(", "));
 
     await choose(page, "tileKinds", "Mon Pi");
     const cameraTags = await page.$$eval("#catalog > li .card-head h3", (nodes) => {
@@ -104,18 +107,18 @@ async function choose(page, bar, label) {
 
     await choose(page, "tileKinds", "Mon Pi");
     const themes = await page.$$eval("#tileTags button", (buttons) => buttons.map((button) => button.textContent));
-    check("thèmes de Mon Pi proposés", themes.length === 4, themes.join(", "));
+    check("thèmes de Mon Pi proposés", themes.length >= 7, themes.join(", "));
     for (const theme of themes) {
       await choose(page, "tileTags", theme);
       const missing = await page.evaluate((label) => {
-        const ids = { "Réseau et internet": "reseau-internet", "État": "etat", "Entretien": "entretien", "Comptes et appareils": "comptes" };
+        const ids = { "État": "etat", "Réseaux": "reseaux", "Appli mobile": "appli-mobile", "Stockage SD/DD": "stockage", "Interne": "interne", "Compte": "compte", "E-mail": "email", "OpenID": "openid" };
         return [...document.querySelectorAll("main [data-theme]")]
           .filter((node) => !node.hidden && !node.closest("[hidden]") && node.dataset.theme.split(" ").includes(ids[label]))
           .filter((node) => node.getClientRects().length === 0)
           .map((node) => node.id || node.tagName);
       }, theme);
       check(`thème « ${theme} » : ses cartes affichées`, missing.length === 0, missing.join(", "));
-      check(`thème « ${theme} » : carte « Mises à jour »`, (await shown(page, "#updatesBox")) === ["État", "Entretien"].includes(theme));
+      check(`thème « ${theme} » : carte « Mises à jour »`, (await shown(page, "#updatesBox")) === theme === "Interne");
       await choose(page, "tileTags", theme);
     }
     await page.context().close();

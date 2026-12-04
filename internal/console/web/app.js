@@ -894,11 +894,16 @@ const TILE_KINDS = [
   ["services", t("Mes services")],
   ["catalog", t("Marketplace")],
 ];
+// Thèmes exclusifs : chaque case de « Mon Pi » en a un seul.
 const PI_THEMES = [
-  ["reseau-internet", t("Réseau et internet")],
   ["etat", t("État")],
-  ["entretien", t("Entretien")],
-  ["comptes", t("Comptes et appareils")],
+  ["reseaux", t("Réseaux")],
+  ["appli-mobile", t("Appli mobile")],
+  ["stockage", t("Stockage SD/DD")],
+  ["interne", t("Interne")],
+  ["compte", t("Compte")],
+  ["email", t("E-mail")],
+  ["openid", t("OpenID")],
 ];
 // Étiquettes à l'écran (TODO-5.28) : chaque case de « Mon Pi » montre ses
 // thèmes sous son titre, comme les cartes des services montrent les leurs.
@@ -975,8 +980,8 @@ function cardTags(card) {
   return (card.dataset.tags || "").split(" ").filter(Boolean);
 }
 
-// nodeThemes : thèmes d'une case de « Mon Pi » ; une case peut en avoir
-// plusieurs, séparés par une espace (« Mises à jour » : état et entretien).
+// nodeThemes : thème d'une case de « Mon Pi » (un seul, demande de
+// l'utilisateur du 2026-12-04), lu comme une liste.
 function nodeThemes(node) {
   return (node.dataset.theme || "").split(" ").filter(Boolean);
 }
@@ -6078,10 +6083,10 @@ async function loadLoginServices() {
 // des services installés. Le secret n'est montré qu'une fois, juste après
 // l'enregistrement ; la liste ne le contient jamais. Carte cachée si la
 // console n'est pas fournisseur OpenID Connect (api/oidc/clients absent).
+const linkedSection = document.getElementById("linkedSection");
 const linkedCard = element("div", undefined, "card");
 linkedCard.id = "linkedServices";
-linkedCard.hidden = true;
-accountsSection.append(linkedCard);
+linkedSection.append(linkedCard);
 let linkedSecret = null;
 
 function readOnlyField(label, value) {
@@ -6095,11 +6100,10 @@ function readOnlyField(label, value) {
 
 function showLinkedServices(linked, installed) {
   // Pas pendant l'assistant de premier démarrage (étape des invitations).
-  linkedCard.hidden = !linked || wizardStep !== null;
-  if (linkedCard.hidden) return;
+  linkedSection.hidden = !linked || wizardStep !== null;
+  if (linkedSection.hidden) return;
   const clients = [...(linked.clients || [])].sort((a, b) => a.service.localeCompare(b.service, LOCALE));
   linkedCard.replaceChildren(
-    element("h3", t("Services reliés")),
     element("p", t("Un service qui accepte une connexion OpenID Connect peut utiliser les comptes du Pi : chacun s'y connecte avec l'identifiant et le mot de passe de la console. Reliez le service ici, puis recopiez dans ses réglages ce que la console affiche.")),
   );
   if (linkedSecret) {
@@ -6373,6 +6377,7 @@ function showAuth(mode) {
   piSection.hidden = true;
   accountSection.hidden = true;
   accountsSection.hidden = true;
+  linkedSection.hidden = true;
   twoFactorOffer.hidden = true;
   mailSection.hidden = true;
   alertsSection.hidden = true;
@@ -6954,6 +6959,7 @@ async function showConsole(account, wizard) {
   showAccount(account);
   showOffer(account);
   accountsSection.hidden = true;
+  linkedSection.hidden = true;
   mailSection.hidden = true;
   alertsSection.hidden = true;
   if (needsTOTP(account)) {

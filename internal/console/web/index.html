@@ -127,7 +127,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </nav>
 <section id="piSection" data-kind="pi" hidden>
 <h2>Mon Pi</h2>
-<div id="updatesBox" class="card" data-theme="etat entretien" hidden>
+<div id="updatesBox" class="card" data-theme="interne" hidden>
 <h3>Mises à jour</h3>
 <p id="updatesState" class="state" aria-live="polite"></p>
 <div id="updatesDetails"></div>
@@ -155,14 +155,14 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <p id="piServices" class="state" hidden></p>
 <div id="piGauges"></div>
 </div>
-<div class="card" data-theme="reseau-internet">
+<div class="card" data-theme="reseaux">
 <form id="nameForm" class="inline-form">
 <label>Nom du Pi sur le réseau<input name="name" maxlength="32" pattern="[a-z0-9]([a-z0-9\-]{0,30}[a-z0-9])?" required autocapitalize="none" autocomplete="off" spellcheck="false"></label>
 <p class="meta">Il donne l'adresse de la console (nom.local) et le nom du Wi-Fi de configuration : lettres minuscules, chiffres et tirets.</p>
 <button class="secondary">Changer le nom</button>
 </form>
 </div>
-<div id="mobileBox" class="card" data-theme="comptes" hidden>
+<div id="mobileBox" class="card" data-theme="appli-mobile" hidden>
 <h3>Application mobile</h3>
 <p>Retrouvez ce Pi et ses services sur votre téléphone : dans l'application mobile, touchez « Scanner le code », puis visez ce code.</p>
 <img id="mobileQR" class="qr" alt="Code à scanner avec l'application mobile" width="200" height="200">
@@ -175,13 +175,13 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 <p><a href="https://www.pi-appliance.com/app/" target="_blank" rel="noopener">Ouvrir l'application mobile</a></p>
 </div>
-<div id="storageBox" class="card" data-theme="entretien" hidden>
+<div id="storageBox" class="card" data-theme="stockage" hidden>
 <h3>Disque USB</h3>
 <p id="storageState"></p>
 <ul id="storageDisks" class="wifi-list"></ul>
 <button id="storageSD" class="secondary" type="button" hidden>Remettre les données sur la carte SD</button>
 </div>
-<div id="sdcardBox" class="card" data-theme="entretien" hidden>
+<div id="sdcardBox" class="card" data-theme="stockage" hidden>
 <h3>Préparer une carte SD</h3>
 <p class="meta">Copiez pi-appliance sur une carte SD pour installer un autre Pi : mettez la carte dans un lecteur de cartes branché sur un port USB de ce Pi.</p>
 <p id="sdcardState" aria-live="polite"></p>
@@ -195,7 +195,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button type="button" id="sdcardCancel" class="secondary" hidden>Annuler la copie</button>
 </div>
 </div>
-<div id="backupBox" class="card" data-theme="entretien" hidden>
+<div id="backupBox" class="card" data-theme="stockage" hidden>
 <h3>Sauvegardes</h3>
 <p id="backupState"></p>
 <p id="backupLast" class="state" hidden></p>
@@ -259,7 +259,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 <ul id="backupList" class="backup-list"></ul>
 </div>
-<p data-theme="entretien"><a href="diagnostic">Diagnostic du Pi : état des programmes, erreurs et journaux</a></p>
+<p data-theme="interne"><a href="diagnostic">Diagnostic du Pi : état des programmes, erreurs et journaux</a></p>
 <div id="piHistory" class="card" data-theme="etat" hidden>
 <div class="history-head">
 <h3>Les derniers jours</h3>
@@ -272,7 +272,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <p id="noHistory" class="empty" hidden>Les graphiques se rempliront au fil des heures.</p>
 </div>
 </section>
-<section id="twoFactorOffer" class="card" data-kind="pi" data-theme="comptes" hidden>
+<section id="twoFactorOffer" class="card" data-kind="pi" data-theme="compte" hidden>
 <h2>Protégez votre compte</h2>
 <p id="twoFactorOfferHelp"></p>
 <div class="controls">
@@ -281,7 +281,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button id="offerLater" class="secondary" type="button">Plus tard</button>
 </div>
 </section>
-<section id="networkSection" data-kind="pi" data-theme="reseau-internet" hidden>
+<section id="networkSection" data-kind="pi" data-theme="reseaux" hidden>
 <h2>Réseau de la maison</h2>
 <div class="card">
 <p id="networkState" class="state"></p>
@@ -311,7 +311,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </form>
 </div>
 </section>
-<section id="internetAddressSection" data-kind="pi" data-theme="reseau-internet" hidden>
+<section id="internetAddressSection" data-kind="pi" data-theme="reseaux" hidden>
 <h2>Adresse sur internet</h2>
 <div id="addressBox" class="card">
 <h3>Votre adresse pi-appliance.com</h3>
@@ -351,7 +351,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 </div>
 </section>
-<section id="accessSection" data-kind="pi" data-theme="reseau-internet" hidden>
+<section id="accessSection" data-kind="pi" data-theme="reseaux" hidden>
 <h2>Accès depuis internet</h2>
 <div class="card">
 <p>Pour que vos services s'ouvrent depuis internet, votre box doit faire suivre vers le Pi les ports 80 et 443, et le port 51820 si vous avez installé le VPN WireGuard. Le Pi peut le demander lui-même à la box (UPnP), si vous l'acceptez.</p>
@@ -393,7 +393,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button id="relayLeave" class="secondary" type="button" hidden>Ne plus passer par l'autre Pi</button>
 </div>
 </section>
-<section id="mailSection" data-kind="pi" data-theme="entretien" hidden>
+<section id="mailSection" data-kind="pi" data-theme="email" hidden>
 <h2>Envoi des e-mails</h2>
 <div class="card">
 <p>Le Pi envoie lui-même ses e-mails (invitations, mot de passe oublié, codes de connexion) avec une boîte e-mail que vous avez déjà : Gmail, OVH, Free, Orange… Entrez ses réglages d'envoi, puis envoyez-vous un e-mail d'essai.</p>
@@ -425,7 +425,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </details>
 </div>
 </section>
-<section id="alertsSection" data-kind="pi" data-theme="entretien" hidden>
+<section id="alertsSection" data-kind="pi" data-theme="email" hidden>
 <h2>Alertes par e-mail</h2>
 <div class="card">
 <p>Le Pi prévient par e-mail les administrateurs dont l'adresse est vérifiée quand quelque chose ne va pas. Pas de rafale : un e-mail par type d'alerte et par jour au plus, puis un autre quand tout est rentré dans l'ordre.</p>
@@ -442,7 +442,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </form>
 </div>
 </section>
-<section id="statsSection" data-kind="pi" data-theme="etat" hidden>
+<section id="statsSection" data-kind="pi" data-theme="interne" hidden>
 <h2>Statistiques anonymes</h2>
 <div class="card">
 <p>Vous pouvez aider le projet pi-appliance à s'améliorer : une fois par jour, l'appliance envoie la version de la console, le modèle du Pi, les applications installées et le nombre de plantages. Jamais votre adresse, vos noms ni le contenu de vos services, et rien qui relie ces envois à votre appliance ou à votre adresse e-mail. Elles ne partent que si vous les acceptez.</p>
@@ -458,7 +458,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 </div>
 </section>
-<section id="accountsSection" data-kind="pi" data-theme="comptes" hidden>
+<section id="accountsSection" data-kind="pi" data-theme="compte" hidden>
 <h2>Comptes</h2>
 <ul id="accountsList" class="cards"></ul>
 <div class="card">
@@ -483,9 +483,12 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 </div>
 </section>
-<section id="accountSection" data-kind="pi" data-theme="comptes" hidden>
+<section id="linkedSection" data-kind="pi" data-theme="openid" hidden>
+<h2>Services reliés</h2>
+</section>
+<section id="accountSection" data-kind="pi" hidden>
 <h2>Mon compte</h2>
-<div id="emailCodeCard" class="card">
+<div id="emailCodeCard" class="card" data-theme="compte">
 <h3>Code par e-mail</h3>
 <p id="emailCodeState" class="state"></p>
 <div class="controls"><button id="emailCodeStart" type="button" hidden>Recevoir un code par e-mail</button></div>
@@ -498,7 +501,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button class="secondary">Ne plus demander de code par e-mail</button>
 </form>
 </div>
-<div id="totpCard" class="card">
+<div id="totpCard" class="card" data-theme="compte">
 <h3>Application d'authentification</h3>
 <p id="totpState" class="state"></p>
 <div id="totpSetup" hidden>
@@ -521,13 +524,13 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button class="secondary">Désactiver la double authentification</button>
 </form>
 </div>
-<div class="card">
+<div class="card" data-theme="appli-mobile">
 <h3>Appareils</h3>
 <p>Les téléphones appairés avec l'application mobile ouvrent la console sans mot de passe. Retirez un téléphone perdu ou que vous n'utilisez plus.</p>
 <p id="noDevices" class="meta">Aucun appareil pour l'instant.</p>
 <ul id="devicesList" class="device-list"></ul>
 </div>
-<div class="card">
+<div class="card" data-theme="compte">
 <h3>Mot de passe</h3>
 <form id="passwordForm">
 <label>Mot de passe actuel<input name="current" type="password" autocomplete="current-password" maxlength="256" required></label>
