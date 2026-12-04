@@ -127,23 +127,26 @@ func (s *Source) logf(format string, args ...any) {
 	}
 }
 
-// Run reprend la copie gardée sur le Pi, puis lit le catalogue en ligne tout
-// de suite et toutes les 6 heures (15 minutes après un échec).
+// Run reprend la copie gardée sur le Pi, puis lit le catalogue en ligne
+// toutes les 6 heures (15 minutes après un échec). Pas de lecture au
+// démarrage (demande de l'utilisateur du 2026-12-04) : l'ouverture de la
+// console et le bouton « Rafraîchir la liste » la demandent (RefreshNow).
 func (s *Source) Run(ctx context.Context) {
 	s.LoadCache()
 	if s.URL == "" {
 		return
 	}
+	wait := Interval
 	for {
-		wait := Interval
-		if err := s.Refresh(ctx); err != nil {
-			wait = RetryInterval
-			s.logf("catalogue en ligne : %v", err)
-		}
 		select {
 		case <-ctx.Done():
 			return
 		case <-time.After(wait):
+		}
+		wait = Interval
+		if err := s.Refresh(ctx); err != nil {
+			wait = RetryInterval
+			s.logf("catalogue en ligne : %v", err)
 		}
 	}
 }

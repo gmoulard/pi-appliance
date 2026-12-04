@@ -19,6 +19,7 @@ const servicesLoading = document.getElementById("servicesLoading");
 const catalogLoading = document.getElementById("catalogLoading");
 const catalogList = document.getElementById("catalog");
 const catalogSource = document.getElementById("catalogSource");
+const catalogRefresh = document.getElementById("catalogRefresh");
 const footer = document.getElementById("version");
 const statusDot = document.getElementById("statusDot");
 const authSection = document.getElementById("auth");
@@ -2182,13 +2183,19 @@ async function showCatalogRefresh({ changed, source }) {
   }
 }
 
-// D'où vient le catalogue : lu en ligne (date) ou intégré à la console.
+// D'où vient le catalogue : la date de la dernière lecture en ligne est sur le
+// bouton « Rafraîchir la liste », en fin de marketplace (demande de
+// l'utilisateur du 2026-12-04) ; la phrase du haut ne dit plus que le catalogue
+// intégré et les applications pas encore disponibles.
 function showCatalogSource(source) {
-  catalogSource.hidden = !source;
+  catalogRefresh.hidden = !source;
+  catalogSource.hidden = true;
   if (!source) return;
-  const lines = [source.online
-    ? t("Catalogue mis à jour en ligne le {0}.", new Date(source.updated_at).toLocaleString(LOCALE))
-    : t("Catalogue intégré à la console : il n'a pas encore pu être lu en ligne.")];
+  catalogRefresh.textContent = source.online
+    ? t("Dernière mise à jour {0} : rafraîchir la liste", catalogDate(source.updated_at))
+    : t("Rafraîchir la liste");
+  const lines = [];
+  if (!source.online) lines.push(t("Catalogue intégré à la console : il n'a pas encore pu être lu en ligne."));
   if (source.refused && source.refused.length) {
     lines.push(t("Pas encore disponibles sur cette console : {0}.", source.refused.join(", ")));
   }
@@ -2197,9 +2204,29 @@ function showCatalogSource(source) {
 
 // Dernière construction d'un générateur de site statique (Hugo, MkDocs…).
 function buildText(build) {
+  catalogSource.hidden = lines.length === 0;
   if (!build) return t("Déposez les fichiers source du site dans Nextcloud : il sera construit tout seul.");
   const when = new Date(build.at).toLocaleString(LOCALE);
   if (build.state === "building") return t("Construction du site en cours…");
+// Date du catalogue, jour mois année heure:minute (« 04 déc. 2026 14:30 »).
+function catalogDate(when) {
+  const date = new Date(when);
+  const day = date.toLocaleDateString(LOCALE, { day: "2-digit", month: "short", year: "numeric" });
+  const time = date.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+  return `${day} ${time}`;
+}
+
+// Bouton « Rafraîchir la liste » : même relecture que le bouton Marketplace
+// (une par minute au plus) ; grisé le temps de la réponse.
+catalogRefresh.addEventListener("click", async () => {
+  catalogRefresh.disabled = true;
+  try {
+    await refreshOnlineCatalog();
+  } finally {
+    catalogRefresh.disabled = false;
+  }
+});
+
   if (build.state === "ok") return t("Site construit le {0}.", when);
   return t("La construction du site a échoué le {0} : le site précédent reste en ligne. Le détail est dans le fichier .pi-appliance-build.log du dossier du site.", when);
 }
