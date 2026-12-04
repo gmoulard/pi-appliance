@@ -18,7 +18,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 # 2.0.0 : remplace l'application de pi-appliance-pwa (1.x), TODO-5.31.
 # 2.1.0 : charte du site et de la console, mise à jour du Pi en fin d'appairage.
-version: 2.1.0+1
+version: 2.2.0+1
 
 environment:
   sdk: ^3.12.0
