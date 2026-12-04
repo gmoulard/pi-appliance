@@ -501,3 +501,14 @@ func TestUpdateService(t *testing.T) {
 		t.Fatalf("service inconnu : code %d", code)
 	}
 }
+
+// Après une mise à jour, le navigateur ne doit pas garder l'ancien app.js.
+func TestStaticFilesRevalidated(t *testing.T) {
+	f := newFixture(t)
+	for _, path := range []string{"/pi-appliance/", "/pi-appliance/app.js", "/pi-appliance/i18n.js", "/pi-appliance/i18n/en.js", "/pi-appliance/diagnostic"} {
+		response := f.do(http.MethodGet, path, "", "", nil)
+		if response.Code != http.StatusOK || response.Header().Get("Cache-Control") != "no-cache" {
+			t.Fatalf("%s : code %d, Cache-Control %q", path, response.Code, response.Header().Get("Cache-Control"))
+		}
+	}
+}

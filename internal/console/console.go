@@ -391,10 +391,18 @@ func Handler(config Config) http.Handler {
 	}
 	for _, page := range []string{"/reset-to-factory", "/diagnostic"} {
 		mux.HandleFunc("GET "+BasePath+page, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-cache")
 			http.ServeFileFS(w, r, web, "index.html")
 		})
 	}
-	mux.Handle("GET "+BasePath+"/", http.StripPrefix(BasePath, http.FileServerFS(web)))
+	// NE PAS laisser le navigateur garder ces fichiers sans demander : après une
+	// mise à jour, un ancien app.js resterait en service (0.3.9 à 0.4.0,
+	// « catalogDate is not defined »). no-cache : revérifiés à chaque ouverture.
+	files := http.StripPrefix(BasePath, http.FileServerFS(web))
+	mux.HandleFunc("GET "+BasePath+"/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		files.ServeHTTP(w, r)
+	})
 	mux.Handle("GET "+BasePath, http.RedirectHandler(BasePath+"/", http.StatusMovedPermanently))
 	return c.internetGuard(apiHeaderGuard(frameGuard(mux)))
 }
