@@ -2205,14 +2205,9 @@ function showCatalogSource(source) {
     lines.push(t("Pas encore disponibles sur cette console : {0}.", source.refused.join(", ")));
   }
   catalogSource.textContent = lines.join(" ");
+  catalogSource.hidden = lines.length === 0;
 }
 
-// Dernière construction d'un générateur de site statique (Hugo, MkDocs…).
-function buildText(build) {
-  catalogSource.hidden = lines.length === 0;
-  if (!build) return t("Déposez les fichiers source du site dans Nextcloud : il sera construit tout seul.");
-  const when = new Date(build.at).toLocaleString(LOCALE);
-  if (build.state === "building") return t("Construction du site en cours…");
 // Date du catalogue, jour mois année heure:minute (« 04 déc. 2026 14:30 »).
 function catalogDate(when) {
   const date = new Date(when);
@@ -2232,6 +2227,11 @@ catalogRefresh.addEventListener("click", async () => {
   }
 });
 
+// Dernière construction d'un générateur de site statique (Hugo, MkDocs…).
+function buildText(build) {
+  if (!build) return t("Déposez les fichiers source du site dans Nextcloud : il sera construit tout seul.");
+  const when = new Date(build.at).toLocaleString(LOCALE);
+  if (build.state === "building") return t("Construction du site en cours…");
   if (build.state === "ok") return t("Site construit le {0}.", when);
   return t("La construction du site a échoué le {0} : le site précédent reste en ligne. Le détail est dans le fichier .pi-appliance-build.log du dossier du site.", when);
 }
