@@ -172,46 +172,6 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <p id="piServices" class="state" hidden></p>
 <div id="piGauges"></div>
 </div>
-<div class="card" data-theme="reseaux">
-<form id="nameForm" class="inline-form">
-<label>Nom du Pi sur le réseau<input name="name" maxlength="32" pattern="[a-z0-9]([a-z0-9\-]{0,30}[a-z0-9])?" required autocapitalize="none" autocomplete="off" spellcheck="false"></label>
-<p class="meta">Il donne l'adresse de la console (nom.local) et le nom du Wi-Fi de configuration : lettres minuscules, chiffres et tirets.</p>
-<button class="secondary">Changer le nom</button>
-</form>
-</div>
-<div id="mobileBox" class="card" data-theme="appli-mobile" hidden>
-<h3>Application mobile</h3>
-<p>Retrouvez ce Pi et ses services sur votre téléphone : dans l'application mobile, touchez « Scanner le code », puis visez ce code.</p>
-<img id="mobileQR" class="qr" alt="Code à scanner avec l'application mobile" width="200" height="200">
-<p class="note">Ce code appaire aussi le téléphone à votre compte : l'application ouvrira ensuite la console sans mot de passe. Ne le montrez qu'à vos propres téléphones ; il change toutes les quelques minutes.</p>
-<p class="meta">Ou ouvrez ce lien sur le téléphone, par exemple en vous l'envoyant par message. Il ne contient aucun mot de passe.</p>
-<input id="mobileLink" readonly dir="ltr" aria-label="Lien pour l'application mobile">
-<div class="controls">
-<button id="mobileCopy" class="secondary" type="button">Copier le lien</button>
-<button id="mobileShare" class="secondary" type="button" hidden>Partager</button>
-</div>
-<p><a href="https://www.pi-appliance.com/app/" target="_blank" rel="noopener">Ouvrir l'application mobile</a></p>
-</div>
-<div id="storageBox" class="card" data-theme="stockage" hidden>
-<h3>Disque USB</h3>
-<p id="storageState"></p>
-<ul id="storageDisks" class="wifi-list"></ul>
-<button id="storageSD" class="secondary" type="button" hidden>Remettre les données sur la carte SD</button>
-</div>
-<div id="sdcardBox" class="card" data-theme="stockage" hidden>
-<h3>Préparer une carte SD</h3>
-<p class="meta">Copiez pi-appliance sur une carte SD pour installer un autre Pi : mettez la carte dans un lecteur de cartes branché sur un port USB de ce Pi.</p>
-<p id="sdcardState" aria-live="polite"></p>
-<label id="sdcardVersionField" hidden>Version à copier<select id="sdcardVersion"></select></label>
-<div id="sdcardProgressBox" class="install-progress" hidden>
-<progress id="sdcardProgress" max="100" value="0"></progress>
-</div>
-<ul id="sdcardCards" class="wifi-list"></ul>
-<div class="controls">
-<button type="button" id="sdcardRefresh" class="secondary">Chercher à nouveau</button>
-<button type="button" id="sdcardCancel" class="secondary" hidden>Annuler la copie</button>
-</div>
-</div>
 <div id="backupBox" class="card" data-theme="stockage" hidden>
 <h3>Sauvegardes</h3>
 <p id="backupState"></p>
@@ -276,7 +236,6 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 <ul id="backupList" class="backup-list"></ul>
 </div>
-<p data-theme="interne"><a href="diagnostic">Diagnostic du Pi : état des programmes, erreurs et journaux</a></p>
 <div id="piHistory" class="card" data-theme="etat" hidden>
 <div class="history-head">
 <h3>Les derniers jours</h3>
@@ -288,6 +247,49 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <div id="piCharts" class="charts"></div>
 <p id="noHistory" class="empty" hidden>Les graphiques se rempliront au fil des heures.</p>
 </div>
+<div id="storageBox" class="card" data-theme="stockage" hidden>
+<h3>Disque USB</h3>
+<p id="storageState"></p>
+<ul id="storageDisks" class="wifi-list"></ul>
+<button id="storageSD" class="secondary" type="button" hidden>Remettre les données sur la carte SD</button>
+</div>
+<div id="mobileBox" class="card" data-theme="appli-mobile" hidden>
+<h3>Application mobile</h3>
+<p>Retrouvez ce Pi et ses services sur votre téléphone : dans l'application mobile, touchez « Scanner le code », puis visez ce code.</p>
+<img id="mobileQR" class="qr" alt="Code à scanner avec l'application mobile" width="200" height="200">
+<p class="note">Ce code appaire aussi le téléphone à votre compte : l'application ouvrira ensuite la console sans mot de passe. Ne le montrez qu'à vos propres téléphones ; il change toutes les quelques minutes.</p>
+<p class="meta">Ou ouvrez ce lien sur le téléphone, par exemple en vous l'envoyant par message. Il ne contient aucun mot de passe.</p>
+<input id="mobileLink" readonly dir="ltr" aria-label="Lien pour l'application mobile">
+<div class="controls">
+<button id="mobileCopy" class="secondary" type="button">Copier le lien</button>
+<button id="mobileShare" class="secondary" type="button" hidden>Partager</button>
+</div>
+<p><a href="https://www.pi-appliance.com/app/" target="_blank" rel="noopener">Ouvrir l'application mobile</a></p>
+</div>
+<div class="card" data-theme="reseaux">
+<form id="nameForm" class="inline-form">
+<label>Nom du Pi sur le réseau<input name="name" maxlength="32" pattern="[a-z0-9]([a-z0-9\-]{0,30}[a-z0-9])?" required autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+<p class="meta">Il donne l'adresse de la console (nom.local) et le nom du Wi-Fi de configuration : lettres minuscules, chiffres et tirets.</p>
+<button class="secondary">Changer le nom</button>
+</form>
+</div>
+<div id="sdcardBox" class="card" data-theme="stockage" hidden>
+<details id="sdcardFold" class="fold">
+<summary><h3>Préparer une carte SD</h3></summary>
+<p class="meta">Copiez pi-appliance sur une carte SD pour installer un autre Pi : mettez la carte dans un lecteur de cartes branché sur un port USB de ce Pi.</p>
+<p id="sdcardState" aria-live="polite"></p>
+<label id="sdcardVersionField" hidden>Version à copier<select id="sdcardVersion"></select></label>
+<div id="sdcardProgressBox" class="install-progress" hidden>
+<progress id="sdcardProgress" max="100" value="0"></progress>
+</div>
+<ul id="sdcardCards" class="wifi-list"></ul>
+<div class="controls">
+<button type="button" id="sdcardRefresh" class="secondary">Chercher à nouveau</button>
+<button type="button" id="sdcardCancel" class="secondary" hidden>Annuler la copie</button>
+</div>
+</details>
+</div>
+<p class="wide" data-theme="interne"><a href="diagnostic">Diagnostic du Pi : état des programmes, erreurs et journaux</a></p>
 </section>
 <section id="twoFactorOffer" class="card" data-kind="pi" data-theme="compte" hidden>
 <h2>Protégez votre compte</h2>
@@ -390,7 +392,8 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <div id="accessPhone" class="note" hidden></div>
 </div>
 <div id="relayCard" class="card">
-<h3>Autres Pi de la maison</h3>
+<details id="relayFold" class="fold">
+<summary><h3>Autres Pi de la maison</h3></summary>
 <p>Votre box ne fait suivre le port 443 que vers un seul Pi. Ce Pi peut faire suivre à un autre Pi de la maison ce qui lui est destiné : les services de l'autre Pi s'ouvrent alors depuis internet, sous l'adresse de ce Pi.</p>
 <p id="relayState" class="state" aria-live="polite" hidden></p>
 <ul id="relayList" class="backup-list"></ul>
@@ -408,6 +411,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button class="secondary">Passer par l'autre Pi</button>
 </form>
 <button id="relayLeave" class="secondary" type="button" hidden>Ne plus passer par l'autre Pi</button>
+</details>
 </div>
 </section>
 <section id="mailSection" data-kind="pi" data-theme="email" hidden>
@@ -457,22 +461,6 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <label class="check"><input name="account" type="checkbox">Compte créé ou supprimé, envoyé aussi à la personne concernée</label>
 <label class="check"><input name="password" type="checkbox">Mot de passe d'un compte changé, envoyé aussi à la personne concernée</label>
 </form>
-</div>
-</section>
-<section id="statsSection" data-kind="pi" data-theme="interne" hidden>
-<h2>Statistiques anonymes</h2>
-<div class="card">
-<p>Vous pouvez aider le projet pi-appliance à s'améliorer : une fois par jour, l'appliance envoie la version de la console, le modèle du Pi, les applications installées et le nombre de plantages. Jamais votre adresse, vos noms ni le contenu de vos services, et rien qui relie ces envois à votre appliance ou à votre adresse e-mail. Elles ne partent que si vous les acceptez.</p>
-<p id="statsState" class="state" aria-live="polite"></p>
-<details>
-<summary>Voir exactement ce qui est envoyé</summary>
-<ul id="statsList"></ul>
-<p class="meta">Le message envoyé, tel quel :</p>
-<pre id="statsPreview" class="stats-preview"></pre>
-</details>
-<div class="controls">
-<button id="statsToggle" type="button">Envoyer les statistiques</button>
-</div>
 </div>
 </section>
 <section id="accountsSection" data-kind="pi" data-theme="compte" hidden>
@@ -558,7 +546,8 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </div>
 <!-- Connexion SSH avec son compte de la console (sshlogin, ssh.go). -->
 <div id="sshCard" class="card" hidden>
-<h3>Connexion SSH</h3>
+<details id="sshFold" class="fold">
+<summary><h3>Connexion SSH</h3></summary>
 <p>Pour les personnes à l'aise avec la ligne de commande : ouvrez une session sur le Pi par SSH, depuis un ordinateur de la maison, avec votre nom et votre mot de passe de la console.</p>
 <p id="sshState" class="state"></p>
 <p id="sshCommand" class="ssh-command" dir="ltr" hidden></p>
@@ -577,6 +566,23 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button>Enregistrer les clés</button>
 </form>
 <div class="controls"><button id="sshDisable" type="button" class="secondary" hidden>Ne plus autoriser SSH</button></div>
+</details>
+</div>
+</section>
+<section id="statsSection" data-kind="pi" data-theme="interne" hidden>
+<h2>Statistiques anonymes</h2>
+<div class="card">
+<p>Vous pouvez aider le projet pi-appliance à s'améliorer : une fois par jour, l'appliance envoie la version de la console, le modèle du Pi, les applications installées et le nombre de plantages. Jamais votre adresse, vos noms ni le contenu de vos services, et rien qui relie ces envois à votre appliance ou à votre adresse e-mail. Elles ne partent que si vous les acceptez.</p>
+<p id="statsState" class="state" aria-live="polite"></p>
+<details>
+<summary>Voir exactement ce qui est envoyé</summary>
+<ul id="statsList"></ul>
+<p class="meta">Le message envoyé, tel quel :</p>
+<pre id="statsPreview" class="stats-preview"></pre>
+</details>
+<div class="controls">
+<button id="statsToggle" type="button">Envoyer les statistiques</button>
+</div>
 </div>
 </section>
 <section id="servicesSection" data-kind="services" hidden>

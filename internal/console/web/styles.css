@@ -1205,3 +1205,60 @@ footer .language select {
   padding: 0 0.25rem;
   font-weight: 600;
 }
+
+.fold > summary {
+  padding: 0;
+}
+
+.fold > summary h3 {
+  display: inline;
+}
+
+.fold > summary .app-tags {
+  margin: 0.25rem 0 0;
+}
+
+.fold > :not(summary) {
+  margin-top: 0.875rem;
+}
+
+@media (min-width: 64rem) {
+  body:has(#piSection:not([hidden])) :is(.top, main) {
+    max-width: 76rem;
+  }
+
+  main:has(> #piSection:not([hidden])) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  main:has(> #piSection:not([hidden])) > * {
+    grid-column: 1 / -1;
+  }
+
+  main > section[data-kind="pi"]:not(#piSection, #accountSection, #twoFactorOffer) {
+    grid-column: auto;
+  }
+
+  :is(#piSection, #accountSection) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+
+  :is(#piSection, #accountSection) > :is(h2, .wide) {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  :is(#piSection, #accountSection) > .card:not([hidden]) ~ .card {
+    margin-top: 0;
+  }
+
+  main .cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+}

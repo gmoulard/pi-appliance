@@ -911,7 +911,7 @@ const THEME_LABELS = Object.fromEntries(PI_THEMES);
 for (const node of document.querySelectorAll("main [data-theme]")) {
   if (node.tagName === "P") continue;
   const list = labelList(nodeThemes(node).map((theme) => THEME_LABELS[theme]).filter(Boolean));
-  const heading = node.querySelector(":scope > h2, :scope > h3");
+  const heading = node.querySelector(":scope > h2, :scope > h3, :scope > .fold > summary > h3");
   if (heading) heading.after(list);
   else node.prepend(list);
 }
@@ -2497,6 +2497,7 @@ const sdcardBox = document.getElementById("sdcardBox");
 const sdcardState = document.getElementById("sdcardState");
 const sdcardCards = document.getElementById("sdcardCards");
 const sdcardProgressBox = document.getElementById("sdcardProgressBox");
+const sdcardFold = document.getElementById("sdcardFold");
 const sdcardProgress = document.getElementById("sdcardProgress");
 const sdcardRefresh = document.getElementById("sdcardRefresh");
 const sdcardCancel = document.getElementById("sdcardCancel");
@@ -2574,6 +2575,7 @@ async function loadSDCard() {
   const job = status.job;
   const running = job && (job.state === "writing" || job.state === "verifying");
   sdcardProgressBox.hidden = !running;
+  if (running) sdcardFold.open = true;
   sdcardCancel.hidden = !running;
   sdcardRefresh.hidden = running;
   if (running) {
@@ -4606,6 +4608,7 @@ const relayCodeButton = document.getElementById("relayCodeButton");
 const relayCodeNote = document.getElementById("relayCode");
 const relayForm = document.getElementById("relayForm");
 const relayLeave = document.getElementById("relayLeave");
+const relayFold = document.getElementById("relayFold");
 let relayCodeText = "";
 
 function showRelay(status) {
@@ -4613,6 +4616,7 @@ function showRelay(status) {
   relayHost.hidden = Boolean(entry);
   relayForm.hidden = Boolean(entry) || status.pis.length > 0;
   relayLeave.hidden = !entry;
+  if (entry || status.pis.length > 0) relayFold.open = true;
   relayCodeButton.disabled = status.hosts.length === 0;
   relayCodeNote.hidden = !status.code_expires || !relayCodeText;
   relayCodeNote.textContent = relayCodeNote.hidden ? "" : relayCodeText;
@@ -5393,10 +5397,12 @@ const sshEnable = document.getElementById("sshEnable");
 const sshDisable = document.getElementById("sshDisable");
 const sshKeys = document.getElementById("sshKeys");
 const sshKeysState = document.getElementById("sshKeysState");
+const sshFold = document.getElementById("sshFold");
 
 function showSSH(state) {
   sshCard.hidden = !state.available || !state.allowed;
   if (sshCard.hidden) return;
+  if (state.enabled) sshFold.open = true;
   sshEnable.reset();
   const ready = state.enabled && state.active;
   sshEnable.hidden = ready || state.from_internet;

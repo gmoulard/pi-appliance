@@ -43,13 +43,14 @@ async function shown(page, selector) {
   }, selector);
 }
 
-async function open(browser, clock) {
-  const context = await browser.newContext({ locale: "fr-FR", viewport: { width: 1000, height: 900 } });
+async function open(browser, clock, viewport = { width: 1000, height: 900 }, routes = async () => {}) {
+  const context = await browser.newContext({ locale: "fr-FR", viewport });
   const login = await context.request.post(`${base}api/login`, { headers: { "X-Pi-Appliance": "1" }, data: { name, password } });
   if (!login.ok()) throw new Error(`connexion refusée : ${login.status()}`);
   const page = await context.newPage();
   page.on("pageerror", (error) => check("pas d'erreur JavaScript", false, error.message));
   if (clock) await page.clock.install();
+  await routes(page);
   await page.goto(base);
   await page.waitForFunction(() => document.querySelector("#updatesState").textContent !== ""
     && document.querySelectorAll("#catalog > li").length > 2, undefined, { timeout: 15000 });
@@ -72,7 +73,7 @@ async function choose(page, bar, label) {
     check("Mises à jour : correctif de sécurité annoncé", (await page.textContent("#updatesState")).includes("correctif de sécurité"));
 
     const untagged = await page.evaluate(() => [...document.querySelectorAll("main [data-theme]")]
-      .filter((node) => node.tagName !== "P" && !node.querySelector(":scope > .app-tags li"))
+      .filter((node) => node.tagName !== "P" && !node.querySelector(":scope > .app-tags li, :scope > .fold > summary > .app-tags li"))
       .map((node) => node.id || node.className));
     check("Mon Pi : chaque case montre ses thèmes", untagged.length === 0, untagged.join(", "));
     const updateTags = await page.$$eval("#updatesBox > h3 + .app-tags li", (nodes) => nodes.map((node) => node.textContent));
@@ -118,10 +119,38 @@ async function choose(page, bar, label) {
           .map((node) => node.id || node.tagName);
       }, theme);
       check(`thème « ${theme} » : ses cartes affichées`, missing.length === 0, missing.join(", "));
-      check(`thème « ${theme} » : carte « Mises à jour »`, (await shown(page, "#updatesBox")) === theme === "Interne");
+      check(`thème « ${theme} » : carte « Mises à jour »`, (await shown(page, "#updatesBox")) === (theme === "Interne"));
       await choose(page, "tileTags", theme);
     }
     await page.context().close();
+
+    // Disposition de « Mon Pi » : plusieurs colonnes sur grand écran, une sur
+    // téléphone, sans débordement ; cartes rares repliées, ouvertes quand
+    // elles servent (copie d'une carte SD en cours).
+    const top = (p, selector) => p.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), selector);
+    const left = (p, selector) => p.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().left), selector);
+    let sdcard = { image: null, cards: [] };
+    const sdcardRoute = async (p) => p.route("**/api/sdcard", (route) => route.fulfill({ json: sdcard }));
+    const wide = await open(browser, false, { width: 1440, height: 900 }, sdcardRoute);
+    check("grand écran : « Mises à jour » et « Sauvegardes » côte à côte",
+      (await top(wide, "#updatesBox")) === (await top(wide, "#backupBox")) && (await left(wide, "#updatesBox")) < (await left(wide, "#backupBox")));
+    check("grand écran : « Adresse sur internet » et « Accès depuis internet » côte à côte",
+      (await top(wide, "#internetAddressSection")) === (await top(wide, "#accessSection")));
+    check("carte SD : carte affichée, repliée", (await shown(wide, "#sdcardBox")) && !(await wide.$eval("#sdcardFold", (node) => node.open)));
+    const sdTags = await wide.$$eval("#sdcardFold > summary > .app-tags li", (nodes) => nodes.map((node) => node.textContent));
+    check("carte SD : étiquette « Stockage SD/DD » sous le titre replié", sdTags.join("|") === "Stockage SD/DD", sdTags.join(", "));
+    check("Autres Pi de la maison : replié", !(await wide.$eval("#relayFold", (node) => node.open)));
+    sdcard = { job: { state: "writing", percent: 40, version: "0.2.7", device: "sda", model: "Lecteur", size: 32000000000 } };
+    await wide.context().close();
+    const copying = await open(browser, false, { width: 1440, height: 900 }, sdcardRoute);
+    await copying.waitForFunction(() => document.getElementById("sdcardFold").open, undefined, { timeout: 5000 }).catch(() => {});
+    check("carte SD : copie en cours, carte ouverte", await copying.$eval("#sdcardFold", (node) => node.open));
+    await copying.context().close();
+    const phone = await open(browser, false, { width: 360, height: 800 });
+    check("téléphone : une seule colonne", (await left(phone, "#updatesBox")) === (await left(phone, "#backupBox")));
+    const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check("téléphone : rien ne déborde sur le côté", overflow <= 0, `${overflow} px`);
+    await phone.context().close();
 
     // Cockpit (essai sur un vrai Pi du 2026-12-03) : pas installé, dans la
     // Marketplace seulement ; installé, dans « Mes services » seulement, avec
