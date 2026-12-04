@@ -82,47 +82,131 @@ apply_name salon
 grep -q '^127\.0\.1\.1[[:space:]]salon$' "$HOSTS_FILE" || fail "ligne 127.0.1.1 ajoutée : $(cat "$HOSTS_FILE")"
 
 # Nom déjà pris sur le réseau de la maison (name.sh check) : avahi simulé.
+# Le Pi a 192.168.1.20 en Wi-Fi, 192.168.1.21 par le câble, 172.17.0.1 pour
+# Docker et une adresse IPv6 ; « hostname -I » n'en donne qu'une partie.
 CHECK_DELAY=0
+RECHECK_DELAY=0
 taken=""
+flaky=""
 renamed=""
 renamed_to=""
-own_addresses() { echo 192.168.1.20; echo 172.17.0.1; }
+avahi_down=0
+avahi_restarted=0
+ip() {
+	printf '1: lo    inet 127.0.0.1/8 scope host lo\n'
+	printf '2: eth0    inet 192.168.1.21/24 brd 192.168.1.255 scope global eth0\n'
+	printf '3: wlan0    inet 192.168.1.20/24 brd 192.168.1.255 scope global wlan0\n'
+	printf '3: wlan0    inet6 2a01:cb00:1:2::20/64 scope global\n'
+	printf '4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\n'
+}
+fake_hostname() { if [ "${1:-}" = -I ]; then echo "192.168.1.20 "; fi; }
+HOSTNAME_CMD=fake_hostname
+self_answer=192.168.1.20
+# Nombre de questions dans un fichier : resolve_host tourne dans un sous-shell.
 resolve_host() {
+	answers=$(($(cat "$TMP/answers" 2>/dev/null || echo 0) + 1))
+	echo "$answers" >"$TMP/answers"
 	case " $taken " in
 	*" $1 "*) echo 192.168.1.50 ;;
-	*) if [ "$1" = "$(current_name)" ]; then echo 192.168.1.20; fi ;;
+	*)
+		case " $flaky " in
+		*" $1 "*) if [ "$answers" = 1 ]; then echo 192.168.1.50; fi ;;
+		*) if [ "$1" = "$(current_name)" ]; then echo "$self_answer"; fi ;;
+		esac
+		;;
 	esac
 }
-resolve_address() { echo "${renamed:-$(current_name)}.local"; }
-set_name() { save_name "$1"; renamed_to=$1; }
+resolve_address() {
+	if [ "$avahi_down" = 0 ]; then echo "${renamed:-$(current_name)}.local"; fi
+}
+restart_avahi() { avahi_restarted=1; }
+set_name() { save_name "$1"; confirm_name "$1"; renamed_to=$1; }
+# unconfirmed <nom> : nom pas encore vérifié (premier arrivée sur la maison).
+unconfirmed() {
+	save_name "$1"
+	echo autre-nom >"$CONFIRMED_FILE"
+	renamed_to=""
+	rm -f "$TMP/answers"
+}
 
-save_name salon
+unconfirmed salon
 [ "$(check)" = salon ] || fail "nom libre changé"
 [ -z "$renamed_to" ] || fail "nom libre renommé en $renamed_to"
+check >/dev/null
+[ "$(cat "$CONFIRMED_FILE")" = salon ] || fail "nom libre non confirmé : $(cat "$CONFIRMED_FILE")"
 
+unconfirmed salon
 taken="salon"
 check >/dev/null 2>&1
 [ "$renamed_to" = salon-2 ] || fail "nom pris : $renamed_to au lieu de salon-2"
+[ "$(cat "$CONFIRMED_FILE")" = salon-2 ] || fail "nouveau nom non confirmé : $(cat "$CONFIRMED_FILE")"
 
-save_name salon
-renamed_to=""
+unconfirmed salon
 taken="salon salon-2 salon-3"
 check >/dev/null 2>&1
 [ "$renamed_to" = salon-4 ] || fail "suffixe suivant : $renamed_to au lieu de salon-4"
 
-save_name salon
-renamed_to=""
+unconfirmed salon
 taken="salon salon-2 salon-3 salon-4"
 check >/dev/null 2>&1
 printf '%s\n' "$renamed_to" | grep -Eqx 'pi-appliance-[0-9a-f]{4}' || fail "nom au hasard : $renamed_to"
-
-save_name salon
-renamed_to=""
 taken=""
+
+# Le Pi répond lui-même à <nom>.local par une autre de ses adresses (câble,
+# Docker, IPv6, Wi-Fi de configuration à peine fermé, 2026-12-03) : pas de
+# changement de nom.
+for self_answer in 192.168.1.21 172.17.0.1 10.42.0.1 2a01:cb00:1:2::20 169.254.3.4; do
+	unconfirmed pi-issy1
+	check >/dev/null 2>&1
+	[ -z "$renamed_to" ] || fail "Pi pris pour un autre appareil ($self_answer) : renommé en $renamed_to"
+done
+self_answer=192.168.1.20
+
+# Réponse d'un instant (cache d'avahi), absente à la seconde question : gardé.
+unconfirmed salon
+flaky="salon"
+check >/dev/null 2>&1
+[ -z "$renamed_to" ] || fail "réponse d'un instant : renommé en $renamed_to"
+flaky=""
+
+# avahi pas encore prêt : rien n'est décidé, ni changé ni confirmé.
+unconfirmed salon
+taken="salon"
+avahi_down=1
+check >/dev/null 2>&1
+[ -z "$renamed_to" ] || fail "avahi pas prêt : renommé en $renamed_to"
+[ "$(cat "$CONFIRMED_FILE")" = autre-nom ] || fail "avahi pas prêt : nom confirmé"
+avahi_down=0
+taken=""
+
+# avahi a renommé le Pi en salon-2.local alors que personne d'autre n'a le nom
+# (le Pi s'est vu lui-même) : avahi relancé, le nom reste.
+unconfirmed salon
 renamed="salon-2"
 check >/dev/null 2>&1
-[ "$renamed_to" = salon-2 ] || fail "renommage d'avahi : $renamed_to au lieu de salon-2"
+[ -z "$renamed_to" ] || fail "renommage d'avahi : renommé en $renamed_to"
+[ "$avahi_restarted" = 1 ] || fail "renommage d'avahi : avahi non relancé"
 renamed=""
+
+# Nom confirmé (choisi dans la console, ou déjà vérifié) : jamais changé au
+# démarrage ni après une mise à jour, même si un autre appareil répond.
+save_name pi-issy1
+confirm_name pi-issy1
+renamed_to=""
+taken="pi-issy1"
+[ "$(check 2>/dev/null)" = pi-issy1 ] || fail "nom confirmé changé"
+[ -z "$renamed_to" ] || fail "nom confirmé renommé en $renamed_to"
+
+# Pi d'une version précédente (sans fichier de confirmation) : un nom autre que
+# celui de départ est gardé ; le nom de départ est vérifié.
+rm -f "$CONFIRMED_FILE"
+check >/dev/null 2>&1
+[ -z "$renamed_to" ] || fail "nom choisi avant la mise à jour renommé en $renamed_to"
+save_name "$(default_name)"
+taken="$(default_name)"
+check >/dev/null 2>&1
+[ "$renamed_to" = "$(default_name)-2" ] || fail "nom de départ non vérifié : $renamed_to"
+taken=""
 
 long="$(printf 'a%.0s' $(seq 32))"
 valid_name "$(candidate "$long" 4)" || fail "nom suivant trop long : $(candidate "$long" 4)"

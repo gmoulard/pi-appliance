@@ -23,7 +23,14 @@
 #   name.sh set <nom>   nouveau nom, choisi dans la console (par « network.sh name »)
 #   name.sh default     nom de départ du Pi (remise à zéro, par « network.sh name-default »)
 #   name.sh check       une fois sur le réseau de la maison : si <nom>.local est déjà
-#                       pris par un autre appareil, choisit et applique un autre nom
+#                       pris par un autre appareil, choisit et applique un autre nom ;
+#                       seulement tant que le nom n'est pas confirmé (ci-dessous)
+#
+# Nom confirmé (fichier name-confirmed) : nom choisi dans la console, ou trouvé
+# libre (ou choisi) par check. Un nom confirmé n'est plus jamais changé par
+# check, ni au démarrage ni après une mise à jour : seul l'administrateur le
+# change (Pi renommé en <nom>-2 à chaque démarrage, 2026-12-03). Le nom de
+# départ pi-appliance-XXXX n'est pas confirmé avant la première vérification.
 #
 # Un nom : 1 à 32 caractères, minuscules, chiffres et tirets, ni au début ni à
 # la fin (nom d'hôte et nom de Wi-Fi valides).
@@ -33,6 +40,7 @@ set -eu
 PI_STATE=${PI_STATE:-/var/lib/pi-appliance/system}
 PI_LIB=${PI_LIB:-/usr/local/lib/pi-appliance}
 NAME_FILE=$PI_STATE/name
+CONFIRMED_FILE=$PI_STATE/name-confirmed
 AP_KEYFILE=${AP_KEYFILE:-/etc/NetworkManager/system-connections/pi-appliance-ap.nmconnection}
 HOSTNAME_FILE=${HOSTNAME_FILE:-/etc/hostname}
 HOSTS_FILE=${HOSTS_FILE:-/etc/hosts}
@@ -40,6 +48,7 @@ NET_CLASS=${NET_CLASS:-/sys/class/net}
 HOSTNAME_CMD=${HOSTNAME_CMD:-hostname}
 RESOLVE_TIMEOUT=${RESOLVE_TIMEOUT:-3}
 CHECK_DELAY=${CHECK_DELAY:-5}
+RECHECK_DELAY=${RECHECK_DELAY:-5}
 keep_ap=0
 
 valid_name() {
@@ -89,6 +98,24 @@ save_name() {
 	mv "$NAME_FILE.tmp" "$NAME_FILE"
 }
 
+# confirmed : le nom actuel est confirmé. Un Pi d'une version précédente n'a
+# pas de fichier : un nom autre que celui de départ y a été choisi par
+# l'administrateur ou déjà vérifié par check.
+confirmed() {
+	name=$(current_name)
+	if [ -f "$CONFIRMED_FILE" ]; then
+		[ "$(cat "$CONFIRMED_FILE")" = "$name" ]
+		return
+	fi
+	[ "$name" != "$(default_name)" ]
+}
+
+confirm_name() {
+	mkdir -p "$PI_STATE"
+	printf '%s\n' "$1" >"$CONFIRMED_FILE.tmp"
+	mv "$CONFIRMED_FILE.tmp" "$CONFIRMED_FILE"
+}
+
 boot() {
 	if [ -s "$NAME_FILE" ] && valid_name "$(cat "$NAME_FILE")"; then
 		name=$(cat "$NAME_FILE")
@@ -106,6 +133,13 @@ set_name() {
 		exit 2
 	fi
 	save_name "$1"
+	# Nom choisi (console, ou check) : confirmé ; le nom de départ (remise à
+	# zéro) sera vérifié à la prochaine arrivée sur le réseau de la maison.
+	if [ "$1" = "$(default_name)" ]; then
+		rm -f "$CONFIRMED_FILE"
+	else
+		confirm_name "$1"
+	fi
 	apply_name "$1"
 	# NetworkManager relit le Wi-Fi de configuration ; s'il est ouvert, il
 	# repart sous le nouveau nom (le téléphone doit s'y reconnecter).
@@ -125,8 +159,26 @@ set_name() {
 	echo "$1"
 }
 
+# own_addresses : toutes les adresses du Pi, IPv4 et IPv6, de toutes ses
+# interfaces (câble, Wi-Fi, Docker, Wi-Fi de configuration).
 own_addresses() {
-	"$HOSTNAME_CMD" -I 2>/dev/null | tr ' ' '\n' | sed '/^$/d'
+	{
+		ip -o addr show 2>/dev/null | awk '{ sub(/\/.*/, "", $4); print $4 }'
+		"$HOSTNAME_CMD" -I 2>/dev/null | tr ' ' '\n'
+	} | sed '/^$/d'
+}
+
+# own_address <adresse> : adresse du Pi, maintenant ou juste avant. Le Wi-Fi de
+# configuration (10.42.0.1), fermé à l'instant où le Pi rejoint la maison, reste
+# quelques secondes dans le cache d'avahi : c'est le Pi lui-même.
+# NE PAS comparer à la seule adresse sur la maison (hostname -I au moment de la
+# réponse) : le Pi se prenait pour un autre appareil et devenait <nom>-2 à
+# chaque démarrage (essai du 2026-12-03).
+own_address() {
+	case "$1" in
+	10.42.0.* | 127.* | 169.254.* | ::1 | [Ff][Ee]80:*) return 0 ;;
+	esac
+	own_addresses | grep -qixF "$1"
 }
 
 # resolve_host <nom> : adresse IPv4 qui répond à <nom>.local sur le réseau, ou rien.
@@ -139,23 +191,39 @@ resolve_address() {
 	timeout "$RESOLVE_TIMEOUT" avahi-resolve-address "$1" 2>/dev/null | awk 'NR == 1 { print $2 }'
 }
 
-# name_taken <nom> : <nom>.local répond par une adresse qui n'est pas au Pi.
-name_taken() {
+# answered_by_other <nom> : <nom>.local répond par une adresse qui n'est pas au Pi.
+answered_by_other() {
 	answer=$(resolve_host "$1")
-	[ -n "$answer" ] && ! own_addresses | grep -qxF "$answer"
+	[ -n "$answer" ] && ! own_address "$answer"
 }
 
-# avahi_renamed <nom> : avahi a trouvé <nom>.local déjà pris et annonce le Pi
-# sous un autre nom (<nom>-2.local).
-avahi_renamed() {
+# name_taken <nom> : un autre appareil répond à <nom>.local, deux fois de suite
+# à quelques secondes d'écart (pas une réponse d'un instant du cache d'avahi).
+name_taken() {
+	answered_by_other "$1" || return 1
+	sleep "$RECHECK_DELAY"
+	answered_by_other "$1"
+}
+
+# announced_name : nom .local qu'avahi annonce pour le Pi, ou rien (avahi pas
+# encore prêt).
+announced_name() {
 	for address in $(own_addresses); do
+		case "$address" in
+		10.42.0.* | 127.* | ::1) continue ;;
+		esac
 		announced=$(resolve_address "$address")
 		if [ -n "$announced" ]; then
-			[ "$announced" != "$1.local" ]
-			return
+			echo "$announced"
+			return 0
 		fi
 	done
-	return 1
+}
+
+restart_avahi() {
+	if command -v systemctl >/dev/null 2>&1; then
+		systemctl restart avahi-daemon.service >/dev/null 2>&1 || true
+	fi
 }
 
 # candidate <nom> <n> : <nom>-<n>, raccourci pour rester un nom valide.
@@ -167,18 +235,38 @@ candidate() {
 # NE PAS lancer check avant que le Pi soit sur le réseau de la maison : sur le
 # seul Wi-Fi de configuration, personne ne répond et tout nom paraît libre.
 check() {
+	name=$(current_name)
+	if confirmed; then
+		echo "$name"
+		return 0
+	fi
 	sleep "$CHECK_DELAY"
 	# Le Wi-Fi de configuration, s'il est encore ouvert, se ferme de lui-même
 	# (Pi relié) : le relancer sous le nouveau nom couperait le téléphone.
 	keep_ap=1
-	name=$(current_name)
-	if ! name_taken "$name" && ! avahi_renamed "$name"; then
+	# avahi pas prêt (il démarre, ou se relance) : rien n'est décidé, le nom
+	# sera vérifié à la prochaine arrivée sur le réseau de la maison.
+	announced=$(announced_name)
+	if [ -z "$announced" ]; then
+		echo "nom du Pi : avahi ne répond pas, vérification remise à plus tard" >&2
+		echo "$name"
+		return 0
+	fi
+	if ! name_taken "$name"; then
+		# avahi a pu renommer le Pi en <nom>-2.local en croyant voir un autre
+		# appareil (le Pi lui-même, par une autre interface) : personne d'autre
+		# n'a le nom, avahi est relancé pour le reprendre.
+		if [ "$announced" != "$name.local" ]; then
+			echo "nom du Pi : avahi annonçait « $announced », relancé sous « $name.local »" >&2
+			restart_avahi
+		fi
+		confirm_name "$name"
 		echo "$name"
 		return 0
 	fi
 	for n in 2 3 4; do
 		next=$(candidate "$name" "$n")
-		if valid_name "$next" && ! name_taken "$next"; then
+		if valid_name "$next" && ! answered_by_other "$next"; then
 			echo "nom « $name » déjà pris sur le réseau : le Pi devient « $next »" >&2
 			set_name "$next"
 			return 0
