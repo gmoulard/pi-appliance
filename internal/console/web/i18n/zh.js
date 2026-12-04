@@ -1075,5 +1075,10 @@ piTranslations("zh", {
   "Enregistrer les clés": "保存密钥",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "没有公钥：SSH 会要求输入控制台密码。",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "已保存的公钥：{0}。它们无需密码即可打开会话；在这里删除也会从 Pi 上删除。",
-  "Clés publiques enregistrées.": "公钥已保存。"
+  "Clés publiques enregistrées.": "公钥已保存。",
+  "Mettre à jour pi-appliance": "更新 pi-appliance",
+  "Recherche de la dernière version de pi-appliance…": "正在查找 pi-appliance 的最新版本…",
+  "Une installation est déjà en cours.": "已有安装正在进行。",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "pi-appliance {0} 已发布，但无法从控制台安装：需要烧录新镜像。",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "pi-appliance 已是最新：您使用的是最新版本（{0}）。"
 });

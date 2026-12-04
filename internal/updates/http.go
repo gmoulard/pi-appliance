@@ -29,6 +29,8 @@ import (
 //	POST prefix/system   installation des correctifs du système
 //	POST prefix/appliance installation de la dernière version de pi-appliance,
 //	                      ou de {"version": "v0.1.6"} (plus récente ou plus ancienne)
+//	POST prefix/appliance/check dernière version de pi-appliance cherchée tout de
+//	                      suite (sans le système), rend l'état (Status)
 //	GET  prefix/versions versions publiées sur le canal (Version), la plus récente en premier
 //	PUT  prefix/channel  canal de version, {"channel": "stable"|"beta"}
 func (c *Checker) Routes(mux *http.ServeMux, prefix string, wrap func(http.HandlerFunc) http.HandlerFunc) {
@@ -37,6 +39,7 @@ func (c *Checker) Routes(mux *http.ServeMux, prefix string, wrap func(http.Handl
 	mux.HandleFunc("POST "+prefix+"/check", wrap(c.serveCheck))
 	mux.HandleFunc("POST "+prefix+"/system", wrap(c.serveApply))
 	mux.HandleFunc("POST "+prefix+"/appliance", wrap(c.serveInstall))
+	mux.HandleFunc("POST "+prefix+"/appliance/check", wrap(c.serveCheckAppliance))
 	mux.HandleFunc("GET "+prefix+"/versions", wrap(c.serveVersions))
 }
 
@@ -108,6 +111,19 @@ func (c *Checker) serveStatus(w http.ResponseWriter, r *http.Request) {
 func (c *Checker) serveCheck(w http.ResponseWriter, _ *http.Request) {
 	c.CheckNow()
 	writeJSON(w, http.StatusAccepted, map[string]bool{"checking": true})
+}
+
+func (c *Checker) serveCheckAppliance(w http.ResponseWriter, r *http.Request) {
+	status, err := c.CheckAppliance(r.Context())
+	var failure Failure
+	switch {
+	case err == nil:
+		writeJSON(w, http.StatusOK, status)
+	case errors.As(err, &failure):
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": failure.Message, "code": failure.Code})
+	default:
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "La recherche de la dernière version n'a pas pu se faire."})
+	}
 }
 
 func (c *Checker) serveApply(w http.ResponseWriter, r *http.Request) {

@@ -1075,5 +1075,10 @@ piTranslations("tr", {
   "Enregistrer les clés": "Anahtarları kaydet",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "Açık anahtar yok: SSH konsol parolanızı sorar.",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "Kayıtlı açık anahtarlar: {0}. Parolasız oturum açarlar; buradan kaldırmak onları Pi'den de kaldırır.",
-  "Clés publiques enregistrées.": "Açık anahtarlar kaydedildi."
+  "Clés publiques enregistrées.": "Açık anahtarlar kaydedildi.",
+  "Mettre à jour pi-appliance": "pi-appliance'ı güncelle",
+  "Recherche de la dernière version de pi-appliance…": "pi-appliance'ın en son sürümü aranıyor…",
+  "Une installation est déjà en cours.": "Zaten devam eden bir kurulum var.",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "pi-appliance {0} çıktı, ancak konsoldan kurulamıyor: yeni imajın karta yazılması gerekiyor.",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "pi-appliance güncel: en son sürüme sahipsiniz ({0})."
 });

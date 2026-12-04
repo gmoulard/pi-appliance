@@ -1075,5 +1075,10 @@ piTranslations("fa", {
   "Enregistrer les clés": "ذخیرهٔ کلیدها",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "کلید عمومی‌ای نیست: SSH گذرواژهٔ کنسول شما را می‌پرسد.",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "کلیدهای عمومی ذخیره‌شده: {0}. این کلیدها بدون گذرواژه نشست باز می‌کنند؛ حذف آن‌ها از اینجا آن‌ها را از Pi هم حذف می‌کند.",
-  "Clés publiques enregistrées.": "کلیدهای عمومی ذخیره شد."
+  "Clés publiques enregistrées.": "کلیدهای عمومی ذخیره شد.",
+  "Mettre à jour pi-appliance": "به‌روزرسانی pi-appliance",
+  "Recherche de la dernière version de pi-appliance…": "در حال جست‌وجوی آخرین نسخهٔ pi-appliance…",
+  "Une installation est déjà en cours.": "یک نصب از قبل در جریان است.",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "pi-appliance {0} منتشر شده، اما از کنسول نصب نمی‌شود: باید ایمیج جدید را روی کارت نوشت.",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "pi-appliance به‌روز است: آخرین نسخه ({0}) را دارید."
 });

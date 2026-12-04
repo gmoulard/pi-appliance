@@ -1075,5 +1075,10 @@ piTranslations("de", {
   "Enregistrer les clés": "Schlüssel speichern",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "Kein öffentlicher Schlüssel: SSH fragt nach Ihrem Konsolen-Passwort.",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "Gespeicherte öffentliche Schlüssel: {0}. Sie öffnen eine Sitzung ohne Passwort; wenn Sie sie hier entfernen, werden sie vom Pi entfernt.",
-  "Clés publiques enregistrées.": "Öffentliche Schlüssel gespeichert."
+  "Clés publiques enregistrées.": "Öffentliche Schlüssel gespeichert.",
+  "Mettre à jour pi-appliance": "pi-appliance aktualisieren",
+  "Recherche de la dernière version de pi-appliance…": "Neueste Version von pi-appliance wird gesucht…",
+  "Une installation est déjà en cours.": "Eine Installation läuft bereits.",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "pi-appliance {0} ist erschienen, lässt sich aber nicht über die Konsole installieren: Das neue Image muss geflasht werden.",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "pi-appliance ist aktuell: Sie haben die neueste Version ({0})."
 });

@@ -1075,5 +1075,10 @@ piTranslations("nl", {
   "Enregistrer les clés": "Sleutels opslaan",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "Geen openbare sleutel: SSH vraagt om uw consolewachtwoord.",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "Opgeslagen openbare sleutels: {0}. Ze openen een sessie zonder wachtwoord; ze hier verwijderen verwijdert ze van de Pi.",
-  "Clés publiques enregistrées.": "Openbare sleutels opgeslagen."
+  "Clés publiques enregistrées.": "Openbare sleutels opgeslagen.",
+  "Mettre à jour pi-appliance": "pi-appliance bijwerken",
+  "Recherche de la dernière version de pi-appliance…": "Zoeken naar de nieuwste versie van pi-appliance…",
+  "Une installation est déjà en cours.": "Er loopt al een installatie.",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "pi-appliance {0} is uit, maar kan niet vanuit de console worden geïnstalleerd: de nieuwe image moet worden geflasht.",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "pi-appliance is bijgewerkt: u hebt de nieuwste versie ({0})."
 });

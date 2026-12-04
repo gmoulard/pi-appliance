@@ -1075,5 +1075,10 @@ piTranslations("ja", {
   "Enregistrer les clés": "鍵を保存",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "公開鍵はありません：SSH はコンソールのパスワードを求めます。",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "保存された公開鍵：{0}。パスワードなしでセッションを開きます。ここで削除すると Pi からも削除されます。",
-  "Clés publiques enregistrées.": "公開鍵を保存しました。"
+  "Clés publiques enregistrées.": "公開鍵を保存しました。",
+  "Mettre à jour pi-appliance": "pi-appliance を更新",
+  "Recherche de la dernière version de pi-appliance…": "pi-appliance の最新バージョンを検索中…",
+  "Une installation est déjà en cours.": "すでにインストールが進行中です。",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "pi-appliance {0} が公開されましたが、コンソールからはインストールできません：新しいイメージを書き込む必要があります。",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "pi-appliance は最新です：最新バージョン（{0}）をお使いです。"
 });

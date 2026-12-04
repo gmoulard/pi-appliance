@@ -369,6 +369,14 @@ func (c *Checker) Check(ctx context.Context) bool {
 			c.logf("mises à jour du système : %v", err)
 		}
 	}
+	c.checkRelease(ctx)
+	return true
+}
+
+// checkRelease relit la dernière version publiée de pi-appliance sur le
+// canal choisi, sans toucher au système ; rend l'erreur du site de
+// publication (Status.Appliance.Error la dit aussi).
+func (c *Checker) checkRelease(ctx context.Context) error {
 	for c.Releases != nil {
 		channel := c.Channel()
 		release, err := c.Releases.Latest(ctx, channel)
@@ -396,9 +404,22 @@ func (c *Checker) Check(ctx context.Context) bool {
 		if err != nil {
 			c.logf("dernière version de pi-appliance : %v", err)
 		}
-		break
+		return err
 	}
-	return true
+	return nil
+}
+
+// CheckAppliance cherche tout de suite la dernière version de pi-appliance
+// (bouton « Mettre à jour pi-appliance ») : quelques secondes, sans relire
+// les paquets du système ; rend l'état qui en résulte.
+func (c *Checker) CheckAppliance(ctx context.Context) (Status, error) {
+	if c.Releases == nil {
+		return Status{}, Failure{Code: "unavailable", Message: "Cette console ne cherche pas les nouvelles versions de pi-appliance."}
+	}
+	if err := c.checkRelease(ctx); err != nil {
+		return Status{}, Failure{Code: "offline", Message: "Impossible de savoir si une nouvelle version de pi-appliance est sortie : le site de publication ne répond pas."}
+	}
+	return c.Status(ctx), nil
 }
 
 // CheckNow lance une recherche sans l'attendre ; rend faux si une recherche

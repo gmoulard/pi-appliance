@@ -3500,8 +3500,11 @@ function showUpdates() {
   updatesBox.classList.toggle("alert", security > 0 && !busy);
   updatesApply.hidden = !system || busy || upgrading || system.packages.length === 0;
   updatesApply.disabled = false;
-  updatesAppliance.hidden = !status.appliance.installable || busy;
-  updatesAppliance.textContent = t("Installer pi-appliance {0}", status.appliance.latest || "");
+  // Toujours là (TODO-5.44) : cherche la dernière version puis l'installe.
+  updatesAppliance.hidden = busy || upgrading;
+  updatesAppliance.textContent = status.appliance.installable
+    ? t("Installer pi-appliance {0}", status.appliance.latest || "")
+    : t("Mettre à jour pi-appliance");
   updatesAppliance.disabled = false;
   updatesCheck.disabled = busy || upgrading || status.checking;
   updatesChannel.value = status.appliance.channel || "stable";
@@ -3601,12 +3604,37 @@ updatesChannel.addEventListener("change", async () => {
   watchUpdates();
 });
 
+// « Mettre à jour pi-appliance » : la dernière version est cherchée tout de
+// suite (quelques secondes, sans les paquets du système), puis proposée.
 updatesAppliance.addEventListener("click", async () => {
-  const version = updatesStatus && updatesStatus.appliance.latest;
+  updatesAppliance.disabled = true;
+  if (!updatesStatus || !updatesStatus.appliance.installable) {
+    showMessage([t("Recherche de la dernière version de pi-appliance…")], "info");
+    try {
+      updatesStatus = await api("updates/appliance/check", { method: "POST" });
+    } catch (error) {
+      showMessage([error.message], "error");
+      updatesAppliance.disabled = false;
+      return;
+    }
+    showUpdates();
+    const appliance = updatesStatus.appliance;
+    if (!appliance.installable) {
+      if (upgradeBusy(updatesStatus) || applyBusy(updatesStatus.system)) {
+        showMessage([t("Une installation est déjà en cours.")], "info");
+      } else if (appliance.available) {
+        showMessage([t("pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.", appliance.latest)], "info");
+      } else {
+        showMessage([t("pi-appliance est à jour : vous avez la dernière version ({0}).", appliance.current)], "success");
+      }
+      return;
+    }
+  }
+  const version = updatesStatus.appliance.latest;
   if (!version || !window.confirm(t("Installer pi-appliance {0} maintenant ?\n\nLa console et l'accès aux services seront coupés une minute ou deux. Si la nouvelle version ne démarre pas, l'ancienne revient toute seule.", version))) {
+    updatesAppliance.disabled = false;
     return;
   }
-  updatesAppliance.disabled = true;
   try {
     await api("updates/appliance", { method: "POST" });
     showMessage([t("Téléchargement de pi-appliance {0}…", version)], "info");

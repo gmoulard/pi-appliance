@@ -1075,5 +1075,10 @@ piTranslations("pt", {
   "Enregistrer les clés": "Guardar as chaves",
   "Aucune clé publique : SSH demande votre mot de passe de la console.": "Nenhuma chave pública: o SSH pede a sua palavra-passe da consola.",
   "Clés publiques enregistrées : {0}. Elles ouvrent une session sans mot de passe ; les retirer d'ici les retire du Pi.": "Chaves públicas guardadas: {0}. Abrem uma sessão sem palavra-passe; retirá-las daqui retira-as do Pi.",
-  "Clés publiques enregistrées.": "Chaves públicas guardadas."
+  "Clés publiques enregistrées.": "Chaves públicas guardadas.",
+  "Mettre à jour pi-appliance": "Atualizar o pi-appliance",
+  "Recherche de la dernière version de pi-appliance…": "A procurar a versão mais recente do pi-appliance…",
+  "Une installation est déjà en cours.": "Já está em curso uma instalação.",
+  "pi-appliance {0} est sortie, mais ne s'installe pas depuis la console : il faut flasher la nouvelle image.": "O pi-appliance {0} já saiu, mas não se instala a partir da consola: é preciso gravar a nova imagem.",
+  "pi-appliance est à jour : vous avez la dernière version ({0}).": "O pi-appliance está atualizado: tem a versão mais recente ({0})."
 });

@@ -16,6 +16,7 @@ package updates
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -293,4 +294,49 @@ func TestVersionDetails(t *testing.T) {
 	if n := len([]rune(long)); n > maxSummary || !strings.HasSuffix(long, "…") {
 		t.Fatalf("résumé coupé : %d %q", n, long)
 	}
+}
+
+// Bouton « Mettre à jour pi-appliance » : la dernière version est cherchée
+// tout de suite, sans relire les paquets du système, puis installée.
+func TestCheckApplianceHTTP(t *testing.T) {
+	release, client := publishedRelease(t, "")
+	dir := t.TempDir()
+	script := &fakeScript{replies: map[string]string{
+		"status": twoPackages,
+		"appliance " + filepath.Join(dir, ArchiveName("v1.1.0")) + " v1.1.0": `{"ok": true, "started": true}`,
+	}}
+	checker := &Checker{Runner: script, Releases: fakeReleases{release: release}, Version: "v1.0.0", DownloadDir: dir, Client: client}
+	mux := http.NewServeMux()
+	checker.Routes(mux, "/api/updates", func(h http.HandlerFunc) http.HandlerFunc { return h })
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	response, err := http.Post(server.URL+"/api/updates/appliance/check", "", nil)
+	if err != nil || response.StatusCode != http.StatusOK {
+		t.Fatalf("recherche : %v %v", response, err)
+	}
+	var status Status
+	if err := json.NewDecoder(response.Body).Decode(&status); err != nil {
+		t.Fatal(err)
+	}
+	response.Body.Close()
+	if !status.Appliance.Installable || status.Appliance.Latest != "v1.1.0" {
+		t.Fatalf("version non proposée : %+v", status.Appliance)
+	}
+	if script.called("refresh") {
+		t.Fatalf("paquets du système relus : %v", script.calls)
+	}
+	response, err = http.Post(server.URL+"/api/updates/appliance", "", nil)
+	if err != nil || response.StatusCode != http.StatusAccepted {
+		t.Fatalf("installation : %v %v", response, err)
+	}
+	response.Body.Close()
+	waitDownload(t, checker)
+
+	// Site de publication muet : 503 et un message lisible.
+	checker.Releases = fakeReleases{err: errors.New("hors ligne")}
+	response, err = http.Post(server.URL+"/api/updates/appliance/check", "", nil)
+	if err != nil || response.StatusCode != http.StatusServiceUnavailable {
+		t.Fatalf("hors ligne : %v %v", response, err)
+	}
+	response.Body.Close()
 }
