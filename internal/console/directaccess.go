@@ -36,7 +36,10 @@ import (
 //   POST api/internet-access/test  ce que le Pi peut vérifier lui-même
 
 // DirectPorts : ports à ouvrir sur la box : 80 et 443 (Traefik, certificats),
-// puis ceux des services sans page web (51820/UDP de WireGuard…).
+// puis ceux des services sans page web (51820/UDP de WireGuard…), sauf ceux
+// réservés à la maison (access: home, 445/TCP du partage réseau).
+// NE PAS rediriger un port « maison seulement » : le pare-feu du Pi le refuse
+// déjà depuis internet, la box n'a pas à le montrer.
 func DirectPorts(manager *services.Manager) []upnp.Mapping {
 	ports := []upnp.Mapping{{Port: 80, Protocol: "TCP"}, {Port: 443, Protocol: "TCP"}}
 	if manager == nil {
@@ -48,6 +51,9 @@ func DirectPorts(manager *services.Manager) []upnp.Mapping {
 		return ports
 	}
 	for _, instance := range instances {
+		if instance.NoWebPage && instance.Access == services.AccessHome {
+			continue
+		}
 		for _, port := range instance.HostPorts {
 			mapping := upnp.Mapping{Port: port.Port, Protocol: strings.ToUpper(port.Protocol)}
 			if !slices.Contains(ports, mapping) {

@@ -18,6 +18,7 @@ Une page par application du catalogue : ce qu'elle fait, comment l'installer, l'
 - [n8n](n8n.html) — Automatisation
 - [Nextcloud](nextcloud.html) — Fichiers
 - [Site Next.js](nextjs.html) — Site web
+- [Partage réseau](partage-reseau.html) — Fichiers
 - [Tour de contrôle pi-appliance](pi-manager.html) — Réseau
 - [Portainer](portainer.html) — Administration
 - [PostgreSQL](postgresql.html) — Données

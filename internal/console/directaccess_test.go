@@ -110,6 +110,25 @@ func TestDirectPorts(t *testing.T) {
 	}
 }
 
+// Un port « maison seulement » (partage réseau, 445/TCP) n'est pas redirigé
+// sur la box ; celui du VPN l'est.
+func TestDirectPortsSkipHomeOnly(t *testing.T) {
+	dir := t.TempDir()
+	for name, state := range map[string]string{
+		"vpn":     `{"name":"vpn","app":"wireguard","no_web_page":true,"access":"public","host_ports":[{"port":51820,"protocol":"udp"}]}`,
+		"partage": `{"name":"partage","app":"partage-reseau","no_web_page":true,"access":"home","host_ports":[{"port":445,"protocol":"tcp"}]}`,
+	} {
+		os.MkdirAll(filepath.Join(dir, "services", name), 0o700)
+		if err := os.WriteFile(filepath.Join(dir, "services", name, "instance.json"), []byte(state), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ports := DirectPorts(&services.Manager{Dir: dir})
+	if !slices.Contains(ports, upnp.Mapping{Port: 51820, Protocol: "UDP"}) || slices.Contains(ports, upnp.Mapping{Port: 445, Protocol: "TCP"}) {
+		t.Fatalf("ports : %v", ports)
+	}
+}
+
 func TestInternetAccessAdminOnly(t *testing.T) {
 	f, _ := newAccessFixture(t, "203.0.113.7", true)
 	for _, request := range [][2]string{{http.MethodGet, "/pi-appliance/api/internet-access"}, {http.MethodPut, "/pi-appliance/api/internet-access"}, {http.MethodPost, "/pi-appliance/api/internet-access/test"}, {http.MethodGet, "/pi-appliance/api/address/service"}} {

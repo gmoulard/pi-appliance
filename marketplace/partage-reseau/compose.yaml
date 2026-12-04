@@ -1,0 +1,61 @@
+x-pi-appliance:
+  name: Partage réseau
+  description: Un dossier du Pi qui s'ouvre comme un disque réseau dans l'explorateur de Windows, le Finder du Mac ou Linux, à la maison seulement, à la manière d'un NAS.
+  icon: M4 5h16v8H4zM4 13v3h16v-3M8 9h.01M12 16v3M7 19h10
+  category: Fichiers
+  tags: [fichiers]
+  status: beta
+  license: GPL-3.0
+  subdomain: partage
+  # Pas de page web : rien n'est publié par Traefik. La console ouvre le port
+  # TCP 445 du Pi (SMB), réservé à la maison et au VPN (access: home, pare-feu
+  # nftables du Pi, spécification 6.4) ; jamais redirigé sur la box.
+  # NE PAS passer en access public : le partage serait joignable depuis internet.
+  service: samba
+  host_ports:
+    - port: 445
+      protocol: tcp
+  memory_mb: 128
+  disk_mb: 1024
+  # Un compte propre au partage, « partage », dont la console tire le mot de
+  # passe au hasard (Réglages avancés, Compte de l'application).
+  login: application
+  access: home
+  parameters:
+    - name: SAMBA_PASSWORD
+      label: Mot de passe du partage réseau (identifiant partage)
+      generate: true
+
+services:
+  # Samba seul (variante smbd-only : ni avahi ni wsdd2, qui demanderaient le
+  # réseau de l'hôte pour annoncer le Pi) ; on ouvre le partage par son
+  # adresse, \\<nom du Pi>.local\partage. Image multi-architecture (arm64).
+  samba:
+    image: servercontainers/samba:smbd-only-a3.24.1-s4.23.8-r0
+    restart: unless-stopped
+    environment:
+      # Compte créé par le script d'entrée de l'image ; son mot de passe est
+      # reposé par la commande ci-dessous (voir SAMBA_PASSWORD).
+      ACCOUNT_partage: ${SAMBA_PASSWORD}
+      SAMBA_PASSWORD: ${SAMBA_PASSWORD}
+      UID_partage: "1000"
+      SAMBA_CONF_WORKGROUP: WORKGROUP
+      SAMBA_CONF_SERVER_STRING: pi-appliance
+      # Pas d'accès invité : un mot de passe faux est refusé.
+      SAMBA_CONF_MAP_TO_GUEST: Never
+      # NetBIOS (ports 137-139) inutile : seul le port 445 est ouvert.
+      NETBIOS_DISABLE: "true"
+      SAMBA_GLOBAL_CONFIG_server_SPACE_min_SPACE_protocol: SMB2_10
+      SAMBA_VOLUME_CONFIG_partage: "[partage]; path = /shares/partage; valid users = partage; guest ok = no; read only = no; browseable = yes"
+    # Le script d'entrée de l'image crée le compte puis lance cette commande :
+    # le dossier du volume, créé par Docker au nom de root, est donné au
+    # compte « partage », sinon il ne pourrait rien y écrire.
+    # NE PAS retirer smbpasswd -s : l'image pose le mot de passe par « echo -e »,
+    # qui change un antislash (\t devient une tabulation) ; un mot de passe
+    # choisi dans la console ne marcherait plus.
+    command: ["sh", "-c", "mkdir -p /shares/partage && chown partage:partage /shares/partage && printf '%s\\n%s\\n' \"$$SAMBA_PASSWORD\" \"$$SAMBA_PASSWORD\" | smbpasswd -s partage && exec runsvdir -P /container/config/runit"]
+    volumes:
+      - data:/shares/partage
+
+volumes:
+  data:

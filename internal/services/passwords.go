@@ -82,6 +82,7 @@ var passwordChanges = map[string]passwordChange{
 	"FILEBROWSER_ADMIN_PASSWORD": {},
 	"N8N_ADMIN_PASSWORD":         {}, // N8N_INSTANCE_OWNER_MANAGED_BY_ENV
 	"ETHERPAD_ADMIN_PASSWORD":    {}, // ADMIN_PASSWORD lu par settings.json
+	"SAMBA_PASSWORD":             {}, // compte « partage » recréé par l'image (ACCOUNT_partage)
 	// Posés à la création du compte : changés dans l'application.
 	"DOKUWIKI_ADMIN_PASSWORD":  {exec: []string{"wiki", "php", "-r", dokuwikiPassword}},
 	"WORDPRESS_ADMIN_PASSWORD": {exec: []string{"app", "php", "-r", wordpressPassword}},
