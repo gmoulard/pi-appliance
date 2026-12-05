@@ -76,6 +76,8 @@ func newAccessFixture(t *testing.T, external string, found bool) (fixture, *soap
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Jamais le vrai service d'adresses, qui répond depuis internet : un port fermé.
+	address.URLs = []string{"http://127.0.0.1:1"}
 	box := &soapBox{external: external}
 	server := httptest.NewServer(box)
 	t.Cleanup(server.Close)

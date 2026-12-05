@@ -61,6 +61,8 @@ unit_names() {
 # NE PAS retirer un motif sans test : le fichier des journaux est fait pour être
 # envoyé à quelqu'un d'autre (forum, proche) ; aucun secret ne doit y rester.
 redact() {
+	# Les $ des motifs sont voulus, pas des variables.
+	# shellcheck disable=SC2016
 	sed -E \
 		-e '/-----BEGIN [A-Z ]*PRIVATE KEY-----/,/-----END [A-Z ]*PRIVATE KEY-----/c\[clé privée masquée]' \
 		-e 's#(://)[^/@[:space:]]+@#\1[masqué]@#g' \

@@ -119,6 +119,7 @@ check "démarrage précédent absent" "$(sh "$SCRIPT" logs | grep -c '(indisponi
 
 # Autres sortes de journaux (TODO-2.102) : chacune sans secret.
 touch "$fake/previous"
+logs_boots="" logs_services="" logs_scripts="" logs_settings=""
 for kind in system boots services scripts settings; do
 	: >"$fake/calls"
 	logs=$(sh "$SCRIPT" logs "$kind" day)
