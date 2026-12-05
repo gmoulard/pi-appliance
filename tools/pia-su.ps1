@@ -132,8 +132,19 @@ echo "pia=$(command -v pia >/dev/null 2>&1 && echo oui || echo non)"
 
     $infoJob = {
         param($n, $target, $sshArgs, $remote)
+    # Sortie de ssh en UTF-8 (accents) et lignes de stderr en texte brut
+    try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch {}
+    function ConvertTo-Line {
+        process {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) {
+                $m = $_.Exception.Message
+                if ($m -eq 'System.Management.Automation.RemoteException') { '' } else { $m }
+            }
+            else { "$_" }
+        }
+    }
         $root = 'root@' + ($target -replace '^.*@', '')
-        $out = & ssh -T -o BatchMode=yes -o ConnectTimeout=5 @sshArgs $root $remote 2>&1 | ForEach-Object { "$_" }
+        $out = & ssh -T -o BatchMode=yes -o ConnectTimeout=5 @sshArgs $root $remote 2>&1 | ConvertTo-Line
         $rc = $LASTEXITCODE
         $r = [ordered]@{ N = $n; Pi = $target; Etat = ''; Hostname = ''; Modele = ''; OS = ''; Noyau = ''; Uptime = ''; IP = ''; Disque = ''; pia = '' }
         if ($rc -eq 0) {
@@ -215,23 +226,34 @@ else {
 # ---------- Lancement en parallèle (un job par Pi) ----------
 $job = {
     param($target, $sshArgs, $remote, $pw, $isSetup)
+    # Sortie de ssh en UTF-8 (accents) et lignes de stderr en texte brut
+    try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch {}
+    function ConvertTo-Line {
+        process {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) {
+                $m = $_.Exception.Message
+                if ($m -eq 'System.Management.Automation.RemoteException') { '' } else { $m }
+            }
+            else { "$_" }
+        }
+    }
     $OutputEncoding = New-Object Text.UTF8Encoding $false
     $root = 'root@' + ($target -replace '^.*@', '')
     # -T : pas de terminal (exécution en parallèle) ; BatchMode : jamais de question bloquante
     $common = @('-T', '-o', 'BatchMode=yes') + $sshArgs
 
     if ($isSetup) {
-        $pw | & ssh @common $target $remote 2>&1 | ForEach-Object { "$_" }
+        $pw | & ssh @common $target $remote 2>&1 | ConvertTo-Line
         $rc = $LASTEXITCODE
         if ($rc -eq 0) {
             # Vérifie que la connexion root par clé fonctionne
-            & ssh @common $root 'echo Connexion root OK sur $(hostname)' 2>&1 | ForEach-Object { "$_" }
+            & ssh @common $root 'echo Connexion root OK sur $(hostname)' 2>&1 | ConvertTo-Line
             $rc = $LASTEXITCODE
             if ($rc -ne 0) { 'Clé installée mais connexion root refusée (voir PermitRootLogin).' }
         }
     }
     else {
-        & ssh @common $root $remote 2>&1 | ForEach-Object { "$_" }
+        & ssh @common $root $remote 2>&1 | ConvertTo-Line
         $rc = $LASTEXITCODE
     }
     "__RC__=$rc"
@@ -239,10 +261,11 @@ $job = {
 
 Write-Host "===== $Title sur $($Hosts.Count) Pi en parallèle =====" -ForegroundColor Cyan
 
+$isSetup = [bool]$Setup
 $jobs = @{}
 foreach ($h in $Hosts) {
     $label = $h -replace '^.*@', ''
-    $j = Start-Job -ScriptBlock $job -ArgumentList $h, $sshArgs, $remote, $pw, [bool]$Setup
+    $j = Start-Job -ScriptBlock $job -ArgumentList $h, $sshArgs, $remote, $pw, $isSetup
     $jobs[$j.Id] = @{ Job = $j; Host = $h; Label = $label; Rc = $null }
 }
 $pw = $null
