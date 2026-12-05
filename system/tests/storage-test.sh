@@ -32,6 +32,8 @@ NEW_MOUNT=$TMP/mnt/data-new
 DOCKER_ROOT=$TMP/sd/var/lib/docker
 DAEMON_JSON=$TMP/etc/daemon.json
 DOCKER_DROPIN=$TMP/etc/docker.service.d/pi-appliance-data.conf
+CONTAINERD_ROOT=$TMP/sd/var/lib/containerd
+CONTAINERD_DROPIN=$TMP/etc/containerd.service.d/pi-appliance-data.conf
 FSTAB=$TMP/etc/fstab
 STORAGE_LIB_ONLY=1
 # shellcheck source=../usr/local/lib/pi-appliance/storage.sh
@@ -104,16 +106,41 @@ usb_disks() {
 	printf '[{"device": "/dev/sda", "partition": "/dev/sda1"}, {"device": "/dev/sdb", "partition": "/dev/sdb1"}]'
 }
 
-# setup : données sur sda1 (avec un fichier), sdb1 avec un ancien dossier docker.
+# setup : données sur sda1 (volumes et images, avec un fichier chacun), sdb1
+# avec un ancien dossier docker.
 setup() {
 	rm -rf "${TMP:?}/disk" "${TMP:?}/mnt" "${TMP:?}/sd" "${TMP:?}/etc" "${TMP:?}/state" "${TMP:?}/mounts" "${TMP:?}/systemctl"
-	mkdir -p "$TMP/disk/sda1/docker/volumes" "$TMP/disk/sdb1/docker" "$TMP/mnt" "$TMP/sd/var/lib" "$TMP/etc/docker.service.d" "$DATA_MOUNT"
+	mkdir -p "$TMP/disk/sda1/docker/volumes" "$TMP/disk/sda1/containerd" "$TMP/disk/sdb1/docker" "$TMP/mnt" "$TMP/sd/var/lib" "$TMP/etc/docker.service.d" "$DATA_MOUNT"
 	echo données >"$TMP/disk/sda1/docker/volumes/fichier"
+	echo image >"$TMP/disk/sda1/containerd/image"
 	echo ancien >"$TMP/disk/sdb1/docker/ancien"
 	mount -o noatime /dev/sda1 "$DATA_MOUNT"
 	printf '{"log-driver": "local", "data-root": "%s/docker"}\n' "$DATA_MOUNT" >"$DAEMON_JSON"
 	printf '[Unit]\nRequiresMountsFor=%s\n' "$DATA_MOUNT" >"$DOCKER_DROPIN"
+	write_containerd_dropin
 	printf 'PARTUUID=1 / ext4 defaults 0 1\nUUID=uuid-sda1 %s ext4 defaults,noatime,nofail 0 2\n' "$DATA_MOUNT" >"$FSTAB"
+}
+
+# setup_old : Pi d'avant la 0.5.3, données sur sda1 mais containerd resté sur
+# la carte SD, sans drop-in.
+setup_old() {
+	setup
+	rm -rf "${TMP:?}/disk/sda1/containerd" "$CONTAINERD_DROPIN"
+	mkdir -p "$CONTAINERD_ROOT"
+	echo image >"$CONTAINERD_ROOT/image"
+}
+
+# setup_sd : tout sur la carte SD, aucun disque monté.
+setup_sd() {
+	setup
+	umount "$DATA_MOUNT"
+	rm -rf "$CONTAINERD_DROPIN" "$DOCKER_DROPIN"
+	mkdir -p "$DOCKER_ROOT/volumes" "$CONTAINERD_ROOT"
+	echo données >"$DOCKER_ROOT/volumes/fichier"
+	echo image >"$CONTAINERD_ROOT/image"
+	printf '{"log-driver": "local"}\n' >"$DAEMON_JSON"
+	printf 'PARTUUID=1 / ext4 defaults 0 1\n' >"$FSTAB"
+	: >"$TMP/systemctl"
 }
 
 # check <nom> <condition…> : la condition (commande test) doit être vraie.
@@ -133,6 +160,8 @@ move_field() { jq -r ".$1" "$PI_STATE/storage-move.json"; }
 setup
 (KIND=sd; to_sd) >/dev/null || true
 check "sd : copie" [ "$(cat "$DOCKER_ROOT/volumes/fichier" 2>/dev/null)" = données ]
+check "sd : copie des images" [ "$(cat "$CONTAINERD_ROOT/image" 2>/dev/null)" = image ]
+check "sd : containerd sans disque" [ ! -e "$CONTAINERD_DROPIN" ]
 check "sd : data-root" [ "$(jq -c . "$DAEMON_JSON")" = '{"log-driver":"local"}' ]
 check "sd : dépendance au disque" [ ! -e "$DOCKER_DROPIN" ]
 check "sd : fstab" [ "$(cat "$FSTAB")" = "PARTUUID=1 / ext4 defaults 0 1" ]
@@ -144,6 +173,8 @@ check "sd : état" [ "$(move_field state) $(move_field kind)" = "done sd" ]
 setup
 (KIND=sd; FAIL_START=1; to_sd) >/dev/null 2>&1 || true
 check "sd échec : copie retirée" [ ! -e "$DOCKER_ROOT" ]
+check "sd échec : copie des images retirée" [ ! -e "$CONTAINERD_ROOT" ]
+check "sd échec : containerd sur le disque" grep -q -- "--root $DATA_MOUNT/containerd" "$CONTAINERD_DROPIN"
 check "sd échec : data-root" [ "$(jq -r '."data-root"' "$DAEMON_JSON")" = "$DATA_MOUNT/docker" ]
 check "sd échec : dépendance au disque" [ -s "$DOCKER_DROPIN" ]
 check "sd échec : fstab" grep -q "^UUID=uuid-sda1 $DATA_MOUNT " "$FSTAB"
@@ -165,6 +196,7 @@ setup
 (KIND=change; change_partition /dev/sdb1) >/dev/null || true
 check "changement : monté" [ "$(findmnt -n -o SOURCE --mountpoint "$DATA_MOUNT")" = /dev/sdb1 ]
 check "changement : copie" [ "$(cat "$TMP/disk/sdb1/docker/volumes/fichier" 2>/dev/null)" = données ]
+check "changement : copie des images" [ "$(cat "$TMP/disk/sdb1/containerd/image" 2>/dev/null)" = image ]
 check "changement : ancien dossier mis de côté" [ "$(cat "$TMP"/disk/sdb1/docker.old-*/ancien 2>/dev/null)" = ancien ]
 check "changement : fstab" [ "$(grep -c " $DATA_MOUNT " "$FSTAB")" = 1 ]
 check "changement : fstab du nouveau disque" grep -q "^UUID=uuid-sdb1 $DATA_MOUNT " "$FSTAB"
@@ -180,9 +212,58 @@ check "changement échec : remonté" [ "$(findmnt -n -o SOURCE --mountpoint "$DA
 check "changement échec : fstab" grep -q "^UUID=uuid-sda1 $DATA_MOUNT " "$FSTAB"
 check "changement échec : une seule ligne" [ "$(grep -c " $DATA_MOUNT " "$FSTAB")" = 1 ]
 check "changement échec : copie retirée" [ ! -e "$TMP/disk/sdb1/docker" ]
+check "changement échec : copie des images retirée" [ ! -e "$TMP/disk/sdb1/containerd" ]
 check "changement échec : ancien dossier de sdb1 gardé" [ "$(cat "$TMP"/disk/sdb1/docker.old-*/ancien 2>/dev/null)" = ancien ]
 check "changement échec : nouveau démonté" [ -z "$(findmnt -n -o SOURCE --mountpoint "$NEW_MOUNT" || true)" ]
 check "changement échec : message" grep -q "restent sur l'ancien disque USB" "$PI_STATE/storage-move.json"
+
+# Carte SD vers disque USB : volumes et images copiés, containerd réglé sur le
+# disque, carte SD libérée ; Docker, containerd et la vérification de Traefik
+# arrêtés pendant la copie.
+setup_sd
+(KIND=use; use_partition /dev/sdb1) >/dev/null || true
+check "disque : copie" [ "$(cat "$TMP/disk/sdb1/docker/volumes/fichier" 2>/dev/null)" = données ]
+check "disque : copie des images" [ "$(cat "$TMP/disk/sdb1/containerd/image" 2>/dev/null)" = image ]
+check "disque : containerd sur le disque" grep -q -- "ExecStart=/usr/bin/containerd --root $DATA_MOUNT/containerd" "$CONTAINERD_DROPIN"
+check "disque : containerd attend le disque" grep -q "^RequiresMountsFor=$DATA_MOUNT$" "$CONTAINERD_DROPIN"
+check "disque : carte SD libérée" [ ! -e "$DOCKER_ROOT" ]
+check "disque : images retirées de la carte SD" [ ! -e "$CONTAINERD_ROOT" ]
+check "disque : arrêts" grep -q "^stop pi-appliance-traefik-check.timer .*containerd.service$" "$TMP/systemctl"
+check "disque : état" [ "$(move_field state) $(move_field kind)" = "done use" ]
+
+# Docker ne démarre pas sur le disque : tout reste sur la carte SD.
+setup_sd
+(KIND=use; FAIL_START=1; use_partition /dev/sdb1) >/dev/null 2>&1 || true
+check "disque échec : images gardées" [ "$(cat "$CONTAINERD_ROOT/image" 2>/dev/null)" = image ]
+check "disque échec : containerd sur la carte" [ ! -e "$CONTAINERD_DROPIN" ]
+check "disque échec : copie des images retirée" [ ! -e "$TMP/disk/sdb1/containerd" ]
+
+# Rattrapage d'un Pi d'avant la 0.5.3 : containerd copié sur le disque.
+setup_old
+got=$(containerd_to_disk 2>/dev/null || true)
+check "rattrapage : réponse" [ "$(echo "$got" | jq -c .)" = '{"ok":true}' ]
+check "rattrapage : copie des images" [ "$(cat "$TMP/disk/sda1/containerd/image" 2>/dev/null)" = image ]
+check "rattrapage : containerd sur le disque" grep -q -- "--root $DATA_MOUNT/containerd" "$CONTAINERD_DROPIN"
+check "rattrapage : carte SD libérée" [ ! -e "$CONTAINERD_ROOT" ]
+check "rattrapage : volumes gardés" [ "$(cat "$TMP/disk/sda1/docker/volumes/fichier")" = données ]
+check "rattrapage : état" [ "$(move_field state) $(move_field kind)" = "done use" ]
+
+# Rattrapage dont Docker ne redémarre pas : containerd reste sur la carte SD.
+setup_old
+(FAIL_START=1; containerd_to_disk) >/dev/null 2>&1 || true
+check "rattrapage échec : images gardées" [ "$(cat "$CONTAINERD_ROOT/image" 2>/dev/null)" = image ]
+check "rattrapage échec : containerd sur la carte" [ ! -e "$CONTAINERD_DROPIN" ]
+check "rattrapage échec : copie retirée" [ ! -e "$TMP/disk/sda1/containerd" ]
+check "rattrapage échec : message" grep -q "restent sur la carte SD" "$PI_STATE/storage-move.json"
+
+# Rattrapage déjà fait, ou données sur la carte SD : rien à faire.
+setup
+got=$(containerd_to_disk)
+check "rattrapage déjà fait" [ "$(echo "$got" | jq -r .skipped)" = true ]
+check "rattrapage déjà fait : Docker pas arrêté" [ ! -e "$TMP/systemctl" ]
+setup_sd
+got=$(containerd_to_disk)
+check "rattrapage sans disque" [ "$(echo "$got" | jq -r .skipped)" = true ]
 
 # Choix du disque : le disque des données est refusé, un autre devient un
 # changement de disque ; « sd » sans disque des données est refusé.

@@ -14,8 +14,9 @@
 
 # Disque USB des données des services, pour la console (spécification 4) :
 # disques USB branchés, déplacement des données de Docker (volumes des
-# services et images) sur le disque, sur un autre disque ou de retour sur la
-# carte SD, formatage en ext4 avec accord. Toujours un objet JSON sur la sortie
+# services) et de containerd (images et couches des conteneurs) sur le disque,
+# sur un autre disque ou de retour sur la carte SD, formatage en ext4 avec
+# accord. Toujours un objet JSON sur la sortie
 # standard ; code de retour 0 si la demande a réussi, 1 sinon (champs « error »
 # et « message »).
 #
@@ -24,6 +25,8 @@
 #                                  (depuis la carte SD, ou depuis un autre disque USB)
 #   storage.sh format /dev/sda     effacer le disque, une partition ext4, puis « use »
 #   storage.sh sd                  remettre les données sur la carte SD
+#   storage.sh containerd          données déjà sur le disque USB : y placer aussi
+#                                  containerd (Pi installés avant la 0.5.3)
 #
 # « use », « format » et « sd » durent plusieurs minutes et arrêtent Docker,
 # donc Traefik et l'accès à la console : ils se relancent hors du service de la
@@ -39,6 +42,11 @@ DATA_MOUNT=${DATA_MOUNT:-/mnt/pi-appliance-data}
 DOCKER_ROOT=${DOCKER_ROOT:-/var/lib/docker}
 DAEMON_JSON=${DAEMON_JSON:-/etc/docker/daemon.json}
 DOCKER_DROPIN=${DOCKER_DROPIN:-/etc/systemd/system/docker.service.d/pi-appliance-data.conf}
+# NE PAS oublier containerd : depuis Docker 29, les images et les couches des
+# conteneurs sont rangées par containerd, hors du data-root de Docker (carte SD
+# pleine avec un disque USB presque vide, Pi du 2026-12-05).
+CONTAINERD_ROOT=${CONTAINERD_ROOT:-/var/lib/containerd}
+CONTAINERD_DROPIN=${CONTAINERD_DROPIN:-/etc/systemd/system/containerd.service.d/pi-appliance-data.conf}
 NEW_MOUNT=${NEW_MOUNT:-/mnt/pi-appliance-data-new}
 FSTAB=${FSTAB:-/etc/fstab}
 MOVE_FILE=$PI_STATE/storage-move.json
@@ -181,12 +189,37 @@ set_aside() {
 	fi
 }
 
-# enough_space <dossier source> <dossier de destination> : ce que la source
-# occupe, plus 10 %, doit tenir dans la place libre de la destination.
+# enough_space <dossier de destination> <dossier source>… : ce que les
+# sources présentes occupent, plus 10 %, doit tenir dans la place libre de la
+# destination.
 enough_space() {
-	need=$(du -sxk "$1" | cut -f1)
-	free=$(df -Pk "$2" | awk 'NR == 2 { print $4 }')
+	dest=$1
+	shift
+	need=0
+	for source in "$@"; do
+		if [ -e "$source" ]; then need=$((need + $(du -sxk "$source" | cut -f1))); fi
+	done
+	free=$(df -Pk "$dest" | awk 'NR == 2 { print $4 }')
 	[ $((need + need / 10)) -le "$free" ]
+}
+
+# stop_docker, start_docker : tout ce qui écrit dans les données. NE PAS
+# retirer le minuteur de vérification de Traefik : il relancerait Docker (et
+# containerd, sur l'ancien dossier) pendant la copie.
+stop_docker() {
+	systemctl stop pi-appliance-traefik-check.timer pi-appliance-traefik.service docker.service docker.socket containerd.service
+}
+start_docker() {
+	systemctl start containerd.service docker.service pi-appliance-traefik.service || return 1
+	systemctl start pi-appliance-traefik-check.timer || true
+}
+
+# write_containerd_dropin : containerd range ses données sur le disque et ne
+# démarre pas sans lui.
+write_containerd_dropin() {
+	mkdir -p "$(dirname "$CONTAINERD_DROPIN")"
+	printf '[Unit]\nRequiresMountsFor=%s\n\n[Service]\nExecStart=\nExecStart=/usr/bin/containerd --root %s\n' \
+		"$DATA_MOUNT" "$DATA_MOUNT/containerd" >"$CONTAINERD_DROPIN"
 }
 
 # fstab_line <uuid> : ligne du disque des données dans /etc/fstab.
@@ -194,15 +227,21 @@ fstab_line() {
 	echo "UUID=$1 $DATA_MOUNT ext4 defaults,noatime,nofail 0 2"
 }
 
+# copy_or_create <source> <destination> : copie du dossier, ou dossier vide
+# s'il n'existe pas.
+copy_or_create() {
+	if [ -e "$1" ]; then cp -a "$1" "$2"; else mkdir -p "$2"; fi
+}
+
 # Retour à la carte SD après un échec : ancienne configuration de Docker.
 restore() {
 	if [ -f "$DAEMON_JSON.before-usb" ]; then mv "$DAEMON_JSON.before-usb" "$DAEMON_JSON"; fi
-	rm -f "$DOCKER_DROPIN"
+	rm -f "$DOCKER_DROPIN" "$CONTAINERD_DROPIN"
 	sed -i "\\# $DATA_MOUNT #d" "$FSTAB"
 	systemctl daemon-reload
-	rm -rf "${DATA_MOUNT:?}/docker"
+	rm -rf "${DATA_MOUNT:?}/docker" "${DATA_MOUNT:?}/containerd"
 	umount "$DATA_MOUNT" 2>/dev/null || true
-	systemctl start docker.service pi-appliance-traefik.service || true
+	start_docker || true
 }
 
 use_partition() {
@@ -217,19 +256,20 @@ use_partition() {
 	if ! findmnt -n --mountpoint "$DATA_MOUNT" >/dev/null 2>&1; then
 		mount -o noatime "$part" "$DATA_MOUNT"
 	fi
-	# Place : ce que Docker occupe sur la carte SD, plus 10 %.
-	if ! enough_space "$DOCKER_ROOT" "$DATA_MOUNT"; then
+	# Place : ce que Docker et containerd occupent sur la carte SD, plus 10 %.
+	if ! enough_space "$DATA_MOUNT" "$DOCKER_ROOT" "$CONTAINERD_ROOT"; then
 		umount "$DATA_MOUNT" || true
 		set_move failed not-enough-space "Le disque USB n'a pas assez de place libre pour les données des services."
 		fail not-enough-space "Le disque USB n'a pas assez de place libre pour les données des services."
 	fi
 	# Un ancien dossier docker sur le disque (autre Pi, essai précédent) est mis de côté.
 	set_aside "$DATA_MOUNT/docker"
+	set_aside "$DATA_MOUNT/containerd"
 	UNDO=restore
 	sed -i "\\# $DATA_MOUNT #d" "$FSTAB"
 	fstab_line "$uuid" >>"$FSTAB"
-	systemctl stop pi-appliance-traefik.service docker.service docker.socket
-	if ! cp -a "$DOCKER_ROOT" "$DATA_MOUNT/docker"; then
+	stop_docker
+	if ! cp -a "$DOCKER_ROOT" "$DATA_MOUNT/docker" || ! copy_or_create "$CONTAINERD_ROOT" "$DATA_MOUNT/containerd"; then
 		restore
 		set_move failed copy-failed "La copie sur le disque USB a échoué : les données restent sur la carte SD."
 		fail copy-failed "La copie sur le disque USB a échoué : les données restent sur la carte SD."
@@ -240,16 +280,17 @@ use_partition() {
 	# Sans le disque, Docker ne démarre pas : sinon il repartirait à vide sur la carte SD.
 	mkdir -p "$(dirname "$DOCKER_DROPIN")"
 	printf '[Unit]\nRequiresMountsFor=%s\n' "$DATA_MOUNT" >"$DOCKER_DROPIN"
+	write_containerd_dropin
 	systemctl daemon-reload
-	if ! systemctl start docker.service pi-appliance-traefik.service; then
-		systemctl stop pi-appliance-traefik.service docker.service docker.socket || true
+	if ! start_docker; then
+		stop_docker || true
 		restore
 		set_move failed start-failed "Docker n'a pas démarré sur le disque USB : les données restent sur la carte SD."
 		fail start-failed "Docker n'a pas démarré sur le disque USB : les données restent sur la carte SD."
 	fi
 	rm -f "$DAEMON_JSON.before-usb"
 	# Place rendue sur la carte SD.
-	rm -rf "${DOCKER_ROOT:?}"
+	rm -rf "${DOCKER_ROOT:?}" "${CONTAINERD_ROOT:?}"
 	set_move "done"
 	jq -n '{ok: true}'
 }
@@ -286,10 +327,11 @@ format_disk() {
 
 # Changement de disque (KIND=change) : copie du disque des données vers une
 # autre partition ext4, montée à part, puis bascule de /etc/fstab ; Docker
-# garde le même data-root ($DATA_MOUNT/docker). En cas d'échec, retour à
+# garde le même data-root ($DATA_MOUNT/docker), containerd le même dossier
+# ($DATA_MOUNT/containerd, copié s'il existe). En cas d'échec, retour à
 # l'ancien disque ; l'ancien disque n'est jamais effacé.
 undo_change() {
-	systemctl stop pi-appliance-traefik.service docker.service docker.socket 2>/dev/null || true
+	stop_docker 2>/dev/null || true
 	if [ -n "${old_fstab:-}" ] && ! grep -q "^UUID=$old_uuid " "$FSTAB"; then
 		sed -i "\\# $DATA_MOUNT #d" "$FSTAB"
 		echo "$old_fstab" >>"$FSTAB"
@@ -303,12 +345,12 @@ undo_change() {
 		mount -o noatime "$part" "$NEW_MOUNT" || true
 	fi
 	if findmnt -n --mountpoint "$NEW_MOUNT" >/dev/null 2>&1; then
-		rm -rf "${NEW_MOUNT:?}/docker.partial"
-		if [ "${new_copied:-}" = 1 ]; then rm -rf "${NEW_MOUNT:?}/docker"; fi
+		rm -rf "${NEW_MOUNT:?}/docker.partial" "${NEW_MOUNT:?}/containerd.partial"
+		if [ "${new_copied:-}" = 1 ]; then rm -rf "${NEW_MOUNT:?}/docker" "${NEW_MOUNT:?}/containerd"; fi
 		umount "$NEW_MOUNT" 2>/dev/null || true
 	fi
 	systemctl daemon-reload
-	systemctl start docker.service pi-appliance-traefik.service || true
+	start_docker || true
 }
 
 change_partition() {
@@ -329,20 +371,23 @@ change_partition() {
 	fi
 	UNDO=undo_change
 	# Copie inachevée d'un essai précédent : la nôtre, effacée.
-	rm -rf "${NEW_MOUNT:?}/docker.partial"
-	if ! enough_space "$DATA_MOUNT/docker" "$NEW_MOUNT"; then
+	rm -rf "${NEW_MOUNT:?}/docker.partial" "${NEW_MOUNT:?}/containerd.partial"
+	if ! enough_space "$NEW_MOUNT" "$DATA_MOUNT/docker" "$DATA_MOUNT/containerd"; then
 		umount "$NEW_MOUNT" || true
 		UNDO=
 		set_move failed not-enough-space "Le nouveau disque USB n'a pas assez de place libre pour les données des services."
 		fail not-enough-space "Le nouveau disque USB n'a pas assez de place libre pour les données des services."
 	fi
-	systemctl stop pi-appliance-traefik.service docker.service docker.socket
-	if ! cp -a "$DATA_MOUNT/docker" "$NEW_MOUNT/docker.partial"; then
+	stop_docker
+	if ! cp -a "$DATA_MOUNT/docker" "$NEW_MOUNT/docker.partial" ||
+		{ [ -e "$DATA_MOUNT/containerd" ] && ! cp -a "$DATA_MOUNT/containerd" "$NEW_MOUNT/containerd.partial"; }; then
 		undo_change
 		fail_move copy-failed "La copie sur le nouveau disque USB a échoué"
 	fi
 	set_aside "$NEW_MOUNT/docker"
+	set_aside "$NEW_MOUNT/containerd"
 	mv "$NEW_MOUNT/docker.partial" "$NEW_MOUNT/docker"
+	if [ -e "$NEW_MOUNT/containerd.partial" ]; then mv "$NEW_MOUNT/containerd.partial" "$NEW_MOUNT/containerd"; fi
 	new_copied=1
 	# Bascule : le nouveau disque prend la place de l'ancien.
 	sed -i "\\# $DATA_MOUNT #d" "$FSTAB"
@@ -351,7 +396,7 @@ change_partition() {
 	umount "$NEW_MOUNT"
 	umount "$DATA_MOUNT"
 	mount -o noatime "$part" "$DATA_MOUNT"
-	if ! systemctl start docker.service pi-appliance-traefik.service; then
+	if ! start_docker; then
 		undo_change
 		fail_move start-failed "Docker n'a pas démarré sur le nouveau disque USB"
 	fi
@@ -362,15 +407,20 @@ change_partition() {
 }
 
 # Retour sur la carte SD (KIND=sd) : copie du disque des données vers
-# $DOCKER_ROOT, data-root retiré de daemon.json, plus de dépendance au disque,
+# $DOCKER_ROOT (et $CONTAINERD_ROOT si containerd était sur le disque),
+# data-root retiré de daemon.json, plus de dépendance au disque,
 # disque démonté et retiré de /etc/fstab. En cas d'échec, retour au disque
 # USB ; le disque USB n'est jamais effacé.
 undo_sd() {
-	systemctl stop pi-appliance-traefik.service docker.service docker.socket 2>/dev/null || true
+	stop_docker 2>/dev/null || true
 	if [ -f "$DAEMON_JSON.before-sd" ]; then mv "$DAEMON_JSON.before-sd" "$DAEMON_JSON"; fi
 	if [ -n "${old_dropin:-}" ]; then
 		mkdir -p "$(dirname "$DOCKER_DROPIN")"
 		printf '%s\n' "$old_dropin" >"$DOCKER_DROPIN"
+	fi
+	if [ -n "${old_containerd_dropin:-}" ]; then
+		mkdir -p "$(dirname "$CONTAINERD_DROPIN")"
+		printf '%s\n' "$old_containerd_dropin" >"$CONTAINERD_DROPIN"
 	fi
 	if [ -n "${old_fstab:-}" ] && ! grep -q " $DATA_MOUNT " "$FSTAB"; then
 		echo "$old_fstab" >>"$FSTAB"
@@ -380,9 +430,10 @@ undo_sd() {
 		mount -o noatime "$old_part" "$DATA_MOUNT" || true
 	fi
 	# Copie faite par ce retour, pas encore utilisée : effacée.
-	rm -rf "${DOCKER_ROOT:?}.partial"
+	rm -rf "${DOCKER_ROOT:?}.partial" "${CONTAINERD_ROOT:?}.partial"
 	if [ "${sd_copied:-}" = 1 ]; then rm -rf "${DOCKER_ROOT:?}"; fi
-	systemctl start docker.service pi-appliance-traefik.service || true
+	if [ "${sd_copied:-}" = 1 ] && [ -n "${old_containerd_dropin:-}" ]; then rm -rf "${CONTAINERD_ROOT:?}"; fi
+	start_docker || true
 }
 
 to_sd() {
@@ -390,38 +441,106 @@ to_sd() {
 	old_uuid=$(blkid -s UUID -o value "$old_part")
 	old_fstab=$(grep " $DATA_MOUNT " "$FSTAB" || fstab_line "$old_uuid")
 	old_dropin=$(cat "$DOCKER_DROPIN" 2>/dev/null || true)
+	# Sans drop-in, containerd est resté sur la carte SD (Pi d'avant la 0.5.3).
+	old_containerd_dropin=$(cat "$CONTAINERD_DROPIN" 2>/dev/null || true)
+	containerd_data=
+	if [ -n "$old_containerd_dropin" ]; then containerd_data=$DATA_MOUNT/containerd; fi
 	sd_copied=
 	set_move copying
 	mkdir -p "$(dirname "$DOCKER_ROOT")"
-	rm -rf "${DOCKER_ROOT:?}.partial"
-	# Place : ce que Docker occupe sur le disque USB, plus 10 %, sur la carte SD.
-	if ! enough_space "$DATA_MOUNT/docker" "$(dirname "$DOCKER_ROOT")"; then
+	rm -rf "${DOCKER_ROOT:?}.partial" "${CONTAINERD_ROOT:?}.partial"
+	# Place : ce que Docker et containerd occupent sur le disque USB, plus 10 %, sur la carte SD.
+	if ! enough_space "$(dirname "$DOCKER_ROOT")" "$DATA_MOUNT/docker" ${containerd_data:+"$containerd_data"}; then
 		set_move failed not-enough-space "La carte SD n'a pas assez de place libre pour les données des services : elles restent sur le disque USB."
 		fail not-enough-space "La carte SD n'a pas assez de place libre pour les données des services : elles restent sur le disque USB."
 	fi
 	UNDO=undo_sd
-	systemctl stop pi-appliance-traefik.service docker.service docker.socket
-	if ! cp -a "$DATA_MOUNT/docker" "$DOCKER_ROOT.partial"; then
+	stop_docker
+	if ! cp -a "$DATA_MOUNT/docker" "$DOCKER_ROOT.partial" ||
+		{ [ -n "$containerd_data" ] && ! copy_or_create "$containerd_data" "$CONTAINERD_ROOT.partial"; }; then
 		undo_sd
 		fail_move copy-failed "La copie sur la carte SD a échoué"
 	fi
 	set_aside "$DOCKER_ROOT"
 	mv "$DOCKER_ROOT.partial" "$DOCKER_ROOT"
+	if [ -n "$containerd_data" ]; then
+		set_aside "$CONTAINERD_ROOT"
+		mv "$CONTAINERD_ROOT.partial" "$CONTAINERD_ROOT"
+	fi
 	sd_copied=1
 	cp "$DAEMON_JSON" "$DAEMON_JSON.before-sd"
 	jq 'del(."data-root")' "$DAEMON_JSON.before-sd" >"$DAEMON_JSON.tmp"
 	mv "$DAEMON_JSON.tmp" "$DAEMON_JSON"
-	rm -f "$DOCKER_DROPIN"
+	rm -f "$DOCKER_DROPIN" "$CONTAINERD_DROPIN"
 	sed -i "\\# $DATA_MOUNT #d" "$FSTAB"
 	systemctl daemon-reload
 	umount "$DATA_MOUNT"
-	if ! systemctl start docker.service pi-appliance-traefik.service; then
+	if ! start_docker; then
 		undo_sd
 		fail_move start-failed "Docker n'a pas démarré sur la carte SD"
 	fi
 	UNDO=
 	rm -f "$DAEMON_JSON.before-sd"
 	# Le disque USB, démonté, peut être débranché ; ses fichiers sont gardés.
+	set_move "done"
+	jq -n '{ok: true}'
+}
+
+# Rattrapage (commande « containerd », lancée par install.sh --update) : les
+# données sont sur le disque USB mais containerd est resté sur la carte SD.
+# Copie de $CONTAINERD_ROOT sur le disque, drop-in de containerd, carte SD
+# libérée ; en cas d'échec, containerd reste sur la carte SD. Rien à faire
+# (réponse « skipped ») sans disque des données, si containerd y est déjà ou
+# si un déplacement est en cours.
+undo_containerd() {
+	stop_docker 2>/dev/null || true
+	rm -f "$CONTAINERD_DROPIN"
+	systemctl daemon-reload
+	rm -rf "${DATA_MOUNT:?}/containerd.partial"
+	if [ "${containerd_copied:-}" = 1 ]; then rm -rf "${DATA_MOUNT:?}/containerd"; fi
+	start_docker || true
+}
+
+containerd_to_disk() {
+	if [ -z "$(data_device)" ] || [ -s "$CONTAINERD_DROPIN" ]; then
+		jq -n '{ok: true, skipped: true}'
+		return 0
+	fi
+	case "$(jq -r '.state // ""' "$MOVE_FILE" 2>/dev/null || true)" in
+	starting | formatting | copying)
+		jq -n '{ok: true, skipped: true}'
+		return 0
+		;;
+	esac
+	KIND=use
+	containerd_copied=
+	set_move copying
+	rm -rf "${DATA_MOUNT:?}/containerd.partial"
+	if ! enough_space "$DATA_MOUNT" "$CONTAINERD_ROOT"; then
+		set_move failed not-enough-space "Le disque USB n'a pas assez de place libre pour les images des services : elles restent sur la carte SD."
+		fail not-enough-space "Le disque USB n'a pas assez de place libre pour les images des services : elles restent sur la carte SD."
+	fi
+	UNDO=undo_containerd
+	stop_docker
+	if ! copy_or_create "$CONTAINERD_ROOT" "$DATA_MOUNT/containerd.partial"; then
+		undo_containerd
+		UNDO=
+		set_move failed copy-failed "La copie des images des services sur le disque USB a échoué : elles restent sur la carte SD."
+		fail copy-failed "La copie des images des services sur le disque USB a échoué : elles restent sur la carte SD."
+	fi
+	set_aside "$DATA_MOUNT/containerd"
+	mv "$DATA_MOUNT/containerd.partial" "$DATA_MOUNT/containerd"
+	containerd_copied=1
+	write_containerd_dropin
+	systemctl daemon-reload
+	if ! start_docker; then
+		undo_containerd
+		UNDO=
+		set_move failed start-failed "Docker n'a pas démarré avec les images sur le disque USB : elles restent sur la carte SD."
+		fail start-failed "Docker n'a pas démarré avec les images sur le disque USB : elles restent sur la carte SD."
+	fi
+	UNDO=
+	rm -rf "${CONTAINERD_ROOT:?}"
 	set_move "done"
 	jq -n '{ok: true}'
 }
@@ -470,7 +589,10 @@ sd)
 	detach sd
 	to_sd
 	;;
+containerd)
+	containerd_to_disk
+	;;
 *)
-	fail invalid "usage : storage.sh status | use <partition> | format <disque> | sd"
+	fail invalid "usage : storage.sh status | use <partition> | format <disque> | sd | containerd"
 	;;
 esac

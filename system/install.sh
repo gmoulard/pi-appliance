@@ -25,7 +25,11 @@
 #
 # remplace la console et les fichiers de system/ sans réinstaller ni
 # redémarrer Docker (les services continuent de tourner) ; seuls Traefik,
-# avahi et la console redémarrent.
+# avahi et la console redémarrent. Exception : données sur un disque USB et
+# containerd resté sur la carte SD (Pi d'avant la 0.5.3), containerd est
+# déplacé sur le disque 5 minutes plus tard (storage.sh containerd), une fois
+# la nouvelle version vérifiée par updates.sh ; Docker est alors arrêté le
+# temps de la copie.
 #
 # Sans archive, Traefik est téléchargé au premier démarrage (internet nécessaire).
 # N'écrit aucun secret : ils sont créés sur le Pi au démarrage (secrets.sh).
@@ -138,10 +142,21 @@ systemctl enable docker.service NetworkManager.service avahi-daemon.service \
 # (updates.sh).
 systemctl mask apt-daily-upgrade.timer apt-daily-upgrade.service
 
+# containerd_later : containerd sur le disque USB des données (storage.sh
+# containerd), hors du service de la console et après la vérification de la
+# mise à jour.
+containerd_later() {
+	if findmnt -n --mountpoint /mnt/pi-appliance-data >/dev/null 2>&1 &&
+		[ ! -s /etc/systemd/system/containerd.service.d/pi-appliance-data.conf ]; then
+		systemd-run --quiet --collect --unit=pi-appliance-storage-containerd --on-active=5min 			--setenv=PI_STORAGE_DETACHED=1 /usr/local/lib/pi-appliance/storage.sh containerd || true
+	fi
+}
+
 if [ "$update" = 1 ]; then
 	systemctl daemon-reload
 	systemctl restart avahi-daemon.service || true
 	systemctl restart pi-appliance-traefik.service pi-appliance.service pi-appliance-mdns.service
+	containerd_later
 	echo "pi-appliance mis à jour"
 	exit 0
 fi
@@ -153,5 +168,6 @@ if [ -d /run/systemd/system ] && ! systemd-detect-virt --chroot >/dev/null 2>&1;
 	systemctl restart avahi-daemon.service || true
 	systemctl restart docker.service pi-appliance-secrets.service
 	systemctl restart pi-appliance-traefik.service pi-appliance.service pi-appliance-ap.service pi-appliance-mdns.service
+	containerd_later
 fi
 echo "pi-appliance installé"
