@@ -258,7 +258,8 @@ func main() {
 	var cards *sdcard.Manager
 	if *releaseRepo != "" && runtime.GOOS == "linux" {
 		cards = &sdcard.Manager{
-			Releases:   updates.GitHub{Repo: *releaseRepo},
+			// NE PAS lire seulement les 30 dernières versions : l'image n'est reconstruite que sur demande, les versions qui en ont une sont anciennes.
+			Releases:   updates.GitHub{Repo: *releaseRepo, Pages: 5},
 			Lsblk:      sdcard.Lsblk,
 			Fstab:      "/etc/fstab",
 			Roles:      map[string]string{storage.DataMount: sdcard.RefusedData, backup.DiskMount: sdcard.RefusedBackup},

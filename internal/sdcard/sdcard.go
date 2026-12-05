@@ -27,6 +27,7 @@ import (
 	"os/exec"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/gmoulard/pi-appliance/internal/updates"
@@ -47,6 +48,7 @@ const (
 	ErrWrite          = "write-failed"
 	ErrVerify         = "verify-failed"
 	ErrDeviceBusy     = "busy"
+	ErrReadOnly       = "read-only"
 	ErrCancelled      = "cancelled"
 	ErrCardChanged    = "card-changed"
 	ErrAlreadyRunning = "running"
@@ -187,13 +189,19 @@ func (m *Manager) findImages(ctx context.Context, channel string) ([]Image, erro
 	if len(images) == 0 {
 		return nil, Failure{Code: ErrNoImage}
 	}
+	var wg sync.WaitGroup
 	for i := range images {
-		size, err := xzSize(ctx, m.client(), images[i].URL, images[i].CompressedSize)
-		if err != nil {
-			m.logf("carte SD : taille de l'image %s inconnue : %v", images[i].Name, err)
-		}
-		images[i].Size = size
+		wg.Add(1)
+		go func(image *Image) {
+			defer wg.Done()
+			size, err := xzSize(ctx, m.client(), image.URL, image.CompressedSize)
+			if err != nil {
+				m.logf("carte SD : taille de l'image %s inconnue : %v", image.Name, err)
+			}
+			image.Size = size
+		}(&images[i])
 	}
+	wg.Wait()
 	return images, nil
 }
 
@@ -476,7 +484,12 @@ func (m *Manager) write(ctx context.Context, card Card, image Image) error {
 	defer response.Body.Close()
 	device, err := m.Open(card.Device, true)
 	if err != nil {
-		return fmt.Errorf("%w : %v", Failure{Code: ErrDeviceBusy}, err)
+		// NE PAS tout appeler « utilisée » : une carte au verrou baissé (EROFS) se règle sur la carte, pas en la rebranchant.
+		code := ErrDeviceBusy
+		if errors.Is(err, syscall.EROFS) {
+			code = ErrReadOnly
+		}
+		return fmt.Errorf("%w : %v", Failure{Code: code}, err)
 	}
 	written, imageSum, err := m.copyImage(ctx, response.Body, device, card, image, expected)
 	if err == nil {

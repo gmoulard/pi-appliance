@@ -987,6 +987,8 @@ piTranslations("zh", {
   "L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur.": "写入卡失败：请换一张卡或换一个读卡器。",
   "La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre.": "重新读取的卡与镜像不一致：卡可能已损坏，请换一张。",
   "La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez.": "Pi 正在使用这张卡：请拔下后重新插上，然后重试。",
+  "Carte protégée en écriture : poussez son petit verrou vers le haut": "卡已写保护：请把小锁向上推",
+  "La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau.": "这张卡已写保护：请取出卡，把侧面的小锁向上推（朝向金属触点），重新插入后再查找一次。",
   "Copie annulée.": "已取消复制。",
   "La copie de la carte a été interrompue : relancez-la.": "向存储卡的复制已中断：请重新开始。",
   "Une copie est déjà en cours.": "已有一项复制正在进行。",

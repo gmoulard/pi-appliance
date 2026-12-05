@@ -16,6 +16,7 @@ package updates
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -157,6 +158,31 @@ func TestGitHubBetaPicksNewest(t *testing.T) {
 	release, err := GitHub{Repo: DefaultRepo, BaseURL: server.URL, Client: server.Client()}.Latest(context.Background(), Beta)
 	if err != nil || release == nil || release.Tag != "v1.3.0-beta.10" {
 		t.Fatalf("bêta : %+v, %v", release, err)
+	}
+}
+
+func TestGitHubListPages(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("per_page") != "100" {
+			http.NotFound(w, r)
+			return
+		}
+		count := 100
+		if r.URL.Query().Get("page") == "2" {
+			count = 3
+		} else if r.URL.Query().Get("page") != "1" {
+			t.Errorf("page %s lue après la dernière", r.URL.Query().Get("page"))
+		}
+		tags := make([]string, count)
+		for i := range tags {
+			tags[i] = fmt.Sprintf(`{"tag_name": "v0.%s.%d"}`, r.URL.Query().Get("page"), i)
+		}
+		w.Write([]byte("[" + strings.Join(tags, ",") + "]"))
+	}))
+	defer server.Close()
+	releases, err := GitHub{Repo: DefaultRepo, BaseURL: server.URL, Client: server.Client(), Pages: 5}.List(context.Background())
+	if err != nil || len(releases) != 103 || releases[102].Tag != "v0.2.2" {
+		t.Fatalf("%d versions, %v", len(releases), err)
 	}
 }
 

@@ -987,6 +987,8 @@ piTranslations("ar", {
   "L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur.": "فشلت الكتابة على البطاقة: جرّب بطاقة أخرى أو قارئًا آخر.",
   "La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre.": "إعادة قراءة البطاقة لا تطابق الصورة: قد تكون البطاقة تالفة، جرّب بطاقة أخرى.",
   "La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez.": "يستخدم جهاز Pi البطاقة: افصلها ثم أعد وصلها، ثم أعد المحاولة.",
+  "Carte protégée en écriture : poussez son petit verrou vers le haut": "البطاقة محمية من الكتابة: ادفع قفلها الصغير إلى الأعلى",
+  "La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau.": "البطاقة محمية من الكتابة: أخرجها، وادفع القفل الصغير على جانبها إلى الأعلى (نحو نقاط التلامس)، ثم أعدها وابحث من جديد.",
   "Copie annulée.": "أُلغي النسخ.",
   "La copie de la carte a été interrompue : relancez-la.": "انقطع النسخ إلى البطاقة: أعد تشغيله.",
   "Une copie est déjà en cours.": "هناك عملية نسخ جارية بالفعل.",

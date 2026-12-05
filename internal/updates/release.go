@@ -99,6 +99,8 @@ type GitHub struct {
 	// BaseURL : https://api.github.com si vide (remplacé dans les tests).
 	BaseURL string
 	Client  *http.Client
+	// Pages : pages de 100 versions que List lit ; 0 ou 1 : les 30 dernières seulement.
+	Pages int
 }
 
 // DefaultRepo : dépôt où sont publiées les versions de pi-appliance.
@@ -140,14 +142,28 @@ func (g GitHub) Latest(ctx context.Context, channel string) (*Release, error) {
 	return &release, nil
 }
 
-// List rend les 30 dernières versions publiées (brouillons compris : l'appelant
-// les écarte avec Allowed), telles que GitHub les donne.
+// List rend les 30 dernières versions publiées, ou Pages pages de 100
+// (brouillons compris : l'appelant les écarte avec Allowed), telles que GitHub les donne.
 func (g GitHub) List(ctx context.Context) ([]Release, error) {
-	var releases []Release
-	if _, err := g.get(ctx, "/releases?per_page=30", &releases); err != nil {
-		return nil, err
+	if g.Pages <= 1 {
+		var releases []Release
+		if _, err := g.get(ctx, "/releases?per_page=30", &releases); err != nil {
+			return nil, err
+		}
+		return releases, nil
 	}
-	return releases, nil
+	var all []Release
+	for page := 1; page <= g.Pages; page++ {
+		var releases []Release
+		if _, err := g.get(ctx, fmt.Sprintf("/releases?per_page=100&page=%d", page), &releases); err != nil {
+			return nil, err
+		}
+		all = append(all, releases...)
+		if len(releases) < 100 {
+			break
+		}
+	}
+	return all, nil
 }
 
 // get lit une réponse JSON de l'API GitHub du dépôt ; faux sans erreur pour

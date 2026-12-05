@@ -2514,6 +2514,7 @@ const SDCARD_REFUSED = {
   mounted: t("utilisée par le Pi en ce moment"),
   empty: t("lecteur sans carte"),
   "too-small": t("trop petite pour l'image"),
+  "read-only": t("Carte protégée en écriture : poussez son petit verrou vers le haut"),
 };
 
 const SDCARD_ERRORS = {
@@ -2524,6 +2525,7 @@ const SDCARD_ERRORS = {
   "write-failed": t("L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur."),
   "verify-failed": t("La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre."),
   busy: t("La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez."),
+  "read-only": t("La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau."),
   cancelled: t("Copie annulée."),
   running: t("Une copie est déjà en cours."),
   "card-changed": t("La carte a changé depuis l'affichage de la liste : cherchez à nouveau."),

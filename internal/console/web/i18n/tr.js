@@ -987,6 +987,8 @@ piTranslations("tr", {
   "L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur.": "Karta yazma başarısız oldu: başka bir kart veya başka bir okuyucu deneyin.",
   "La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre.": "Kartın yeniden okunması görüntüyle eşleşmiyor: kart bozuk olabilir, başka bir kart deneyin.",
   "La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez.": "Kart Pi tarafından kullanılıyor: çıkarın, yeniden takın, ardından yeniden deneyin.",
+  "Carte protégée en écriture : poussez son petit verrou vers le haut": "Yazmaya karşı korumalı kart: küçük kilidini yukarı itin",
+  "La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau.": "Kart yazmaya karşı korumalı: kartı çıkarın, yanındaki küçük kilidi yukarı (kontaklara doğru) itin, yeniden takın ve tekrar arayın.",
   "Copie annulée.": "Kopyalama iptal edildi.",
   "La copie de la carte a été interrompue : relancez-la.": "Karta kopyalama yarıda kesildi: yeniden başlatın.",
   "Une copie est déjà en cours.": "Zaten bir kopyalama sürüyor.",

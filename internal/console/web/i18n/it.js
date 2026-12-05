@@ -987,6 +987,8 @@ piTranslations("it", {
   "L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur.": "La scrittura sulla scheda non è riuscita: provate un'altra scheda o un altro lettore.",
   "La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre.": "La rilettura della scheda non corrisponde all'immagine: la scheda potrebbe essere danneggiata, provatene un'altra.",
   "La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez.": "La scheda è in uso dal Pi: scollegatela, ricollegatela, poi riprovate.",
+  "Carte protégée en écriture : poussez son petit verrou vers le haut": "Scheda protetta da scrittura: spingete in alto il piccolo blocco",
+  "La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau.": "La scheda è protetta da scrittura: estraetela, spingete in alto il piccolo blocco sul lato (verso i contatti), reinseritela, poi cercate di nuovo.",
   "Copie annulée.": "Copia annullata.",
   "La copie de la carte a été interrompue : relancez-la.": "La copia sulla scheda è stata interrotta: avviala di nuovo.",
   "Une copie est déjà en cours.": "Una copia è già in corso.",

@@ -29,6 +29,7 @@ const (
 	RefusedMounted  = "mounted"
 	RefusedEmpty    = "empty"
 	RefusedTooSmall = "too-small"
+	RefusedReadOnly = "read-only"
 )
 
 type Card struct {
@@ -54,6 +55,15 @@ func (n *flexInt) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// flexBool : lsblk donne RO en booléen (true) ou en texte ("1") selon sa version.
+type flexBool bool
+
+func (b *flexBool) UnmarshalJSON(data []byte) error {
+	text := strings.Trim(string(data), `"`)
+	*b = flexBool(text == "true" || text == "1")
+	return nil
+}
+
 type blockDevice struct {
 	Name       string        `json:"name"`
 	Type       string        `json:"type"`
@@ -63,10 +73,11 @@ type blockDevice struct {
 	Vendor     string        `json:"vendor"`
 	UUID       string        `json:"uuid"`
 	Mountpoint string        `json:"mountpoint"`
+	ReadOnly   flexBool      `json:"ro"`
 	Children   []blockDevice `json:"children"`
 }
 
-var LsblkArgs = []string{"--json", "--bytes", "--paths", "--output", "NAME,TYPE,TRAN,SIZE,MODEL,VENDOR,UUID,MOUNTPOINT"}
+var LsblkArgs = []string{"--json", "--bytes", "--paths", "--output", "NAME,TYPE,TRAN,SIZE,MODEL,VENDOR,UUID,MOUNTPOINT,RO"}
 
 var systemMounts = map[string]bool{"/": true, "/boot": true, "/boot/firmware": true}
 
@@ -116,6 +127,8 @@ func Cards(devices []blockDevice, used map[string]string, imageSize int64) []Car
 			card.Refused = RefusedMounted
 		case card.Size <= 0:
 			card.Refused = RefusedEmpty
+		case bool(device.ReadOnly):
+			card.Refused = RefusedReadOnly
 		case imageSize > 0 && card.Size < imageSize:
 			card.Refused = RefusedTooSmall
 		}

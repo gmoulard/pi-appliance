@@ -987,6 +987,8 @@ piTranslations("nl", {
   "L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur.": "Het schrijven naar de kaart is mislukt: probeer een andere kaart of een andere kaartlezer.",
   "La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre.": "Het teruglezen van de kaart komt niet overeen met de image: de kaart is misschien beschadigd, probeer een andere.",
   "La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez.": "De kaart wordt door de Pi gebruikt: koppel haar los, sluit haar opnieuw aan en probeer het opnieuw.",
+  "Carte protégée en écriture : poussez son petit verrou vers le haut": "Kaart beveiligd tegen schrijven: schuif het schuifje omhoog",
+  "La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau.": "De kaart is beveiligd tegen schrijven: haal haar eruit, schuif het schuifje aan de zijkant omhoog (naar de contacten), plaats haar terug en zoek opnieuw.",
   "Copie annulée.": "Kopiëren geannuleerd.",
   "La copie de la carte a été interrompue : relancez-la.": "Het kopiëren naar de kaart is onderbroken: start het opnieuw.",
   "Une copie est déjà en cours.": "Er is al een kopie bezig.",

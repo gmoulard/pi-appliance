@@ -987,6 +987,8 @@ piTranslations("ja", {
   "L'écriture sur la carte a échoué : essayez une autre carte ou un autre lecteur.": "カードへの書き込みに失敗しました。別のカードか別のリーダーを試してください。",
   "La relecture de la carte ne correspond pas à l'image : la carte est peut-être abîmée, essayez-en une autre.": "カードの読み直しがイメージと一致しません。カードが壊れている可能性があります。別のカードを試してください。",
   "La carte est utilisée par le Pi : débranchez-la, rebranchez-la, puis recommencez.": "カードはPiが使用中です。抜いて差し直してから、やり直してください。",
+  "Carte protégée en écriture : poussez son petit verrou vers le haut": "書き込み禁止のカードです：小さなロックを上に動かしてください",
+  "La carte est protégée en écriture : retirez-la, poussez le petit verrou sur son côté vers le haut (vers les contacts), remettez-la, puis cherchez à nouveau.": "カードは書き込み禁止になっています。カードを取り出し、側面の小さなロックを上（端子側）に動かしてから差し直し、もう一度探してください。",
   "Copie annulée.": "コピーを中止しました。",
   "La copie de la carte a été interrompue : relancez-la.": "カードへのコピーが中断されました。もう一度始めてください。",
   "Une copie est déjà en cours.": "すでにコピー中です。",

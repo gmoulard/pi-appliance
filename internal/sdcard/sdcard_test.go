@@ -29,6 +29,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -51,6 +52,8 @@ const lsblkSample = `{"blockdevices": [
  {"name":"/dev/sdg","type":"disk","tran":"usb","rm":true,"size":0,"model":"Lecteur","vendor":"","uuid":null,"mountpoint":null},
  {"name":"/dev/sdh","type":"disk","tran":"usb","rm":true,"size":64000000000,"model":"Data","vendor":"","uuid":null,"mountpoint":null,
   "children":[{"name":"/dev/sdh1","type":"part","size":64000000000,"uuid":"data-uuid","mountpoint":"/mnt/pi-appliance-data"}]},
+ {"name":"/dev/sdi","type":"disk","tran":"usb","rm":true,"ro":true,"size":32000000000,"model":"Verrou","vendor":"","uuid":null,"mountpoint":null},
+ {"name":"/dev/sdj","type":"disk","tran":"usb","rm":true,"ro":"1","size":32000000000,"model":"Verrou ancien","vendor":"","uuid":null,"mountpoint":null},
  {"name":"/dev/nvme0n1","type":"disk","tran":"nvme","rm":false,"size":256000000000,"model":"NVMe","vendor":"","uuid":null,"mountpoint":null}
 ]}`
 
@@ -79,6 +82,8 @@ func TestCards(t *testing.T) {
 		"/dev/sdf": "",
 		"/dev/sdg": RefusedEmpty,
 		"/dev/sdh": RefusedData,
+		"/dev/sdi": RefusedReadOnly,
+		"/dev/sdj": RefusedReadOnly,
 	}
 	if len(cards) != len(want) {
 		t.Fatalf("%d cartes au lieu de %d : %+v", len(cards), len(want), cards)
@@ -287,6 +292,19 @@ func TestWriteAndVerify(t *testing.T) {
 	}
 	if !bytes.Equal(written[:len(f.image)], f.image) {
 		t.Error("carte différente de l'image")
+	}
+}
+
+func TestReadOnlyCardReported(t *testing.T) {
+	f := newFixture(t, 64<<20, func(real string) string { return real })
+	f.manager.Open = func(path string, write bool) (Device, error) {
+		return nil, &os.PathError{Op: "open", Path: path, Err: syscall.EROFS}
+	}
+	if err := f.manager.Start(context.Background(), "/dev/sdz", "Generic Carte", 64<<20); err != nil {
+		t.Fatal(err)
+	}
+	if job := waitJob(t, f.manager); job.State != StateFailed || job.Error != ErrReadOnly {
+		t.Fatalf("carte protégée en écriture : %+v", job)
 	}
 }
 
