@@ -2,7 +2,7 @@
 
 pi-appliance, ce sont trois parties qui portent le même nom :
 
-- **l'image pi-appliance**, à copier sur la carte SD : le système du Pi, prêt à l'emploi ; à télécharger : [pi-appliance-v0.2.4.img.xz](https://github.com/gmoulard/pi-appliance/releases/download/v0.2.4/pi-appliance-v0.2.4.img.xz) (environ 720 Mio) et sa [somme de contrôle](https://github.com/gmoulard/pi-appliance/releases/download/v0.2.4/pi-appliance-v0.2.4.img.xz.sha256), puis [l'installer](#telecharger-limage-experimentale) ;
+- **l'image pi-appliance**, à copier sur la carte SD : le système du Pi, prêt à l'emploi ; à télécharger : [pi-appliance-v0.5.4.img.xz](https://github.com/gmoulard/pi-appliance/releases/download/v0.5.4/pi-appliance-v0.5.4.img.xz) (environ 720 Mio) et sa [somme de contrôle](https://github.com/gmoulard/pi-appliance/releases/download/v0.5.4/pi-appliance-v0.5.4.img.xz.sha256), puis [l'installer](#telecharger-limage-experimentale) ;
 - **le socle pi-appliance**, toujours installé sur le Pi : sa **console**, la page web d'où l'on règle le Pi et installe ses services, et ses outils, dont la commande **`pia`** pour ceux qui passent par la ligne de commande ([voir plus bas](#ligne-de-commande)) ; déjà dans l'image, il se met à jour depuis la console (« Mon Pi », « Mises à jour ») ; à télécharger seulement pour l'[installer sans l'image](installation.md) : fichier `-arm64.tar.gz` de la [dernière version](https://github.com/gmoulard/pi-appliance/releases/latest) ;
 - **l'application mobile**, pour Android et iPhone : elle installe un nouveau Pi par son Wi-Fi, ajoute un Pi par le code QR de « Mon Pi » et ouvre sa console ; à télécharger sur la [page de l'application](https://www.pi-appliance.com/app/).
 
