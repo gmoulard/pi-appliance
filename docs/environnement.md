@@ -7,7 +7,7 @@ Les services hors du dépôt dont dépend pi-appliance, et comment y accéder. C
 Clés de l'API OVH à créer ou à refaire : [clefOVH.md](clefOVH.md).
 
 - **DNS** : zone chez **OVH** (tranché le 2026-11-26, TODO-3.19), serveurs de noms `dns17.ovh.net` et `ns17.ovh.net` (délégation au registre depuis le 2026-11-25, DNSSEC actif ; plus aucun serveur AWS chez les résolveurs, constat du 2026-12-02). Clés de l'API OVH dans les secrets GitHub Actions `OVH_Application_name`, `OVH_Application_key`, `OVH_Application_secret`, `OVH_Consumer_Key`, et sur les Pi de la tour de contrôle pour le service d'adresses (TODO-3.20), jamais sur les Pi des utilisateurs.
-- L'ancienne zone d'AWS Route 53 n'est plus annoncée : une modification faite dans Route 53 n'a plus d'effet. Elle n'est pas encore supprimée (étape 4 ci-dessous).
+- L'ancienne zone d'AWS Route 53 n'est plus annoncée : une modification faite dans Route 53 n'a plus d'effet. Elle n'est pas encore supprimée : elle le sera avec la revue du compte AWS (choix du 2026-12-04, étape 4 ci-dessous).
 
 ### Passage chez OVH (TODO-3.19)
 
