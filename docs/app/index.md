@@ -25,6 +25,8 @@ L'application se télécharge ici, sans passer par le Play Store ni l'App Store.
   - Pour vérifier le fichier : <span id="apk-fichier">il fait environ 66 Mo, et son empreinte SHA-256 est dans le fichier [`SHA256SUMS`](https://github.com/gmoulard/pi-appliance/releases/download/application-mobile/SHA256SUMS)</span>. Une application de vérification d'empreintes, ou `sha256sum` suivi du nom du fichier sur un ordinateur, doit donner la même suite de chiffres et de lettres.
 - **iPhone** (iOS 16 ou plus récent) : <a id="lien-ipa" href="https://github.com/gmoulard/pi-appliance/releases/tag/application-mobile">télécharger l'IPA (<code>pi-appliance-&lt;version&gt;-build&lt;numéro&gt;-non-signe.ipa</code>)</a>. L'iPhone n'installe que des applications signées : ce fichier se signe et s'installe avec un outil comme AltStore ou Sideloadly, depuis un ordinateur.
 
+[Politique de confidentialité](confidentialite.md) : l'application ne collecte rien sur vous.
+
 L'application est sous la même licence que pi-appliance, et son code est dans le dossier [`mobile/`](https://github.com/gmoulard/pi-appliance/tree/main/mobile) du dépôt. Elle remplace l'application web proposée jusqu'au 30 novembre 2026.
 
 <script>
