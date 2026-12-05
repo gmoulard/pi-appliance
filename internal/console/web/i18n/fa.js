@@ -1103,5 +1103,11 @@ piTranslations("fa", {
   "Préparer le fichier": "آماده‌سازی فایل",
   "Fichier prêt : {0} ({1}).": "فایل آماده است: {0} ({1}).",
   "Télécharger ({0})": "دانلود ({0})",
-  "{0} ko": "{0} کیلوبایت"
+  "{0} ko": "{0} کیلوبایت",
+  "S'abonner aux mises à jour automatiques de pi-appliance": "اشتراک در به‌روزرسانی‌های خودکار pi-appliance",
+  "Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.": "نسخهٔ تازه‌ای از pi-appliance منتشر شده است: {0}. خودش نصب می‌شود.",
+  "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "در به‌روزرسانی‌های خودکار pi-appliance مشترک می‌شوید؟\n\nهر نسخهٔ تازه، حداکثر روزی یک بار، خودش نصب می‌شود: در این مدت کنسول و دسترسی به سرویس‌ها یکی دو دقیقه قطع می‌شود. اگر نسخه‌ای راه نیفتد، نسخهٔ قبلی خودش برمی‌گردد. به‌روزرسانی‌های سیستم همچنان به انتخاب شماست.",
+  "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "Pi مشترک است: نسخه‌های تازهٔ pi-appliance خودشان نصب می‌شوند.",
+  "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "اشتراک متوقف شد: نسخه‌های تازهٔ pi-appliance دیگر خودشان نصب نمی‌شوند.",
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "نسخه‌های بتا را دریافت می‌کنید؟\n\nآن‌ها تازه‌ها را زودتر می‌آورند، اما ممکن است خطا داشته باشند. Pi در به‌روزرسانی‌های خودکار مشترک است: خودشان نصب می‌شوند."
 });

@@ -12,9 +12,11 @@
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
 // Package updates propose les mises à jour dans la console (spécification
-// 9.2) sans jamais les installer d'office : correctifs de Raspberry Pi OS par
-// le script updates.sh de l'image, et nouvelle version de pi-appliance
-// publiée sur GitHub (appliance.go), installés à la demande de l'administrateur.
+// 9.2) : correctifs de Raspberry Pi OS par le script updates.sh de l'image, et
+// nouvelle version de pi-appliance publiée sur GitHub (appliance.go),
+// installés à la demande de l'administrateur ; une nouvelle version de
+// pi-appliance s'installe seule seulement s'il s'est abonné aux mises à jour
+// automatiques (SetAuto).
 package updates
 
 import (
@@ -102,7 +104,10 @@ func (s System) Busy() bool {
 type Appliance struct {
 	Current string `json:"current"`
 	// Channel : canal de version choisi par l'administrateur (Stable ou Beta).
-	Channel   string     `json:"channel"`
+	Channel string `json:"channel"`
+	// Auto : l'administrateur s'est abonné aux mises à jour automatiques de
+	// pi-appliance (la nouvelle version s'installe après chaque recherche).
+	Auto      bool       `json:"auto"`
 	Latest    string     `json:"latest,omitempty"`
 	Available bool       `json:"available"`
 	URL       string     `json:"url,omitempty"`
@@ -135,8 +140,9 @@ type Checker struct {
 	// DownloadDir : dossier où la nouvelle version est téléchargée, lu par
 	// updates.sh ($PI_STATE/upgrade) ; vide : pas d'installation d'ici.
 	DownloadDir string
-	// SettingsFile garde le canal choisi (updates.json, droits 600) ; vide :
-	// canal stable, non modifiable.
+	// SettingsFile garde le canal choisi et l'abonnement aux mises à jour
+	// automatiques (updates.json, droits 600) ; vide : canal stable, sans
+	// abonnement, non modifiables.
 	SettingsFile string
 	// Client télécharge les archives ; nil : délai de 10 minutes.
 	Client *http.Client
@@ -149,10 +155,12 @@ type Checker struct {
 	download  *Download
 	checking  bool
 	channel   string
+	auto      bool
 }
 
 type settings struct {
 	Channel string `json:"channel"`
+	Auto    bool   `json:"auto,omitempty"`
 }
 
 // Load lit le canal choisi ; un fichier absent ou un canal inconnu vaut le
@@ -177,6 +185,7 @@ func (c *Checker) Load() error {
 	if saved.Channel == Beta {
 		c.channel = Beta
 	}
+	c.auto = saved.Auto
 	c.mu.Unlock()
 	return nil
 }
@@ -214,17 +223,48 @@ func (c *Checker) SetChannel(channel string) error {
 	if c.channelLocked() == channel {
 		return nil
 	}
-	data, err := json.Marshal(settings{Channel: channel})
-	if err != nil {
-		return err
-	}
-	if err := writeFile(c.SettingsFile, data); err != nil {
+	if err := c.saveLocked(settings{Channel: channel, Auto: c.auto}); err != nil {
 		return err
 	}
 	c.channel = channel
 	c.release = nil
 	c.appliance.Latest, c.appliance.URL, c.appliance.Error = "", "", ""
 	return nil
+}
+
+// Auto dit si l'administrateur s'est abonné aux mises à jour automatiques de
+// pi-appliance.
+func (c *Checker) Auto() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.auto
+}
+
+// SetAuto abonne (ou désabonne) le Pi aux mises à jour automatiques de
+// pi-appliance et l'enregistre : abonné, la dernière version du canal choisi
+// s'installe seule après chaque recherche (AutoInstall).
+func (c *Checker) SetAuto(auto bool) error {
+	if c.SettingsFile == "" {
+		return Failure{Code: "unavailable", Message: "Les mises à jour automatiques ne se règlent pas depuis cette console."}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.auto == auto {
+		return nil
+	}
+	if err := c.saveLocked(settings{Channel: c.channelLocked(), Auto: auto}); err != nil {
+		return err
+	}
+	c.auto = auto
+	return nil
+}
+
+func (c *Checker) saveLocked(saved settings) error {
+	data, err := json.Marshal(saved)
+	if err != nil {
+		return err
+	}
+	return writeFile(c.SettingsFile, data)
 }
 
 func writeFile(path string, data []byte) error {
@@ -325,6 +365,7 @@ func (c *Checker) Status(ctx context.Context) Status {
 	c.mu.Lock()
 	status := Status{Appliance: c.appliance, Checking: c.checking}
 	status.Appliance.Channel = c.channelLocked()
+	status.Appliance.Auto = c.auto
 	release := c.release
 	if c.download != nil {
 		download := *c.download
@@ -349,8 +390,10 @@ func (c *Checker) Status(ctx context.Context) Status {
 }
 
 // Check relit les listes de paquets des dépôts et la dernière version publiée
-// de pi-appliance. Rien n'est installé. Une seule recherche à la fois : rend
-// faux si une recherche est déjà en cours.
+// de pi-appliance. Rien n'est installé, sauf la nouvelle version de
+// pi-appliance quand l'administrateur s'est abonné aux mises à jour
+// automatiques (AutoInstall). Une seule recherche à la fois : rend faux si une
+// recherche est déjà en cours.
 func (c *Checker) Check(ctx context.Context) bool {
 	c.mu.Lock()
 	if c.checking {
@@ -369,8 +412,36 @@ func (c *Checker) Check(ctx context.Context) bool {
 			c.logf("mises à jour du système : %v", err)
 		}
 	}
-	c.checkRelease(ctx)
+	if c.checkRelease(ctx) == nil {
+		c.AutoInstall(ctx)
+	}
 	return true
+}
+
+// AutoInstall installe la dernière version de pi-appliance du canal choisi
+// quand l'administrateur s'est abonné aux mises à jour automatiques, qu'elle
+// est installable et qu'aucune installation n'est en cours ; une version dont
+// l'installation a déjà échoué n'est pas réessayée d'office. Rend la version
+// lancée, vide si rien ne l'a été.
+func (c *Checker) AutoInstall(ctx context.Context) string {
+	if !c.Auto() {
+		return ""
+	}
+	status := c.Status(ctx)
+	appliance := status.Appliance
+	if !appliance.Installable || status.System == nil || status.System.Busy() {
+		return ""
+	}
+	if upgrade := status.System.Upgrade; upgrade != nil && upgrade.State == "failed" && upgrade.Version == appliance.Latest {
+		return ""
+	}
+	version, err := c.InstallAppliance(ctx)
+	if err != nil {
+		c.logf("mise à jour automatique de pi-appliance : %v", err)
+		return ""
+	}
+	c.logf("mise à jour automatique : installation de pi-appliance %s", version)
+	return version
 }
 
 // checkRelease relit la dernière version publiée de pi-appliance sur le

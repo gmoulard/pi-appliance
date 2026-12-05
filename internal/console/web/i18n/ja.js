@@ -1103,5 +1103,11 @@ piTranslations("ja", {
   "Préparer le fichier": "ファイルを準備",
   "Fichier prêt : {0} ({1}).": "ファイルの準備ができました：{0}（{1}）。",
   "Télécharger ({0})": "ダウンロード（{0}）",
-  "{0} ko": "{0} KB"
+  "{0} ko": "{0} KB",
+  "S'abonner aux mises à jour automatiques de pi-appliance": "pi-appliance の自動更新を購読する",
+  "Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.": "pi-appliance の新しいバージョンが公開されました：{0}。自動でインストールされます。",
+  "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "pi-appliance の自動更新を購読しますか？\n\n新しいバージョンは 1 日に 1 回まで自動でインストールされます。その間、コンソールとサービスへのアクセスが 1〜2 分止まります。新しいバージョンが起動しない場合は、前のバージョンに自動で戻ります。システムの更新は引き続きご自身で選びます。",
+  "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "Pi は購読済みです：pi-appliance の新しいバージョンは自動でインストールされます。",
+  "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "購読を停止しました：pi-appliance の新しいバージョンは自動でインストールされなくなります。",
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "ベータ版を受け取りますか？\n\n新機能を早く使えますが、不具合を含むことがあります。Pi は自動更新を購読しています：自動でインストールされます。"
 });

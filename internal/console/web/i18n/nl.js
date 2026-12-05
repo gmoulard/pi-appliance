@@ -1103,5 +1103,11 @@ piTranslations("nl", {
   "Préparer le fichier": "Bestand voorbereiden",
   "Fichier prêt : {0} ({1}).": "Bestand klaar: {0} ({1}).",
   "Télécharger ({0})": "Downloaden ({0})",
-  "{0} ko": "{0} kB"
+  "{0} ko": "{0} kB",
+  "S'abonner aux mises à jour automatiques de pi-appliance": "Abonneren op automatische updates van pi-appliance",
+  "Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.": "Er is een nieuwe versie van pi-appliance: {0}. Die installeert zichzelf.",
+  "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "Abonneren op automatische updates van pi-appliance?\n\nElke nieuwe versie installeert zichzelf, hoogstens één keer per dag: de console en de toegang tot de diensten zijn dan een minuut of twee onderbroken. Start een versie niet, dan komt de vorige vanzelf terug. Systeemupdates blijven uw keuze.",
+  "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "De Pi is geabonneerd: nieuwe versies van pi-appliance installeren zichzelf.",
+  "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "Abonnement gestopt: nieuwe versies van pi-appliance installeren zichzelf niet meer.",
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Bètaversies ontvangen?\n\nZe brengen nieuwigheden eerder, maar kunnen fouten bevatten. De Pi is geabonneerd op automatische updates: ze installeren zichzelf."
 });

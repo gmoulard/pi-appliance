@@ -29,7 +29,7 @@ import (
 )
 
 // Installation d'une nouvelle version de pi-appliance, à la demande de
-// l'administrateur seulement : la console télécharge l'archive de mise à jour
+// l'administrateur ou, s'il s'y est abonné, après chaque recherche (AutoInstall) : la console télécharge l'archive de mise à jour
 // jointe à la version publiée (image/update-archive.sh), la vérifie avec sa
 // somme de contrôle, puis passe la main à « updates.sh appliance », qui
 // l'installe hors du service de la console et remet l'ancienne version si la

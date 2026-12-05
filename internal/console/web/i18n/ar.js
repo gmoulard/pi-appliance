@@ -1103,5 +1103,11 @@ piTranslations("ar", {
   "Préparer le fichier": "تحضير الملف",
   "Fichier prêt : {0} ({1}).": "الملف جاهز: {0} ({1}).",
   "Télécharger ({0})": "تنزيل ({0})",
-  "{0} ko": "{0} ك.ب"
+  "{0} ko": "{0} ك.ب",
+  "S'abonner aux mises à jour automatiques de pi-appliance": "الاشتراك في التحديثات التلقائية لـ pi-appliance",
+  "Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.": "صدر إصدار جديد من pi-appliance: {0}. سيُثبَّت تلقائيًا.",
+  "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "الاشتراك في التحديثات التلقائية لـ pi-appliance؟\n\nسيُثبَّت كل إصدار جديد تلقائيًا، مرة واحدة في اليوم على الأكثر: ستنقطع حينها وحدة التحكم والوصول إلى الخدمات دقيقة أو دقيقتين. إذا لم يبدأ إصدار ما، يعود الإصدار السابق تلقائيًا. تبقى تحديثات النظام باختيارك.",
+  "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "الـ Pi مشترك: ستُثبَّت الإصدارات الجديدة من pi-appliance تلقائيًا.",
+  "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "أُوقف الاشتراك: لن تُثبَّت الإصدارات الجديدة من pi-appliance تلقائيًا بعد الآن.",
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "تلقي الإصدارات التجريبية؟\n\nتجلب الميزات الجديدة مبكرًا، لكنها قد تحتوي على أخطاء. الـ Pi مشترك في التحديثات التلقائية: ستُثبَّت تلقائيًا."
 });

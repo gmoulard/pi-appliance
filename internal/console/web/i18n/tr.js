@@ -1103,5 +1103,11 @@ piTranslations("tr", {
   "Préparer le fichier": "Dosyayı hazırla",
   "Fichier prêt : {0} ({1}).": "Dosya hazır: {0} ({1}).",
   "Télécharger ({0})": "İndir ({0})",
-  "{0} ko": "{0} KB"
+  "{0} ko": "{0} KB",
+  "S'abonner aux mises à jour automatiques de pi-appliance": "pi-appliance otomatik güncellemelerine abone ol",
+  "Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.": "pi-appliance'ın yeni bir sürümü çıktı: {0}. Kendiliğinden kurulacak.",
+  "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "pi-appliance otomatik güncellemelerine abone olunsun mu?\n\nHer yeni sürüm, günde en fazla bir kez kendiliğinden kurulacak: konsol ve hizmetlere erişim bu sırada bir iki dakika kesilecek. Bir sürüm başlamazsa önceki kendiliğinden geri gelir. Sistem güncellemeleri sizin seçiminizde kalır.",
+  "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "Pi abone oldu: pi-appliance'ın yeni sürümleri kendiliğinden kurulacak.",
+  "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "Abonelik durduruldu: pi-appliance'ın yeni sürümleri artık kendiliğinden kurulmayacak.",
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Beta sürümleri alınsın mı?\n\nYenilikleri erken getirirler ama hata içerebilirler. Pi otomatik güncellemelere abone: kendiliğinden kurulacaklar."
 });

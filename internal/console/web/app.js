@@ -3408,6 +3408,7 @@ const updatesApply = document.getElementById("updatesApply");
 const updatesCheck = document.getElementById("updatesCheck");
 const updatesAppliance = document.getElementById("updatesAppliance");
 const updatesChannel = document.getElementById("updatesChannel");
+const updatesAuto = document.getElementById("updatesAuto");
 let applianceTimer = null;
 let updatesStatus = null;
 let updatesTimer = null;
@@ -3464,7 +3465,9 @@ function showUpdates() {
     lines.push(element("p", t("Système : {0}.", plural(others, t("mise à jour"), t("mises à jour")))));
   }
   if (status.appliance.available && !upgrading) {
-    const line = element("p", t("Une nouvelle version de pi-appliance est sortie : {0}. Elle ne s'installe pas toute seule.", status.appliance.latest));
+    const line = element("p", status.appliance.auto && status.appliance.installable
+      ? t("Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.", status.appliance.latest)
+      : t("Une nouvelle version de pi-appliance est sortie : {0}. Elle ne s'installe pas toute seule.", status.appliance.latest));
     if (status.appliance.url) {
       const link = element("a", t("Voir les nouveautés"));
       link.href = status.appliance.url;
@@ -3523,6 +3526,8 @@ function showUpdates() {
   updatesCheck.disabled = busy || upgrading || status.checking;
   updatesChannel.value = status.appliance.channel || "stable";
   updatesChannel.disabled = upgrading;
+  updatesAuto.checked = Boolean(status.appliance.auto);
+  updatesAuto.disabled = upgrading;
 }
 
 // loadUpdates rend vrai quand plus rien n'est en cours (installation, recherche).
@@ -3600,7 +3605,10 @@ function watchAppliance(version) {
 // demande une confirmation, et rien ne s'installe tout seul.
 updatesChannel.addEventListener("change", async () => {
   const channel = updatesChannel.value;
-  if (channel === "beta" && !window.confirm(t("Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Rien ne s'installe tout seul : vous choisissez toujours."))) {
+  const auto = Boolean(updatesStatus && updatesStatus.appliance.auto);
+  if (channel === "beta" && !window.confirm(auto
+    ? t("Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.")
+    : t("Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Rien ne s'installe tout seul : vous choisissez toujours."))) {
     updatesChannel.value = (updatesStatus && updatesStatus.appliance.channel) || "stable";
     return;
   }
@@ -3613,6 +3621,30 @@ updatesChannel.addEventListener("change", async () => {
     showMessage([error.message], "error");
   } finally {
     updatesChannel.disabled = false;
+  }
+  await loadUpdates();
+  watchUpdates();
+});
+
+// Abonnement aux mises à jour automatiques de pi-appliance (spécification
+// 9.2) : abonné, chaque nouvelle version du canal choisi s'installe seule
+// après la recherche quotidienne ; les correctifs du système restent à la
+// demande.
+updatesAuto.addEventListener("change", async () => {
+  const auto = updatesAuto.checked;
+  if (auto && !window.confirm(t("S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix."))) {
+    updatesAuto.checked = false;
+    return;
+  }
+  updatesAuto.disabled = true;
+  try {
+    await api("updates/auto", { method: "PUT", body: JSON.stringify({ auto }) });
+    showMessage([auto ? t("Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.") : t("Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.")], "success");
+  } catch (error) {
+    updatesAuto.checked = !auto;
+    showMessage([error.message], "error");
+  } finally {
+    updatesAuto.disabled = false;
   }
   await loadUpdates();
   watchUpdates();

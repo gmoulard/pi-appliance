@@ -1103,5 +1103,11 @@ piTranslations("zh", {
   "Préparer le fichier": "准备文件",
   "Fichier prêt : {0} ({1}).": "文件已就绪：{0}（{1}）。",
   "Télécharger ({0})": "下载（{0}）",
-  "{0} ko": "{0} KB"
+  "{0} ko": "{0} KB",
+  "S'abonner aux mises à jour automatiques de pi-appliance": "订阅 pi-appliance 自动更新",
+  "Une nouvelle version de pi-appliance est sortie : {0}. Elle va s'installer toute seule.": "pi-appliance 新版本已发布：{0}。它将自动安装。",
+  "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "订阅 pi-appliance 自动更新？\n\n每个新版本将自动安装，每天最多一次：届时控制台和服务访问会中断一两分钟。如果新版本无法启动，会自动恢复旧版本。系统更新仍由您决定。",
+  "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "Pi 已订阅：pi-appliance 的新版本将自动安装。",
+  "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "已取消订阅：pi-appliance 的新版本将不再自动安装。",
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "接收测试版？\n\n测试版提前带来新功能，但可能有错误。Pi 已订阅自动更新：它们将自动安装。"
 });

@@ -33,9 +33,12 @@ import (
 //	                      suite (sans le système), rend l'état (Status)
 //	GET  prefix/versions versions publiées sur le canal (Version), la plus récente en premier
 //	PUT  prefix/channel  canal de version, {"channel": "stable"|"beta"}
+//	PUT  prefix/auto     abonnement aux mises à jour automatiques de
+//	                      pi-appliance, {"auto": true|false}
 func (c *Checker) Routes(mux *http.ServeMux, prefix string, wrap func(http.HandlerFunc) http.HandlerFunc) {
 	mux.HandleFunc("GET "+prefix, wrap(c.serveStatus))
 	mux.HandleFunc("PUT "+prefix+"/channel", wrap(c.serveChannel))
+	mux.HandleFunc("PUT "+prefix+"/auto", wrap(c.serveAuto))
 	mux.HandleFunc("POST "+prefix+"/check", wrap(c.serveCheck))
 	mux.HandleFunc("POST "+prefix+"/system", wrap(c.serveApply))
 	mux.HandleFunc("POST "+prefix+"/appliance", wrap(c.serveInstall))
@@ -101,6 +104,31 @@ func (c *Checker) serveChannel(w http.ResponseWriter, r *http.Request) {
 	default:
 		c.logf("canal de version : %v", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Le canal n'a pas pu être enregistré."})
+	}
+}
+
+func (c *Checker) serveAuto(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Auto *bool `json:"auto"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.Auto == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Demande illisible."})
+		return
+	}
+	err := c.SetAuto(*body.Auto)
+	var failure Failure
+	switch {
+	case err == nil:
+		if *body.Auto {
+			// Abonné : la recherche qui suit installe tout de suite une version plus récente.
+			c.CheckNow()
+		}
+		writeJSON(w, http.StatusOK, map[string]bool{"auto": c.Auto()})
+	case errors.As(err, &failure):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": failure.Message, "code": failure.Code})
+	default:
+		c.logf("mises à jour automatiques : %v", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Le réglage n'a pas pu être enregistré."})
 	}
 }
 

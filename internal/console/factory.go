@@ -119,6 +119,9 @@ func (c *console) factoryReset(w http.ResponseWriter, r *http.Request) {
 		if err := c.Updates.SetChannel(updates.Stable); err != nil {
 			problem("Le canal des mises à jour n'a pas pu être remis à « stable ».", err)
 		}
+		if err := c.Updates.SetAuto(false); err != nil {
+			problem("L'abonnement aux mises à jour automatiques n'a pas pu être arrêté.", err)
+		}
 	}
 	if c.Alerts != nil {
 		c.Alerts.Reset()
