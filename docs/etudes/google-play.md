@@ -65,6 +65,20 @@ Il faut un Raspberry Pi avec pi-appliance, logiciel libre et gratuit : https://w
 - **Autorisations** : `FOREGROUND_SERVICE_CONNECTED_DEVICE` demande une déclaration (suivi de l'installation d'un Pi) ; Wi-Fi (`CHANGE_WIFI_STATE`, `CHANGE_NETWORK_STATE`) : expliquer qu'elle rejoint le Wi-Fi de configuration du Pi.
 - **Accès à l'application** : aucune connexion exigée ; fournir une vidéo ou des notes (il faut un Pi).
 
-## 5. Envoi
+## 5. Envoi du fichier AAB en test fermé
 
-« Test » → « Test fermé » → créer la version, envoyer l'AAB, ajouter les testeurs, lancer. Après 14 jours et 12 testeurs : « Demander l'accès à la production », puis version de production (relecture de quelques jours).
+1. **Récupérer l'AAB signé** : le workflow « Application mobile » le range dans l'artefact `pi-appliance-<version>-build<n>-android` de l'exécution (APK d'essai, APK signé et AAB signé, conservé 90 jours ; le dernier : 2.2.0, build 1045, exécution 47294006792). Pour le télécharger, dans un dossier vide :
+
+   ```
+   gh run download 47294006792 -R gmoulard/pi-appliance -n pi-appliance-2.2.0-build1045-android
+   ```
+
+   Un nouvel AAB : onglet « Actions », « Application mobile », « Run workflow » sur `main`, puis `gh run list --workflow mobile.yml`. Chaque exécution a un numéro de build plus grand (`MOBILE_NUMERO_DEPART` + numéro d'exécution) : Google refuse deux fois le même.
+2. **Play Console** : pi-appliance, « Test et publication », « Tests », « Test fermé », « Créer un test » (piste « Test fermé »), puis « Créer une version ».
+3. **Intégrité de l'appli** : accepter Play App Signing. L'AAB est signé par la clé du dépôt, qui devient la clé d'envoi ; Google signe ensuite avec sa propre clé.
+4. **Importer** le fichier `.aab`, nom de version `2.2.0`, notes de version en français (« Première version de test »), « Enregistrer », « Examiner la version », « Lancer le déploiement ».
+5. **Testeurs** : onglet « Testeurs », créer une liste d'adresses Gmail (12 au moins, qui doivent rester inscrits 14 jours de suite), copier le lien d'inscription, le leur envoyer. Chaque testeur ouvre le lien, accepte, puis installe l'application depuis le Play Store.
+6. **Après 14 jours** avec 12 testeurs : « Demander l'accès à la production » sur le tableau de bord, répondre aux questions, puis créer la version de production avec le même AAB ou un plus récent.
+7. **Liens d'application** : une fois Play App Signing actif, « Intégrité de l'appli », « Signature de l'application », copier l'empreinte SHA-256 et l'ajouter à `docs/.well-known/assetlinks.json` en gardant celle de la clé d'envoi.
+
+L'APK du site et l'application du Play Store ont des signatures différentes : un téléphone qui a l'un doit désinstaller avant d'installer l'autre.
