@@ -21,10 +21,41 @@ Mode d'emploi de TODO-5.48 (demande de l'utilisateur du 2026-12-06). **Aucun sec
 
 ## 3. Contenu de la fiche
 
-- **Description courte** (80 caractères) : « Installez et retrouvez vos Raspberry Pi pi-appliance, sans mot de passe. »
-- **Description longue** : reprendre « Ce qu'elle fait » de `docs/app/index.md`.
-- **Icône 512 × 512**, **image de présentation 1024 × 500**, au moins 2 captures de téléphone.
-- **Site** `https://www.pi-appliance.com/app/`, e-mail de contact, **politique de confidentialité** : URL obligatoire (voir TODO-5.48 : page à écrire).
+Images (préparées le 2026-12-06 à partir du symbole « La maison », à envoyer dans « Fiche Play Store principale ») :
+
+- icône 512 × 512 : [icone-512.png](google-play-images/icone-512.png) ;
+- image de présentation 1024 × 500 : [presentation-1024x500.png](google-play-images/presentation-1024x500.png) ;
+- au moins 2 captures d'écran de téléphone, à faire sur un vrai téléphone (accueil « Mes Pi », un Pi qui répond, la console ouverte).
+
+Textes :
+
+- **Nom** : pi-appliance
+- **Description courte** (80 caractères sur 80) : Installez vos Raspberry Pi et ouvrez-les sans mot de passe, depuis le téléphone.
+- **Description détaillée** (1303 caractères sur 4000) :
+
+```
+pi-appliance transforme un Raspberry Pi en petit serveur pour la maison : vos fichiers, vos sites, vos services, sans ligne de commande. Cette application l'accompagne sur votre téléphone.
+
+Installer un nouveau Pi
+Branchez le Pi : l'application rejoint elle-même son Wi-Fi de configuration, sans passer par les réglages du téléphone, puis ouvre l'assistant de mise en route.
+
+Retrouver vos Pi
+Ajoutez un Pi déjà installé en scannant le code QR de sa console (carte « Application mobile » de « Mon Pi »), en les cherchant sur le réseau de la maison ou en tapant son adresse. L'application garde le nom et l'adresse de chaque Pi, à la maison comme sur internet, et essaie l'autre quand l'une ne répond pas.
+
+Ouvrir sans mot de passe
+Une fois le téléphone appairé, une clé gardée par la puce de sécurité du téléphone remplace le mot de passe. Elle ne quitte jamais l'appareil.
+
+Ouvrir la console et les services
+La console du Pi et vos services (Nextcloud, site web…) s'ouvrent dans l'application. Elle indique si le Pi répond à la maison ou sur internet.
+
+Respect de la vie privée
+Aucun compte, aucune publicité, aucun traceur : tout reste sur votre téléphone. L'application ne parle qu'à vos propres Pi.
+
+Il faut un Raspberry Pi avec pi-appliance, logiciel libre et gratuit : https://www.pi-appliance.com
+```
+
+- **Site** `https://www.pi-appliance.com/app/`, e-mail de contact public `guillaume@moulard.org`, **politique de confidentialité** `https://www.pi-appliance.com/app/confidentialite.html` (déjà saisie).
+- **Catégorie** : Outils.
 
 ## 4. Déclarations
 
