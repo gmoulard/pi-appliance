@@ -25,7 +25,7 @@ Images (préparées le 2026-12-06 à partir du symbole « La maison », à envoy
 
 - icône 512 × 512 : [icone-512.png](google-play-images/icone-512.png) ;
 - image de présentation 1024 × 500 : [presentation-1024x500.png](google-play-images/presentation-1024x500.png) ;
-- au moins 2 captures d'écran de téléphone, à faire sur un vrai téléphone (accueil « Mes Pi », un Pi qui répond, la console ouverte).
+- 5 captures d'écran de téléphone (923 × 1780, barres d'état et de navigation retirées pour rester sous le rapport 2:1 exigé), dans l'ordre : [Mes Pi](google-play-images/captures/1-mes-pi.png), [Ajouter un Pi](google-play-images/captures/2-ajouter-un-pi.png), [Installer un Pi](google-play-images/captures/3-installer-un-pi.png), [la console](google-play-images/captures/4-console.png), [Pi de la maison](google-play-images/captures/5-pi-de-la-maison.png).
 
 Textes :
 
