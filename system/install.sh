@@ -142,6 +142,18 @@ systemctl enable docker.service NetworkManager.service avahi-daemon.service \
 # (updates.sh).
 systemctl mask apt-daily-upgrade.timer apt-daily-upgrade.service
 
+# Dialogue de premier démarrage de Raspberry Pi OS (renommer le compte « pi ») :
+# tout se fait depuis la console (spécification 1.1). NE PAS le laisser actif :
+# il attend sans fin une réponse sur l'écran du Pi, et redemande à chaque
+# démarrage quel compte renommer dès que la console a créé un compte SSH
+# (pi-issy2, 2026-12-06 : démarrage jamais fini, cloud-init en attente).
+if systemctl cat userconfig.service >/dev/null 2>&1; then
+	systemctl disable userconfig.service
+	if [ -d /run/systemd/system ] && ! systemd-detect-virt --chroot >/dev/null 2>&1; then
+		systemctl stop userconfig.service || true
+	fi
+fi
+
 # containerd_later : containerd sur le disque USB des données (storage.sh
 # containerd), hors du service de la console et après la vérification de la
 # mise à jour.

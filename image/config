@@ -26,9 +26,10 @@ DEPLOY_COMPRESSION=xz
 # Spécification 4 : nom d'hôte pi-appliance, annoncé en pi-appliance.local.
 TARGET_HOSTNAME=pi-appliance
 
-# Pas de mot de passe : le compte système « pi » est verrouillé, et Raspberry
-# Pi OS demande d'en créer un au premier démarrage seulement sur un écran
-# branché au Pi. Le compte de la console se crée dans le portail (spécification 5.1).
+# Pas de mot de passe : le compte système « pi » est verrouillé. Le dialogue
+# de Raspberry Pi OS qui propose de le renommer sur un écran branché au Pi est
+# désactivé par system/install.sh (TODO-2.105). Le compte de la console se crée
+# dans le portail (spécification 5.1).
 FIRST_USER_NAME=pi
 ENABLE_SSH=0
 
