@@ -442,6 +442,8 @@ piTranslations("tr", {
   "Les administrateurs de ce Pi, à la maison seulement (et le VPN)": "Bu Pi'nin yöneticileri, yalnızca evde (ve VPN üzerinden)",
   "Attention : cette application a la main sur tout le Pi. Elle n'est ouverte qu'aux administrateurs, depuis la maison. Ne modifiez pas dans cette application les services installés par la console : leurs mises à jour et leurs sauvegardes pourraient ne plus marcher.": "Dikkat: bu uygulama Pi'nin tamamını kontrol eder. Yalnızca yöneticilere, evden açıktır. Konsolun kurduğu hizmetleri bu uygulamada değiştirmeyin: güncellemeleri ve yedekleri artık çalışmayabilir.",
   "Qui peut l'ouvrir": "Kim açabilir",
+  "Les fichiers de ce service seront rangés sur le disque USB.": "Bu hizmetin dosyaları USB diskte saklanacak.",
+  "Les fichiers de ce service seront rangés sur la carte SD. Pour avoir plus de place, branchez un disque USB et choisissez-le dans « Mon Pi ».": "Bu hizmetin dosyaları SD kartta saklanacak. Daha fazla yer için bir USB disk takın ve onu «Pi'm» bölümünde seçin.",
   "Changement de l'accès à {0}… Le service redémarre.": "{0} erişimi değiştiriliyor… Hizmet yeniden başlıyor.",
   "{0} : accès changé.": "{0}: erişim değiştirildi.",
   "Tout y est permis, y compris abîmer le Pi. N'y changez pas le Wi-Fi du Pi (« pi-appliance-ap ») ni les disques USB des données et des sauvegardes : réglez-les dans cette console.": "Orada her şey serbest, Pi'ye zarar vermek bile. Orada Pi'nin Wi-Fi'sini (\"pi-appliance-ap\") ve veri ile yedekleme USB disklerini değiştirmeyin: bunları bu konsoldan ayarlayın.",

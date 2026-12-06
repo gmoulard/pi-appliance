@@ -442,6 +442,8 @@ piTranslations("zh", {
   "Les administrateurs de ce Pi, à la maison seulement (et le VPN)": "此 Pi 的管理员，仅限在家（及通过 VPN）",
   "Attention : cette application a la main sur tout le Pi. Elle n'est ouverte qu'aux administrateurs, depuis la maison. Ne modifiez pas dans cette application les services installés par la console : leurs mises à jour et leurs sauvegardes pourraient ne plus marcher.": "注意：此应用可以完全控制整个 Pi。只有管理员可以在家中打开它。请不要在此应用中修改由控制台安装的服务，否则它们的更新和备份可能会失效。",
   "Qui peut l'ouvrir": "谁可以打开",
+  "Les fichiers de ce service seront rangés sur le disque USB.": "此服务的文件将保存在 USB 磁盘上。",
+  "Les fichiers de ce service seront rangés sur la carte SD. Pour avoir plus de place, branchez un disque USB et choisissez-le dans « Mon Pi ».": "此服务的文件将保存在 SD 卡上。如需更多空间，请接上 USB 磁盘，并在“我的 Pi”中选择它。",
   "Changement de l'accès à {0}… Le service redémarre.": "正在更改 {0} 的访问权限… 服务正在重启。",
   "{0} : accès changé.": "{0}：访问权限已更改。",
   "Tout y est permis, y compris abîmer le Pi. N'y changez pas le Wi-Fi du Pi (« pi-appliance-ap ») ni les disques USB des données et des sauvegardes : réglez-les dans cette console.": "在那里可以做任何事，包括损坏树莓派。请不要在那里更改树莓派的 Wi-Fi（“pi-appliance-ap”）以及数据和备份用的 USB 磁盘：请在本控制台中设置它们。",

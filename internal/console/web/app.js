@@ -1172,6 +1172,12 @@ async function loadCatalog() {
     if (APP_WARNINGS[app.id]) {
       form.append(element("p", APP_WARNINGS[app.id], "note"));
     }
+    // Lieu des données (TODO-2.106) : le disque USB de storage.sh s'il y en a un, sinon la carte SD.
+    if (resources.usb_disk) {
+      form.append(element("p", t("Les fichiers de ce service seront rangés sur le disque USB."), "meta"));
+    } else if (resources.disk) {
+      form.append(element("p", t("Les fichiers de ce service seront rangés sur la carte SD. Pour avoir plus de place, branchez un disque USB et choisissez-le dans « Mon Pi »."), "meta"));
+    }
     const button = element("button", t("Installer"));
     serviceNameField(name, button);
     const fit = gauges(app.memory_mb, app.disk_mb);

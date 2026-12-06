@@ -442,6 +442,8 @@ piTranslations("en", {
   "Les administrateurs de ce Pi, à la maison seulement (et le VPN)": "This Pi's administrators, at home only (and the VPN)",
   "Attention : cette application a la main sur tout le Pi. Elle n'est ouverte qu'aux administrateurs, depuis la maison. Ne modifiez pas dans cette application les services installés par la console : leurs mises à jour et leurs sauvegardes pourraient ne plus marcher.": "Warning: this application has full control over the whole Pi. It is open only to administrators, from home. Do not change in this application the services installed by the console: their updates and backups might stop working.",
   "Qui peut l'ouvrir": "Who can open it",
+  "Les fichiers de ce service seront rangés sur le disque USB.": "Files of this service will be stored on the USB disk.",
+  "Les fichiers de ce service seront rangés sur la carte SD. Pour avoir plus de place, branchez un disque USB et choisissez-le dans « Mon Pi ».": "Files of this service will be stored on the SD card. For more space, plug in a USB disk and choose it in “My Pi”.",
   "Changement de l'accès à {0}… Le service redémarre.": "Changing access to {0}… The service is restarting.",
   "{0} : accès changé.": "{0}: access changed.",
   "Tout y est permis, y compris abîmer le Pi. N'y changez pas le Wi-Fi du Pi (« pi-appliance-ap ») ni les disques USB des données et des sauvegardes : réglez-les dans cette console.": "Anything goes there, including damaging the Pi. Do not change the Pi's Wi-Fi (“pi-appliance-ap”) or the USB disks for data and backups there: set them up in this console.",

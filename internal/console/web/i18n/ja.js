@@ -442,6 +442,8 @@ piTranslations("ja", {
   "Les administrateurs de ce Pi, à la maison seulement (et le VPN)": "このPiの管理者のみ、自宅からのみ（とVPN）",
   "Attention : cette application a la main sur tout le Pi. Elle n'est ouverte qu'aux administrateurs, depuis la maison. Ne modifiez pas dans cette application les services installés par la console : leurs mises à jour et leurs sauvegardes pourraient ne plus marcher.": "注意：このアプリはPi全体を操作できます。管理者だけが、自宅からのみ開けます。コンソールがインストールしたサービスをこのアプリで変更しないでください。更新やバックアップが動かなくなるおそれがあります。",
   "Qui peut l'ouvrir": "開ける人",
+  "Les fichiers de ce service seront rangés sur le disque USB.": "このサービスのファイルは USB ディスクに保存されます。",
+  "Les fichiers de ce service seront rangés sur la carte SD. Pour avoir plus de place, branchez un disque USB et choisissez-le dans « Mon Pi ».": "このサービスのファイルは SD カードに保存されます。空き容量を増やすには、USB ディスクをつないで「マイ Pi」で選んでください。",
   "Changement de l'accès à {0}… Le service redémarre.": "{0} のアクセスを変更しています… サービスを再起動します。",
   "{0} : accès changé.": "{0}：アクセスを変更しました。",
   "Tout y est permis, y compris abîmer le Pi. N'y changez pas le Wi-Fi du Pi (« pi-appliance-ap ») ni les disques USB des données et des sauvegardes : réglez-les dans cette console.": "そこでは何でもでき、Pi を壊すこともできます。そこで Pi の Wi-Fi（「pi-appliance-ap」）や、データ用・バックアップ用の USB ディスクを変更しないでください。それらはこのコンソールで設定してください。",

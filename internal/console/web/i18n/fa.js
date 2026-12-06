@@ -442,6 +442,8 @@ piTranslations("fa", {
   "Les administrateurs de ce Pi, à la maison seulement (et le VPN)": "مدیران این Pi، فقط در خانه (و از راه VPN)",
   "Attention : cette application a la main sur tout le Pi. Elle n'est ouverte qu'aux administrateurs, depuis la maison. Ne modifiez pas dans cette application les services installés par la console : leurs mises à jour et leurs sauvegardes pourraient ne plus marcher.": "هشدار: این برنامه کنترل کامل Pi را در دست دارد. فقط برای مدیران و فقط از خانه باز است. سرویس‌هایی را که کنسول نصب کرده است در این برنامه تغییر ندهید: ممکن است به‌روزرسانی‌ها و پشتیبان‌های آن‌ها دیگر کار نکنند.",
   "Qui peut l'ouvrir": "چه کسی می‌تواند آن را باز کند",
+  "Les fichiers de ce service seront rangés sur le disque USB.": "فایل‌های این سرویس روی دیسک USB نگه‌داری می‌شوند.",
+  "Les fichiers de ce service seront rangés sur la carte SD. Pour avoir plus de place, branchez un disque USB et choisissez-le dans « Mon Pi ».": "فایل‌های این سرویس روی کارت SD نگه‌داری می‌شوند. برای جای بیشتر، یک دیسک USB وصل کنید و آن را در «Pi من» انتخاب کنید.",
   "Changement de l'accès à {0}… Le service redémarre.": "در حال تغییر دسترسی به {0}… سرویس دوباره راه‌اندازی می‌شود.",
   "{0} : accès changé.": "{0}: دسترسی تغییر کرد.",
   "Tout y est permis, y compris abîmer le Pi. N'y changez pas le Wi-Fi du Pi (« pi-appliance-ap ») ni les disques USB des données et des sauvegardes : réglez-les dans cette console.": "آنجا همه‌چیز مجاز است، حتی آسیب زدن به Pi. آنجا Wi-Fi خود Pi («pi-appliance-ap») و دیسک‌های USB داده‌ها و پشتیبان‌ها را تغییر ندهید: آن‌ها را در همین کنسول تنظیم کنید.",
