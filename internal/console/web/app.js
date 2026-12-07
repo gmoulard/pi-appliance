@@ -2305,11 +2305,25 @@ async function rebuildService(service, cleanup, button) {
   }
 }
 
+// askUninstall : fenêtre « Désinstaller » à boutons nommés ; rend "keep",
+// "delete" ou "" (annulé). NE PAS revenir à window.confirm : « OK » y gardait
+// les données, et une base cassée restait pour la réinstallation.
+function askUninstall(name) {
+  const dialog = document.getElementById("uninstallDialog");
+  document.getElementById("uninstallTitle").textContent = t("Désinstaller {0} ?", name);
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(["keep", "delete"].includes(dialog.returnValue) ? dialog.returnValue : ""), { once: true });
+    dialog.returnValue = "";
+    dialog.showModal();
+  });
+}
+
 async function uninstall(service, button) {
-  if (!window.confirm(t("Désinstaller {0} ?", service.name))) {
+  const choice = await askUninstall(service.name);
+  if (!choice) {
     return;
   }
-  const keep = window.confirm(t("Garder les données de {0} pour une prochaine installation ?\n\nOK : les garder\nAnnuler : les supprimer", service.name));
+  const keep = choice === "keep";
   if (!keep && !window.confirm(t("Les données de {0} vont être supprimées définitivement. Continuer ?", service.name))) {
     return;
   }

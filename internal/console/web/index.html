@@ -632,6 +632,18 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <div id="toasts"></div>
 <!-- Fin de la marketplace (demande de l'utilisateur du 2026-12-04) : date de la dernière lecture du catalogue en ligne et relecture à la demande ; libellé écrit par showCatalogSource. -->
 <div class="controls"><button id="catalogRefresh" class="secondary" type="button" hidden>Rafraîchir la liste</button></div>
+<!-- Désinstallation (askUninstall dans app.js) : boutons nommés, pas « OK / Annuler ». -->
+<dialog id="uninstallDialog" class="card">
+<form method="dialog">
+<h2 id="uninstallTitle"></h2>
+<p>Ses données (fichiers, base, réglages) peuvent être gardées pour une prochaine installation, ou effacées définitivement.</p>
+<div class="controls">
+<button value="keep">Garder les données</button>
+<button class="secondary" value="delete">Tout effacer</button>
+<button class="secondary" value="cancel">Annuler</button>
+</div>
+</form>
+</dialog>
 <dialog id="confirmDialog" class="card">
 <form id="confirmForm" method="dialog">
 <h2>Confirmer depuis internet</h2>
