@@ -71,6 +71,8 @@ piTranslations("nl", {
   "Ouvrir": "Openen",
   "Désinstaller": "Verwijderen",
   "Nouvelle version disponible.": "Nieuwe versie beschikbaar.",
+  "Version : {0}": "Versie: {0}",
+  "Nouvelle version disponible : {0}.": "Nieuwe versie beschikbaar: {0}.",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "Zet de bestanden van de website in de map ‘{0}’ in Nextcloud, met een beheerdersaccount van Nextcloud.",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "De map ‘{0}’ verschijnt binnen enkele minuten in Nextcloud.",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "Installeer Nextcloud via de marketplace om de bestanden van de website te plaatsen: er verschijnt een map ‘{0}’ in.",

@@ -20,7 +20,7 @@ x-pi-appliance:
 
 services:
   web:
-    image: php:8.4-apache
+    image: php:8.4.28-apache
     restart: unless-stopped
     environment:
       # Dossier Nextcloud du site, nommé dans la page d'attente.

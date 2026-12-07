@@ -27,7 +27,7 @@ x-pi-appliance:
 
 services:
   db:
-    image: mariadb:11.4
+    image: mariadb:11.4.14
     restart: unless-stopped
     command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
     environment:
@@ -48,7 +48,7 @@ services:
       retries: 30
 
   app:
-    image: nextcloud:30-apache
+    image: nextcloud:30.0.17-apache
     restart: unless-stopped
     depends_on:
       db:

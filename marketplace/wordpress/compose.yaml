@@ -26,7 +26,7 @@ services:
   # Même image MariaDB que Nextcloud : ses couches ne sont qu'une fois sur
   # le Pi.
   db:
-    image: mariadb:11.4
+    image: mariadb:11.4.14
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: wordpress
@@ -42,7 +42,7 @@ services:
       retries: 30
 
   app:
-    image: wordpress:7.1-php8.4-apache
+    image: wordpress:7.1.5-php8.4-apache
     restart: unless-stopped
     depends_on:
       db:

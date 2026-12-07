@@ -24,7 +24,7 @@ services:
   # dépendances Python (PyPI) dans le volume « programme ».
   # Le serveur tourne ensuite avec le compte « nobody » (pas root).
   livre:
-    image: python:3.12-slim
+    image: python:3.12.16-slim
     restart: unless-stopped
     entrypoint: ["bash", "/run/pi-appliance/demarrage.sh"]
     environment:

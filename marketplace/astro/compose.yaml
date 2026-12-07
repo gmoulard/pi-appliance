@@ -20,7 +20,7 @@ x-pi-appliance:
 
 services:
   web:
-    image: nginx:1.30-alpine
+    image: nginx:1.30.8-alpine
     restart: unless-stopped
     # Sert le dernier site construit sans erreur (volume public, dossier site) ;
     # sous l'adresse internet du Pi (https://<adresse>/<nom>/, Traefik pose
@@ -39,7 +39,7 @@ services:
   # l'état et le journal sont écrits dans le dossier des fichiers source
   # (.pi-appliance-build, .pi-appliance-build.log).
   builder:
-    image: node:24-alpine
+    image: node:24.23.0-alpine
     restart: unless-stopped
     environment:
       SITE_URL: https://${PI_HOST}/

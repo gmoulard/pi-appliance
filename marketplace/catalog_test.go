@@ -63,6 +63,12 @@ func TestBuiltinCatalog(t *testing.T) {
 	}
 }
 
+var (
+	fullVersion     = regexp.MustCompile(`(^|[^0-9.])[0-9]+\.[0-9]+\.[0-9]+([^0-9.]|$)|^[0-9]{4}-[0-9]{2}-[0-9]{2}`)
+	twoPartVersion  = regexp.MustCompile(`^[0-9]+\.[0-9]+([^0-9.]|$)`)
+	twoPartVersions = map[string]bool{"postgres": true}
+)
+
 var composeVariable = regexp.MustCompile(`\$\{([A-Za-z0-9_]+)\}`)
 
 // Chaque manifeste livré se lit, vise une image à version fixée et n'utilise
@@ -90,10 +96,13 @@ func TestBuiltinManifests(t *testing.T) {
 				t.Fatal(err)
 			}
 			for name, service := range compose.Services {
-				_, tag, ok := strings.Cut(service.Image, ":")
-				if !ok || tag == "latest" || tag == "stable" {
-					t.Errorf("service %s : image %q sans version fixée", name, service.Image)
+				image := ParseImage(service.Image)
+				if !fullVersion.MatchString(image.Version) && !(twoPartVersions[image.Name] && twoPartVersion.MatchString(image.Version)) {
+					t.Errorf("service %s : image %q sans numéro de version complet (TODO-2.108)", name, service.Image)
 				}
+			}
+			if len(app.Images) == 0 || app.Images[0] != ParseImage(compose.Services[app.Service].Image) {
+				t.Errorf("images %+v : celle du service %s d'abord", app.Images, app.Service)
 			}
 			declared := map[string]bool{"PI_INSTANCE": true, "PI_HOST": true}
 			for _, parameter := range app.Parameters {

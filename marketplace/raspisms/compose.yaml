@@ -28,7 +28,7 @@ services:
   # Même image MariaDB que WordPress et Nextcloud : ses couches ne sont
   # qu'une fois sur le Pi.
   db:
-    image: mariadb:11.4
+    image: mariadb:11.4.14
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: raspisms

@@ -26,7 +26,7 @@ x-pi-appliance:
 
 services:
   pad:
-    image: etherpad/etherpad:3
+    image: etherpad/etherpad:3.3.22
     restart: unless-stopped
     # ADMIN_SECRET et USER_SECRET remplacent les secrets par défaut
     # (« admin », « user ») de la connexion interne d'Etherpad.

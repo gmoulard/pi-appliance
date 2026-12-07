@@ -853,8 +853,10 @@ func (c *console) refreshCatalog(w http.ResponseWriter, r *http.Request) {
 // ServiceView est un service installé avec son état vert, orange ou rouge.
 type ServiceView struct {
 	services.Instance
-	Status          services.Status `json:"status"`
-	UpdateAvailable bool            `json:"update_available"`
+	Status          services.Status     `json:"status"`
+	UpdateAvailable bool                `json:"update_available"`
+	Images          []marketplace.Image `json:"images,omitempty"`
+	NewImages       []marketplace.Image `json:"new_images,omitempty"`
 	// InternetAddress : adresse du service depuis internet, sous un chemin de
 	// l'adresse internet du Pi (https://<adresse>/<nom>/) ; vide sinon, avec
 	// InternetReason : home, console, no_address, subpath, update ou reserved
@@ -886,13 +888,16 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			status = services.Status{Color: services.Orange, Message: "État inconnu."}
 		}
-		view := ServiceView{Instance: instance, Status: status, UsesDatabase: c.Services.UsesDatabase(instance.Name)}
+		view := ServiceView{Instance: instance, Status: status, UsesDatabase: c.Services.UsesDatabase(instance.Name), Images: c.Services.InstalledImages(instance.Name)}
 		view.InternetAddress, view.InternetReason = published[instance.Name].InternetAddress(), published[instance.Name].Reason
 		if published[instance.Name].Subdomain != "" || len(published[instance.Name].Relayed) > 0 {
 			view.InternetReason = ""
 		}
 		if app, ok := c.Catalog.Get(instance.App); ok {
 			view.UpdateAvailable = c.Services.UpdateAvailable(app, instance.Name)
+			if view.UpdateAvailable && !slices.Equal(app.Images, view.Images) {
+				view.NewImages = app.Images
+			}
 			view.Tags = app.Tags
 			if app.Status != "" {
 				view.Tags = append(slices.Clone(app.Tags), app.Status)

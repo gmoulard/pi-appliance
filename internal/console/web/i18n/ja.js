@@ -71,6 +71,8 @@ piTranslations("ja", {
   "Ouvrir": "開く",
   "Désinstaller": "アンインストール",
   "Nouvelle version disponible.": "新しいバージョンがあります。",
+  "Version : {0}": "バージョン：{0}",
+  "Nouvelle version disponible : {0}.": "新しいバージョンがあります：{0}。",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "Nextcloud の管理者アカウントで、Nextcloud の「{0}」フォルダーにサイトのファイルを置いてください。",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "「{0}」フォルダーは数分以内に Nextcloud に表示されます。",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "サイトのファイルを置くには、マーケットプレイスから Nextcloud をインストールしてください。「{0}」フォルダーが表示されます。",

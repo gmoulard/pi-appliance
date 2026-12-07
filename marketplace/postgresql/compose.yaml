@@ -23,7 +23,7 @@ services:
   # l'interface web (Adminer) et, au besoin, par un port ouvert dans les
   # réglages avancés de la console (5432).
   db:
-    image: postgres:18-alpine
+    image: postgres:18.7-alpine
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -41,7 +41,7 @@ services:
   # Interface web officielle Adminer : choisir « PostgreSQL » comme système,
   # serveur « db », utilisateur « postgres » et le mot de passe généré.
   adminer:
-    image: adminer:5
+    image: adminer:5.5.1
     restart: unless-stopped
     # Écoute en IPv4 : la commande de l'image écoute sur [::], qui échoue
     # quand IPv6 est coupé (noyau sans IPv6, ipv6.disable=1) ; Adminer

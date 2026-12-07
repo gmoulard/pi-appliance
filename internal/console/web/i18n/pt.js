@@ -71,6 +71,8 @@ piTranslations("pt", {
   "Ouvrir": "Abrir",
   "Désinstaller": "Desinstalar",
   "Nouvelle version disponible.": "Nova versão disponível.",
+  "Version : {0}": "Versão: {0}",
+  "Nouvelle version disponible : {0}.": "Nova versão disponível: {0}.",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "Coloque os ficheiros do site na pasta «{0}» do Nextcloud, com uma conta de administrador do Nextcloud.",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "A pasta «{0}» vai aparecer no Nextcloud dentro de alguns minutos.",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "Para colocar os ficheiros do site, instale o Nextcloud a partir do marketplace: aparecerá nele uma pasta «{0}».",

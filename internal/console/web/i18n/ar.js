@@ -71,6 +71,8 @@ piTranslations("ar", {
   "Ouvrir": "فتح",
   "Désinstaller": "إلغاء التثبيت",
   "Nouvelle version disponible.": "يتوفر إصدار جديد.",
+  "Version : {0}": "الإصدار: {0}",
+  "Nouvelle version disponible : {0}.": "يتوفر إصدار جديد: {0}.",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "ضع ملفات الموقع في المجلد «{0}» في Nextcloud، باستخدام حساب مسؤول في Nextcloud.",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "سيظهر المجلد «{0}» في Nextcloud خلال بضع دقائق.",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "لوضع ملفات الموقع، ثبّت Nextcloud من السوق: سيظهر فيه مجلد «{0}».",

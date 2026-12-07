@@ -52,6 +52,14 @@ func (i image) keepRef(keep string) string {
 	return i.Repository + ":" + tag
 }
 
+func (m *Manager) InstalledImages(name string) []marketplace.Image {
+	installed, err := os.ReadFile(filepath.Join(m.serviceDir(name), composeName))
+	if err != nil {
+		return nil
+	}
+	return marketplace.ImagesOf(installed)
+}
+
 // UpdateAvailable dit si le manifeste du catalogue diffère de celui du service installé.
 func (m *Manager) UpdateAvailable(app marketplace.App, name string) bool {
 	installed, err := os.ReadFile(filepath.Join(m.serviceDir(name), composeName))

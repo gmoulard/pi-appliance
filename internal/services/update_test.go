@@ -52,7 +52,7 @@ func newVersion(t *testing.T, m *Manager) []byte {
 	if m.UpdateAvailable(app, "cloud") {
 		t.Fatal("mise à jour signalée sans changement du catalogue")
 	}
-	compose := bytes.Replace(app.Compose, []byte("nextcloud:30-apache"), []byte("nextcloud:31-apache"), 1)
+	compose := bytes.Replace(app.Compose, []byte("nextcloud:30.0.17-apache"), []byte("nextcloud:31.0.0-apache"), 1)
 	return compose
 }
 
@@ -85,7 +85,7 @@ func TestUpdate(t *testing.T) {
 	}
 	dir := filepath.Join(m.Dir, "services", "cloud")
 	installedCompose, _ := os.ReadFile(filepath.Join(dir, composeName))
-	if !bytes.Contains(installedCompose, []byte("nextcloud:31-apache")) || m.UpdateAvailable(app, "cloud") {
+	if !bytes.Contains(installedCompose, []byte("nextcloud:31.0.0-apache")) || m.UpdateAvailable(app, "cloud") {
 		t.Fatal("nouveau manifeste non installé")
 	}
 	if _, err := os.Stat(filepath.Join(dir, previousName)); !errors.Is(err, os.ErrNotExist) {

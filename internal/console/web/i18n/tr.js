@@ -71,6 +71,8 @@ piTranslations("tr", {
   "Ouvrir": "Aç",
   "Désinstaller": "Kaldır",
   "Nouvelle version disponible.": "Yeni sürüm mevcut.",
+  "Version : {0}": "Sürüm: {0}",
+  "Nouvelle version disponible : {0}.": "Yeni sürüm mevcut: {0}.",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "Sitenin dosyalarını, bir Nextcloud yönetici hesabıyla Nextcloud'daki “{0}” klasörüne koyun.",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "“{0}” klasörü birkaç dakika içinde Nextcloud'da görünecek.",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "Sitenin dosyalarını koymak için marketten Nextcloud'u kurun: içinde “{0}” klasörü görünecek.",

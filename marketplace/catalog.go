@@ -107,8 +107,9 @@ type App struct {
 	SiteFiles bool `yaml:"-" json:"site_files"`
 	// Web est faux pour un service sans page web (port absent) : rien n'est
 	// publié par Traefik.
-	Web     bool   `yaml:"-" json:"web"`
-	Compose []byte `yaml:"-" json:"-"`
+	Web     bool    `yaml:"-" json:"web"`
+	Images  []Image `yaml:"-" json:"images,omitempty"`
+	Compose []byte  `yaml:"-" json:"-"`
 }
 
 type composeFile struct {
@@ -277,6 +278,7 @@ func Parse(id string, data []byte) (App, error) {
 	app.Web = app.Port != 0
 	app.SiteFiles = len(app.Files) > 0
 	app.Compose = withoutPublishedKeys(data)
+	app.Images = ImagesOf(data)
 	if problems := check(app, file); len(problems) > 0 {
 		return App{}, fmt.Errorf("manifeste %s : %s", id, strings.Join(problems, " ; "))
 	}

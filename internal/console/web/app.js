@@ -106,6 +106,10 @@ function askConfirmation() {
   });
 }
 
+function imagesText(images) {
+  return images.map((image) => `${image.name} ${image.version}`).join(" · ");
+}
+
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) {
@@ -372,8 +376,11 @@ async function loadServices() {
       }
       detail.append(accessChooser(service));
     }
+    if (service.images && service.images.length) {
+      detail.append(element("p", t("Version : {0}", imagesText(service.images)), "meta"));
+    }
     if (service.update_available) {
-      detail.append(element("p", t("Nouvelle version disponible."), "meta"));
+      detail.append(element("p", service.new_images && service.new_images.length ? t("Nouvelle version disponible : {0}.", imagesText(service.new_images)) : t("Nouvelle version disponible."), "meta"));
     }
     if (service.site_files) {
       detail.append(element("p", siteFilesText(service), "meta"));
@@ -1197,7 +1204,11 @@ async function loadCatalog() {
     const installBox = app.reserved
       ? element("p", t("Réservé au responsable du projet pi-appliance : seul son compte, avec son adresse e-mail vérifiée, peut l'installer."), "note")
       : details;
-    card.append(installBox, element("p", t("{0} · licence {1}", app.category, app.license), "meta"));
+    card.append(installBox);
+    if (app.images && app.images.length) {
+      card.append(element("p", t("Version : {0}", imagesText(app.images)), "meta"));
+    }
+    card.append(element("p", t("{0} · licence {1}", app.category, app.license), "meta"));
     return [app.name, card];
   });
   // Cockpit, installé sur le système et non dans un conteneur, a sa carte à

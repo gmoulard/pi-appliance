@@ -25,7 +25,7 @@ services:
   # Pas de volume : rien n'est gardé, les fichiers de travail sont effacés
   # peu après le téléchargement, et au plus tard une heure après la conversion.
   convertisseur:
-    image: node:24-alpine
+    image: node:24.23.0-alpine
     restart: unless-stopped
     user: node
     working_dir: /home/node

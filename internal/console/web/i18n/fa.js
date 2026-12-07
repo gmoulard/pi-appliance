@@ -71,6 +71,8 @@ piTranslations("fa", {
   "Ouvrir": "باز کردن",
   "Désinstaller": "حذف نصب",
   "Nouvelle version disponible.": "نسخهٔ تازه در دسترس است.",
+  "Version : {0}": "نسخه: {0}",
+  "Nouvelle version disponible : {0}.": "نسخهٔ تازه در دسترس است: {0}.",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "فایل‌های سایت را با یک حساب مدیر Nextcloud در پوشهٔ «{0}» در Nextcloud بگذارید.",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "پوشهٔ «{0}» تا چند دقیقهٔ دیگر در Nextcloud نمایان می‌شود.",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "برای گذاشتن فایل‌های سایت، Nextcloud را از بازارچه نصب کنید: پوشهٔ «{0}» در آن نمایان می‌شود.",

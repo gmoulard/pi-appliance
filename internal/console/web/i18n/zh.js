@@ -71,6 +71,8 @@ piTranslations("zh", {
   "Ouvrir": "打开",
   "Désinstaller": "卸载",
   "Nouvelle version disponible.": "有新版本可用。",
+  "Version : {0}": "版本：{0}",
+  "Nouvelle version disponible : {0}.": "有新版本可用：{0}。",
   "Déposez les fichiers du site dans le dossier « {0} » de Nextcloud, avec un compte administrateur de Nextcloud.": "请使用 Nextcloud 管理员账户，将网站文件放入 Nextcloud 中的“{0}”文件夹。",
   "Le dossier « {0} » va apparaître dans Nextcloud d'ici quelques minutes.": "“{0}”文件夹将在几分钟内出现在 Nextcloud 中。",
   "Pour déposer les fichiers du site, installez Nextcloud depuis la marketplace : un dossier « {0} » y apparaîtra.": "要放入网站文件，请从应用市场安装 Nextcloud：其中会出现“{0}”文件夹。",
