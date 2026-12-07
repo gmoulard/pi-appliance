@@ -15,7 +15,8 @@
 # sur le dernier commit de main, puis lancement du workflow « Image », qui
 # construit l'image et crée lui-même la version GitHub. Une étiquette poussée
 # avec le jeton du workflow ne lance aucun workflow : « Image » est donc
-# lancé à la demande sur l'étiquette.
+# lancé à la demande sur l'étiquette, comme « pi-manager » (image de la tour
+# de contrôle, restée à la 0.3.11 jusqu'à la 0.5.7 faute de ce lancement).
 # NE PAS créer la version à la main depuis la page Releases : « Image »
 # échouerait (version déjà là) et les Pi verraient une version sans archive.
 
@@ -58,4 +59,5 @@ jobs:
           git tag -a "$tag" -m "pi-appliance $tag"
           git push origin "$tag"
           gh workflow run image.yml --ref "$tag" -f image="$WITH_IMAGE"
-          echo "Étiquette $tag posée sur ${GITHUB_SHA::7}, workflow « Image » lancé (image : $WITH_IMAGE)." >>"$GITHUB_STEP_SUMMARY"
+          gh workflow run pi-manager.yml --ref "$tag"
+          echo "Étiquette $tag posée sur ${GITHUB_SHA::7}, workflows « Image » (image : $WITH_IMAGE) et « pi-manager » lancés." >>"$GITHUB_STEP_SUMMARY"

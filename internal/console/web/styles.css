@@ -222,6 +222,11 @@ body > .controls {
   box-shadow: 0 3px 0 var(--line);
 }
 
+/* NE PAS retirer : .card (display: flex) affichait la fenêtre fermée en bas de page. */
+dialog.card:not([open]) {
+  display: none;
+}
+
 section > .card:not([hidden]) ~ .card {
   margin-top: 0.75rem;
 }

@@ -42,7 +42,7 @@ services:
   # lu par le service pour ses limites par adresse ; il ne la garde pas. Le
   # registre se recopie avec l'autre tour (TODO-3.23).
   adresses:
-    image: ghcr.io/gmoulard/pi-appliance-addresses:0.3.11
+    image: ghcr.io/gmoulard/pi-appliance-addresses:0.5.7
     restart: unless-stopped
     environment:
       OVH_Application_key: ${OVH_APPLICATION_KEY}
