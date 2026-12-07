@@ -90,6 +90,18 @@ Messages courants (détail dans le guide de NautiLink, § 5) :
 
 App Store Connect, pi-appliance, onglet « Distribution », version « 1.0 Prepare for Submission » (la renommer `1.0.0`, comme `MARKETING_VERSION`). Les textes ci-dessous sont des propositions à relire.
 
+**État le 2026-12-07** (fiche remplie dans App Store Connect, comme celle de NautiLink) :
+
+| Partie | État |
+|--------|------|
+| Version 1.0.0, build 8 | Fait : build joint, textes du § 5.1, URL d'assistance et marketing `https://www.pi-appliance.com`, copyright `2026 Moulard & Co`. |
+| Informations pour la relecture (§ 5.6) | Fait : « Connexion requise » décochée, coordonnées, notes en anglais sans la phrase sur la vidéo (pas de vidéo jointe). |
+| Informations sur l'app | Fait : sous-titre, catégories « Utilitaires » et « Productivité », droits sur le contenu (pas de contenu de tiers), classement 4+. |
+| Confidentialité (§ 5.3) | URL et « Aucune donnée collectée » enregistrées ; reste « Publier », à confirmer par le titulaire du compte. |
+| Prix et disponibilité (§ 5.5) | Fait : gratuit (France, 0 €), 174 pays sans la Chine continentale, ni Mac ni Apple Vision Pro. |
+| Captures d'écran (§ 5.2) | **À faire** : sur l'iPhone, avec l'application de TestFlight. |
+| Soumission (§ 6) | À faire après les captures : « Ajouter pour vérification », puis « Envoyer pour vérification ». |
+
 ### 5.1 Textes
 
 - **Sous-titre** (30 caractères au plus) : « Votre Raspberry Pi en poche » (27).
@@ -98,7 +110,7 @@ App Store Connect, pi-appliance, onglet « Distribution », version « 1.0 Prepa
 - **Mots-clés** (100 caractères au plus) : `raspberry,pi,serveur,maison,domotique,documentation,console,auto-hébergement,QR` (80).
 - **URL d'assistance** (obligatoire) : `https://github.com/gmoulard/pi-appliance-pwa/issues` (ou `https://www.pi-appliance.com`).
 - **URL marketing** (facultative) : `https://www.pi-appliance.com`.
-- **Copyright** : `2026 Guillaume Moulard`.
+- **Copyright** : `2026 Moulard & Co` (comme NautiLink, 2026-12-07).
 - **Catégorie** : « Utilitaires » (secondaire : « Productivité »).
 
 ### 5.2 Captures d'écran
@@ -114,7 +126,7 @@ Proposition : 3 à 4 captures faites sur l'iPhone avec l'application de TestFlig
 
 ### 5.3 Confidentialité
 
-- **URL de la politique de confidentialité** (obligatoire) : la page `confidentialite.html` de l'application, qui existe déjà (« L'application pi-appliance ne collecte rien sur vous », section « Sur iPhone » comprise) : `https://app.pi-appliance.com/confidentialite.html` une fois le domaine en service (TODO-1.6), en attendant `https://gmoulard.github.io/pi-appliance-pwa/confidentialite.html`. Elle est aussi dans l'application (menu, « Confidentialité »).
+- **URL de la politique de confidentialité** (obligatoire) : la page `confidentialite.html` de l'application, qui existe déjà (« L'application pi-appliance ne collecte rien sur vous », section « Sur iPhone » comprise) : `https://www.pi-appliance.com/app/confidentialite.html`, l'adresse qui répond et qui est enregistrée (2026-12-07) ; `https://app.pi-appliance.com/confidentialite.html` et `https://gmoulard.github.io/pi-appliance-pwa/confidentialite.html` répondaient 404 ce jour-là. Elle est aussi dans l'application (menu, « Confidentialité »).
 - **Confidentialité de l'app** (« App Privacy ») : « Commencer », puis « Non, nous ne collectons pas de données de cette app ». C'est exact : l'application n'a pas de serveur ; elle ne parle qu'aux Raspberry Pi de la personne, et lit la documentation à jour sur le site de l'application par une simple demande, sans rien envoyer ; la liste des Pi, la clé de l'appairage et les certificats retenus restent sur l'iPhone ; ni compte, ni statistiques, ni rapport de plantage, ni publicité. Résultat affiché : « Aucune donnée collectée ».
 
 ### 5.4 Classement par âge
@@ -123,7 +135,7 @@ Proposition : 3 à 4 captures faites sur l'iPhone avec l'application de TestFlig
 
 ### 5.5 Prix et disponibilité
 
-Gratuit. Disponibilité : tous les pays, ou ceux où l'on parle français (l'application n'est qu'en français pour l'instant, spécification 1.1).
+Gratuit, pays de base France. Disponibilité choisie (2026-12-07) : tous les pays sauf la Chine continentale (174), comme NautiLink, bien que l'application ne soit qu'en français pour l'instant (spécification 1.1). Ni Mac ni Apple Vision Pro : application iPhone seulement.
 
 ### 5.6 Informations pour la relecture d'Apple
 
