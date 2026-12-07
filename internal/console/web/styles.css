@@ -682,7 +682,12 @@ select {
 
 .steps li.done {
   color: var(--muted);
-  text-decoration: line-through;
+  list-style-type: "✓  ";
+}
+
+.steps li.done::marker {
+  color: var(--success-ink);
+  font-weight: 800;
 }
 
 .steps li.current {
