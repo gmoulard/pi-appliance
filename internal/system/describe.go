@@ -55,7 +55,7 @@ func Describe(now time.Time) Description {
 	if data, err := os.ReadFile(uptimePath); err == nil {
 		if fields := strings.Fields(string(data)); len(fields) > 0 {
 			if seconds, err := strconv.ParseFloat(fields[0], 64); err == nil && seconds >= 0 {
-				d.BootedAt = now.Add(-time.Duration(seconds * float64(time.Second))).Truncate(time.Second)
+				d.BootedAt = now.Add(-time.Duration(seconds * float64(time.Second))).Round(time.Second)
 			}
 		}
 	}

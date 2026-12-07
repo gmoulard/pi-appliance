@@ -105,7 +105,7 @@ func TestPiPageStatusAndDynHost(t *testing.T) {
 	f.clock.add(time.Hour)
 	alice.Report = func() addresses.PiStatus {
 		return addresses.PiStatus{Version: "0.5.12", Commit: "0123456789abcdef", Hostname: "pi-issy1", Model: "Raspberry Pi 4 Model B Rev 1.1", System: "Debian GNU/Linux 13 (trixie)",
-			Kernel: "6.18.60+rpt-rpi-v8", BootedAt: time.Date(2026, 11, 19, 8, 0, 0, 0, time.UTC),
+			Kernel: "6.18.60-v8", BootedAt: time.Date(2026, 11, 19, 8, 0, 0, 0, time.UTC),
 			Resources: system.Resources{Disk: &system.Gauge{TotalMB: 30000, FreeMB: 20480}, TemperatureC: &temperature},
 			Services:  []addresses.ServiceStatus{{Name: "nextcloud", App: "nextcloud", AppName: "Nextcloud", Access: "users", InstalledAt: time.Date(2026, 11, 19, 9, 0, 0, 0, time.UTC)}}}
 	}
@@ -113,7 +113,7 @@ func TestPiPageStatusAndDynHost(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, page = piText(t, f, "maison", "gmoulard")
-	for _, want := range []string{"0.5.12 (commit 0123456)", "pi-issy1", "Raspberry Pi 4 Model B Rev 1.1", "Debian GNU/Linux 13 (trixie)", "6.18.60+rpt-rpi-v8",
+	for _, want := range []string{"0.5.12 (commit 0123456)", "pi-issy1", "Raspberry Pi 4 Model B Rev 1.1", "Debian GNU/Linux 13 (trixie)", "6.18.60-v8",
 		"19/11/2026 à 09:00", "20,0 Go libres sur 29,3 Go", "48 °C", "Nextcloud (nextcloud)", "Reçue le</th><td>20/11/2026 à 12:00", "Dernier signe de vie</th><td>20/11/2026 à 12:00"} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("« %s » absent : %s", want, page)
