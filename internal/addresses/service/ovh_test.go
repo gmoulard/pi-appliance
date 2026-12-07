@@ -39,12 +39,15 @@ type fakeOVH struct {
 	mu       sync.Mutex
 	next     int64
 	records  map[int64]ovhRecord
+	dyn      map[int64]dynHostRecord
+	logins   map[string]string
 	refresh  int
 	timeHits int
+	nic      []string
 }
 
 func newFakeOVH(t *testing.T) *fakeOVH {
-	f := &fakeOVH{t: t, creds: Credentials{ApplicationKey: "ak", ApplicationSecret: "as", ConsumerKey: "ck"}, clock: 1_800_000_000, next: 1, records: map[int64]ovhRecord{}}
+	f := &fakeOVH{t: t, creds: Credentials{ApplicationKey: "ak", ApplicationSecret: "as", ConsumerKey: "ck"}, clock: 1_800_000_000, next: 1, records: map[int64]ovhRecord{}, dyn: map[int64]dynHostRecord{}, logins: map[string]string{}}
 	f.server = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.server.Close)
 	return f
@@ -70,9 +73,52 @@ func (f *fakeOVH) find(sub string) map[string][]string {
 	return found
 }
 
+// dynIP : adresse de l'entrée DynHost de ce sous-domaine, vide si absente.
+func (f *fakeOVH) dynIP(sub string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, r := range f.dyn {
+		if r.SubDomain == sub {
+			return r.IP
+		}
+	}
+	return ""
+}
+
+func (f *fakeOVH) serveNic(w http.ResponseWriter, r *http.Request) {
+	user, password, _ := r.BasicAuth()
+	query := r.URL.Query()
+	if want, ok := f.logins[user]; !ok || want != password || query.Get("system") != "dyndns" {
+		f.nic = append(f.nic, "badauth")
+		w.WriteHeader(http.StatusUnauthorized)
+		io.WriteString(w, "badauth")
+		return
+	}
+	sub, _ := strings.CutSuffix(query.Get("hostname"), ".pi-appliance.com")
+	for id, record := range f.dyn {
+		if record.SubDomain == sub {
+			answer := "nochg"
+			if record.IP != query.Get("myip") {
+				answer = "good"
+			}
+			record.IP = query.Get("myip")
+			f.dyn[id] = record
+			f.nic = append(f.nic, answer)
+			io.WriteString(w, answer+" "+record.IP)
+			return
+		}
+	}
+	f.nic = append(f.nic, "nohost")
+	io.WriteString(w, "nohost")
+}
+
 func (f *fakeOVH) serve(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if r.URL.Path == "/nic/update" {
+		f.serveNic(w, r)
+		return
+	}
 	if r.URL.Path == "/1.0/auth/time" {
 		f.timeHits++
 		io.WriteString(w, strconv.FormatInt(f.clock, 10))
@@ -95,6 +141,56 @@ func (f *fakeOVH) serve(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.Method == http.MethodPost && path == "refresh":
 		f.refresh++
+	case r.Method == http.MethodGet && path == "dynHost/login":
+		logins := []string{}
+		for login := range f.logins {
+			logins = append(logins, login)
+		}
+		json.NewEncoder(w).Encode(logins)
+	case r.Method == http.MethodPost && path == "dynHost/login":
+		var login struct{ LoginSuffix, Password, SubDomain string }
+		json.Unmarshal(body, &login)
+		if login.SubDomain != "*" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		f.logins["pi-appliance.com-"+login.LoginSuffix] = login.Password
+	case r.Method == http.MethodPost && strings.HasPrefix(path, "dynHost/login/") && strings.HasSuffix(path, "/changePassword"):
+		var change struct{ Password string }
+		json.Unmarshal(body, &change)
+		f.logins[strings.TrimSuffix(strings.TrimPrefix(path, "dynHost/login/"), "/changePassword")] = change.Password
+	case r.Method == http.MethodGet && path == "dynHost/record":
+		ids := []int64{}
+		for id, record := range f.dyn {
+			if record.SubDomain == r.URL.Query().Get("subDomain") {
+				ids = append(ids, id)
+			}
+		}
+		json.NewEncoder(w).Encode(ids)
+	case r.Method == http.MethodPost && path == "dynHost/record":
+		var record dynHostRecord
+		json.Unmarshal(body, &record)
+		record.ID = f.next
+		f.dyn[f.next] = record
+		f.next++
+		json.NewEncoder(w).Encode(record)
+	case strings.HasPrefix(path, "dynHost/record/"):
+		id, _ := strconv.ParseInt(strings.TrimPrefix(path, "dynHost/record/"), 10, 64)
+		record, ok := f.dyn[id]
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			io.WriteString(w, `{"message":"not found"}`)
+			return
+		}
+		switch r.Method {
+		case http.MethodPut:
+			var change dynHostRecord
+			json.Unmarshal(body, &change)
+			record.IP = change.IP
+			f.dyn[id] = record
+		case http.MethodDelete:
+			delete(f.dyn, id)
+		}
 	case r.Method == http.MethodGet && path == "record":
 		ids := []int64{}
 		for id, record := range f.records {
@@ -144,42 +240,68 @@ func TestOVHSignature(t *testing.T) {
 
 func TestOVHSetReplaceRemove(t *testing.T) {
 	fake := newFakeOVH(t)
-	// Ancien alias vers DuckDNS, venu de Route 53, et une autre adresse à ne pas toucher.
+	// Anciens enregistrements A d'une adresse déjà réservée, et une autre adresse à ne pas toucher.
+	fake.add("A", "ancien", "90.5.5.5")
+	fake.add("A", "*.ancien", "90.5.5.5")
 	fake.add("CNAME", "maison", "alice.duckdns.org.")
 	fake.add("A", "voisin", "90.9.9.9")
-	ovh := &OVH{Zone: "pi-appliance.com", Credentials: fake.creds, Endpoint: fake.server.URL + "/1.0", Now: func() time.Time { return time.Unix(1_700_000_000, 0) }}
+	ovh := &OVH{Zone: "pi-appliance.com", Credentials: fake.creds, Endpoint: fake.server.URL + "/1.0", DynHostEndpoint: fake.server.URL + "/nic/update", Now: func() time.Time { return time.Unix(1_700_000_000, 0) }}
 	ctx := context.Background()
+	alias := func(sub string) {
+		t.Helper()
+		if got := fake.find("*." + sub); len(got) != 1 || len(got["CNAME"]) != 1 || got["CNAME"][0] != sub+".pi-appliance.com." {
+			t.Fatalf("*.%s : %v", sub, got)
+		}
+	}
 
+	// Nom nouveau : identifiant DynHost des tours créé, entrée DynHost et alias écrits par l'API.
 	if err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.1"); err != nil {
 		t.Fatal(err)
 	}
-	for _, sub := range []string{"maison", "*.maison"} {
-		if got := fake.find(sub); len(got) != 1 || len(got["A"]) != 1 || got["A"][0] != "90.1.1.1" {
-			t.Fatalf("%s : %v", sub, got)
-		}
+	if fake.dynIP("maison") != "90.1.1.1" || len(fake.find("maison")) != 0 || fake.logins["pi-appliance.com-tours"] != ovh.dynPassword() {
+		t.Fatalf("création : %v %v %v", fake.dyn, fake.find("maison"), fake.logins)
 	}
+	alias("maison")
 	// L'horloge du Pi est décalée de 100 000 000 s : l'heure d'OVH sert, lue une fois.
 	if fake.timeHits != 1 || fake.refresh != 1 {
 		t.Fatalf("heure lue %d fois, zone rafraîchie %d fois", fake.timeHits, fake.refresh)
 	}
 
-	// Nouvelle adresse : l'enregistrement est remplacé, pas doublé.
+	// Nouvelle adresse : par DynHost seulement, sans l'API.
 	if err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.2"); err != nil {
 		t.Fatal(err)
 	}
-	if got := fake.find("maison"); len(got["A"]) != 1 || got["A"][0] != "90.1.1.2" {
-		t.Fatalf("remplacé : %v", got)
+	if fake.dynIP("maison") != "90.1.1.2" || fake.refresh != 1 || fake.nic[len(fake.nic)-1] != "good" {
+		t.Fatalf("mise à jour : %v, refresh %d, nic %v", fake.dyn, fake.refresh, fake.nic)
 	}
 
-	// Libération : les deux enregistrements sont retirés ; une deuxième fois, pas d'erreur.
+	// Adresse réservée avant DynHost : ses A deviennent une entrée DynHost et un alias.
+	if err := ovh.Set(ctx, "ancien.pi-appliance.com", "90.5.5.6"); err != nil {
+		t.Fatal(err)
+	}
+	if fake.dynIP("ancien") != "90.5.5.6" || len(fake.find("ancien")) != 0 || fake.nic[len(fake.nic)-1] != "nohost" {
+		t.Fatalf("reprise : %v %v %v", fake.dyn, fake.find("ancien"), fake.nic)
+	}
+	alias("ancien")
+
+	// Mot de passe changé par ailleurs : la tour remet le sien.
+	fake.logins["pi-appliance.com-tours"] = "autre"
+	if err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.3"); err != nil {
+		t.Fatal(err)
+	}
+	if fake.dynIP("maison") != "90.1.1.3" || fake.logins["pi-appliance.com-tours"] != ovh.dynPassword() || len(fake.logins) != 1 {
+		t.Fatalf("mot de passe remis : %v %v", fake.dyn, fake.logins)
+	}
+
+	// Libération : entrée DynHost et alias retirés ; une deuxième fois, pas d'erreur.
 	if err := ovh.Remove(ctx, "maison.pi-appliance.com"); err != nil {
 		t.Fatal(err)
 	}
 	if err := ovh.Remove(ctx, "maison.pi-appliance.com"); err != nil {
 		t.Fatal(err)
 	}
-	if len(fake.find("maison")) != 0 || len(fake.find("*.maison")) != 0 || len(fake.find("voisin")["A"]) != 1 {
-		t.Fatalf("après libération : %v", fake.records)
+	if fake.dynIP("maison") != "" || len(fake.find("*.maison")) != 0 || len(fake.find("voisin")["A"]) != 1 || fake.dynIP("ancien") == "" {
+		t.Fatalf("après libération : %v %v", fake.dyn, fake.records)
 	}
 
 	// Enregistrement déjà retiré par l'autre tour de contrôle (TODO-3.23) : pas d'erreur.
@@ -187,7 +309,7 @@ func TestOVHSetReplaceRemove(t *testing.T) {
 		t.Fatalf("retrait déjà fait : %v", err)
 	}
 
-	// Mauvaises clés : refus d'OVH remonté.
+	// Mauvaises clés : refus d'OVH remonté, sans la clé dans le message.
 	ovh.Credentials.ApplicationSecret = "faux"
 	err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.1")
 	if refused, ok := err.(*OVHError); !ok || refused.Status != http.StatusForbidden || strings.Contains(err.Error(), "faux") {
