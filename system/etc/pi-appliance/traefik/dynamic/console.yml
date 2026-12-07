@@ -126,6 +126,15 @@ http:
       forwardAuth:
         address: "http://127.0.0.1:8080/pi-appliance/api/auth/forward"
         authResponseHeaders: [Remote-User, Remote-Email, Remote-Groups]
+    # Tour de contrôle pi-appliance (service pi-manager) : sur ses routeurs
+    # ouverts à tous, les en-têtes Remote-* sont effacés, pour que seul son
+    # routeur protégé (/pi/, pi-appliance-auth) dise qui est connecté.
+    pi-appliance-tower:
+      headers:
+        customRequestHeaders:
+          Remote-User: ""
+          Remote-Email: ""
+          Remote-Groups: ""
     # Comme pi-appliance-auth, comptes avec double authentification seulement
     # (accès « users-2fa » et « home-2fa », TODO-2.99) : une personne connectée
     # sans double authentification reçoit une page qui dit comment l'activer.

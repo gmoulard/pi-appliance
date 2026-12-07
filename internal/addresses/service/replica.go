@@ -40,7 +40,7 @@ import (
 
 const (
 	replicaPath     = "/api/replica"
-	replicaMaxBody  = 4 << 20
+	replicaMaxBody  = 64 << 20
 	replicaSkew     = 5 * time.Minute
 	replicaInterval = time.Minute
 	headerTower     = "X-Tower-Id"

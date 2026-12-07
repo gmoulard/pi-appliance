@@ -87,6 +87,26 @@ func buildCommit() (string, string) {
 	return revision, when
 }
 
+// piStatus : état du Pi envoyé à la tour de contrôle (spécification 7.1).
+func piStatus(manager *services.Manager, resources system.Resources) addresses.PiStatus {
+	revision, _ := buildCommit()
+	description := system.Describe(time.Now())
+	host, _ := os.Hostname()
+	status := addresses.PiStatus{Version: version, Commit: revision, Hostname: host, Model: description.Model, System: description.System,
+		Kernel: description.Kernel, BootedAt: description.BootedAt, Resources: resources, Services: []addresses.ServiceStatus{}}
+	instances, err := manager.List()
+	if err != nil {
+		log.Printf("état du Pi pour la tour de contrôle : services illisibles : %v", err)
+	}
+	for _, instance := range instances {
+		if len(status.Services) == addresses.MaxStatusServices {
+			break
+		}
+		status.Services = append(status.Services, addresses.ServiceStatus{Name: instance.Name, App: instance.App, AppName: instance.AppName, Access: instance.Access, InstalledAt: instance.InstalledAt})
+	}
+	return status
+}
+
 // defaultDomain : <nom du Pi>.local (name.sh donne à chaque Pi son nom).
 func defaultDomain() string {
 	if host, err := os.Hostname(); err == nil && host != "" && host != "localhost" {
@@ -229,6 +249,7 @@ func main() {
 		// <service>.<nom>.pi-appliance.com (TODO-5.10), à côté de leur
 		// adresse à la maison (ou de celle de -domain).
 		manager.PublicDomain = func() string { return address.Status().Hostname }
+		address.Report = func() addresses.PiStatus { return piStatus(manager, resources()) }
 	}
 	// Sauvegardes chaque nuit sur le disque USB de sauvegarde (spécification 9.1).
 	host := backup.Hostname()

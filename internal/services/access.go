@@ -64,6 +64,8 @@ const (
 	auth2FAMiddleware = "pi-appliance-auth-2fa@file"
 	homeMiddleware    = "pi-appliance-home@file"
 	adminsMiddleware  = homeMiddleware + ",pi-appliance-admins@file"
+	// towerMiddleware : efface Remote-* sur les routeurs ouverts de la tour de contrôle.
+	towerMiddleware = "pi-appliance-tower@file"
 	// errorsMiddleware : page « service indisponible » de la console quand le
 	// service ne répond pas (502 à 504), en premier sur chaque routeur.
 	errorsMiddleware = "pi-appliance-errors@file"
@@ -72,10 +74,29 @@ const (
 // routerMiddlewares : middlewares du routeur Traefik d'un service, la page
 // d'erreur puis celui de son niveau d'accès.
 func routerMiddlewares(app, access string) string {
-	if middleware := accessMiddleware(app, access); middleware != "" {
-		return errorsMiddleware + "," + middleware
+	first := errorsMiddleware
+	if app == TowerApp {
+		first += "," + towerMiddleware
 	}
-	return errorsMiddleware
+	if middleware := accessMiddleware(app, access); middleware != "" {
+		return first + "," + middleware
+	}
+	return first
+}
+
+// TowerApp : la tour de contrôle pi-appliance. Ses pages TowerPrivatePath
+// (détail d'un Pi) passent par un routeur à part, réservé aux comptes
+// connectés de la console (TowerPrivateMiddlewares) ; elle lit Remote-User.
+const (
+	TowerApp         = "pi-manager"
+	TowerPrivatePath = "/pi/"
+)
+
+// TowerPrivateMiddlewares : middlewares du routeur protégé de la tour.
+// NE PAS y mettre towerMiddleware : il effacerait Remote-User, posé par
+// pi-appliance-auth, et la tour refuserait tout le monde.
+func TowerPrivateMiddlewares() []string {
+	return []string{errorsMiddleware, authMiddleware}
 }
 
 // ValidAccess dit si un niveau d'accès peut être choisi par l'administrateur

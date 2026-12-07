@@ -239,6 +239,16 @@ func writeSubdomain(routers *strings.Builder, name string, publication servicePu
 	fmt.Fprintf(routers, "      middlewares: [%s]\n", strings.Join(services.RouterMiddlewares(publication.App, publication.Access), ", "))
 	fmt.Fprintf(routers, "      service: pi-%s@docker\n", name)
 	routers.WriteString("      tls:\n        certResolver: letsencrypt\n")
+	if publication.App != services.TowerApp {
+		return
+	}
+	fmt.Fprintf(routers, "    %s-private:\n", id)
+	routers.WriteString("      entryPoints: [websecure]\n")
+	fmt.Fprintf(routers, "      rule: \"Host(`%s`) && PathPrefix(`%s`)\"\n", publication.Subdomain, services.TowerPrivatePath)
+	routers.WriteString("      priority: 100\n")
+	fmt.Fprintf(routers, "      middlewares: [%s]\n", strings.Join(services.TowerPrivateMiddlewares(), ", "))
+	fmt.Fprintf(routers, "      service: pi-%s@docker\n", name)
+	routers.WriteString("      tls:\n        certResolver: letsencrypt\n")
 }
 
 // subdomainService : service dont host est l'adresse propre sur internet

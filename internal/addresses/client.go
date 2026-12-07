@@ -80,6 +80,8 @@ type Client struct {
 	HTTP     Doer
 	Now      func() time.Time
 	Logf     func(string, ...any)
+	// Report : état du Pi envoyé à la tour avec le signe de vie ; nil : rien.
+	Report func() PiStatus
 
 	mu      sync.Mutex
 	state   State
@@ -245,6 +247,10 @@ func (c *Client) Run(ctx context.Context, interval time.Duration) {
 			if force || dailyDue || state.Error != "" || ip != "" && ip != state.IP {
 				if err := c.send(ctx, ip); err != nil {
 					c.logf("adresse : %v", err)
+				} else if force || dailyDue {
+					if err := c.SendStatus(ctx); err != nil {
+						c.logf("état du Pi pour la tour de contrôle : %v", err)
+					}
 				}
 			}
 		}
@@ -262,6 +268,16 @@ func (c *Client) Run(ctx context.Context, interval time.Duration) {
 			}
 		}
 	}
+}
+
+// SendStatus envoie l'état du Pi (Report) à la tour ; Run l'appelle au
+// démarrage, au chargement de la console et chaque jour avec le signe de vie.
+// Une tour d'avant la 0.5.12 ne le connaît pas : Run journalise seulement l'échec.
+func (c *Client) SendStatus(ctx context.Context) error {
+	if c.Report == nil {
+		return nil
+	}
+	return c.call(ctx, http.MethodPut, "/api/status", c.Report(), true, nil)
 }
 
 // NextDaily : heure du prochain envoi quotidien après now, entre DailyFrom et

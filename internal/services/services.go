@@ -476,6 +476,19 @@ func (m *Manager) override(app marketplace.App, name, address string) map[string
 		labels[router+".tls.certresolver"] = "letsencrypt"
 	}
 	labels[router+".middlewares"] = routerMiddlewares(app.ID, app.Access)
+	if app.ID == TowerApp {
+		private := router + "-private"
+		labels[private+".rule"] = "Host(`" + address + "`) && PathPrefix(`" + TowerPrivatePath + "`)"
+		labels[private+".priority"] = "100"
+		labels[private+".entrypoints"] = "websecure"
+		labels[private+".tls"] = "true"
+		labels[private+".middlewares"] = strings.Join(TowerPrivateMiddlewares(), ",")
+		labels[private+".service"] = "pi-" + name
+		labels[router+".service"] = "pi-" + name
+		if m.usesLetsEncrypt() {
+			labels[private+".tls.certresolver"] = "letsencrypt"
+		}
+	}
 	service := map[string]any{
 		"labels":   labels,
 		"networks": []string{"default", Network},

@@ -14,7 +14,8 @@
 // Package service est la tour de contrôle pi-appliance, service d'adresses du
 // projet (spécification 7.1, 10.2), sur deux Pi du projet (TODO-3.23) : il réserve les noms <nom>.pi-appliance.com,
 // chacun lié à la clé d'une appliance, et écrit chez OVH l'adresse IP que
-// chaque appliance lui envoie (enregistrements A).
+// chaque appliance lui envoie (entrées DynHost) ; il garde aussi le dernier état
+// envoyé par chaque Pi, montré aux comptes connectés du Pi de la tour.
 package service
 
 import (
@@ -35,14 +36,24 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/addresses"
 )
 
-// maxBody : taille maximale d'une demande.
-const maxBody = 4 << 10
+// maxBody : taille maximale d'une demande ; maxStatusBody : de PUT /api/status.
+const (
+	maxBody       = 4 << 10
+	maxStatusBody = 64 << 10
+)
 
+// entry : DNSUpdated, dernière adresse IP écrite chez OVH (DynHost) par cette
+// tour ou l'autre ; DNSError, DNSErrorAt : dernier refus, effacé au succès suivant.
 type entry struct {
-	Key      string    `json:"key"`
-	IP       string    `json:"ip"`
-	Reserved time.Time `json:"reserved"`
-	LastSeen time.Time `json:"last_seen"`
+	Key        string              `json:"key"`
+	IP         string              `json:"ip"`
+	Reserved   time.Time           `json:"reserved"`
+	LastSeen   time.Time           `json:"last_seen"`
+	DNSUpdated time.Time           `json:"dns_updated,omitzero"`
+	DNSError   string              `json:"dns_error,omitempty"`
+	DNSErrorAt time.Time           `json:"dns_error_at,omitzero"`
+	Status     *addresses.PiStatus `json:"status,omitempty"`
+	StatusAt   time.Time           `json:"status_at,omitzero"`
 }
 
 type released struct {
@@ -116,6 +127,8 @@ func (s *Service) Handler() http.Handler {
 	mux.HandleFunc("POST /api/names", s.signed(s.reserve))
 	mux.HandleFunc("PUT /api/names/{name}", s.signed(s.update))
 	mux.HandleFunc("DELETE /api/names/{name}", s.signed(s.release))
+	mux.HandleFunc("PUT /api/status", s.signedUpTo(maxStatusBody, s.status))
+	mux.HandleFunc("GET "+piPath+"{name}", s.piPage)
 	mux.HandleFunc("GET "+replicaPath, s.replica)
 	mux.HandleFunc("POST "+replicaPath, s.replica)
 	return mux
@@ -213,9 +226,13 @@ func (s *Service) taken(name, key string, now time.Time) string {
 type signedHandler func(w http.ResponseWriter, r *http.Request, key string, body []byte)
 
 func (s *Service) signed(next signedHandler) http.HandlerFunc {
+	return s.signedUpTo(maxBody, next)
+}
+
+func (s *Service) signedUpTo(limit int64, next signedHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var buffer bytes.Buffer
-		if _, err := buffer.ReadFrom(http.MaxBytesReader(w, r.Body, maxBody)); err != nil {
+		if _, err := buffer.ReadFrom(http.MaxBytesReader(w, r.Body, limit)); err != nil {
 			writeError(w, http.StatusRequestEntityTooLarge, "demande trop longue")
 			return
 		}
@@ -274,10 +291,12 @@ func (s *Service) reserve(w http.ResponseWriter, r *http.Request, key string, bo
 		if ip != e.IP {
 			if err := s.DNS.Set(r.Context(), addresses.Hostname(name), ip); err != nil {
 				s.logf("réservation de %s : %v", name, err)
+				s.dnsFailed(e, err, now)
 				writeError(w, http.StatusServiceUnavailable, "l'adresse ne peut pas être écrite pour l'instant, réessayez plus tard")
 				return
 			}
 			e.IP = ip
+			e.DNSUpdated, e.DNSError, e.DNSErrorAt = now, "", time.Time{}
 		}
 		e.LastSeen = now
 		if err := s.save(); err != nil {
@@ -311,7 +330,7 @@ func (s *Service) reserve(w http.ResponseWriter, r *http.Request, key string, bo
 	}
 	s.limits.allow(client, 24*time.Hour, addresses.ReservationsPerIP, now)
 	s.limits.allow("day", 24*time.Hour, addresses.ReservationsPerDay, now)
-	e := &entry{Key: key, IP: ip, Reserved: now, LastSeen: now}
+	e := &entry{Key: key, IP: ip, Reserved: now, LastSeen: now, DNSUpdated: now}
 	s.data.Names[name] = e
 	delete(s.data.Released, name)
 	if err := s.save(); err != nil {
@@ -361,10 +380,12 @@ func (s *Service) update(w http.ResponseWriter, r *http.Request, key string, bod
 		}
 		if err := s.DNS.Set(r.Context(), addresses.Hostname(name), ip); err != nil {
 			s.logf("nouvelle adresse IP de %s : %v", name, err)
+			s.dnsFailed(e, err, now)
 			writeError(w, http.StatusServiceUnavailable, "l'adresse ne peut pas être écrite pour l'instant, réessayez plus tard")
 			return
 		}
 		e.IP = ip
+		e.DNSUpdated, e.DNSError, e.DNSErrorAt = now, "", time.Time{}
 	}
 	e.LastSeen = now
 	if err := s.save(); err != nil {
@@ -394,6 +415,42 @@ func (s *Service) release(w http.ResponseWriter, r *http.Request, key string, _ 
 	}
 	s.changedLocally()
 	s.logf("adresse %s libérée par son appliance", name)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// dnsFailed garde le refus d'OVH pour la page du Pi. À appeler sous s.mu.
+func (s *Service) dnsFailed(e *entry, err error, now time.Time) {
+	e.DNSError, e.DNSErrorAt = err.Error(), now
+	if err := s.save(); err != nil {
+		s.logf("registre : %v", err)
+	}
+}
+
+// status garde l'état envoyé par le Pi de l'adresse de key ; c'est aussi un signe de vie.
+func (s *Service) status(w http.ResponseWriter, _ *http.Request, key string, body []byte) {
+	var status addresses.PiStatus
+	if err := json.Unmarshal(body, &status); err != nil {
+		writeError(w, http.StatusBadRequest, "demande illisible")
+		return
+	}
+	if err := addresses.CheckStatus(status); err != nil {
+		writeError(w, http.StatusBadRequest, strings.TrimPrefix(err.Error(), addresses.ErrInvalid.Error()+" : "))
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	name := s.nameOf(key)
+	if name == "" {
+		writeError(w, http.StatusNotFound, "aucune adresse pour cette appliance")
+		return
+	}
+	e := s.data.Names[name]
+	now := s.now()
+	e.Status, e.StatusAt, e.LastSeen = &status, now, now
+	if err := s.save(); err != nil {
+		s.logf("registre : %v", err)
+	}
+	s.changedLocally()
 	w.WriteHeader(http.StatusNoContent)
 }
 
