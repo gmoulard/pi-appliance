@@ -61,7 +61,11 @@ jobs:
       # Sur une étiquette, la console porte exactement son numéro (v1.2.3) :
       # elle le compare à la dernière version publiée et l'annonce après une
       # mise à jour (updates.sh appliance).
+      # Temps de chargement des pages (TODO-0.10) : Chrome de l'exécuteur
+      # exigé, chaque page en moins de 2 secondes, sinon pas de version.
       - name: Console arm64
+        env:
+          PI_APPLIANCE_LOAD_TIME: "1"
         run: |
           set -eu
           go test ./...
