@@ -46,7 +46,7 @@ La tour de contrôle pi-appliance (« Service d'adresses pi-appliance » jusqu'a
 
 ## Site web
 
-- **GitHub Pages** du dépôt `gmoulard/pi-appliance` : branche `main` (à régler dans Settings → Pages tant que la source y est encore `master`, TODO-0.9), dossier `/docs`, domaine `www.pi-appliance.com` (fichier `docs/CNAME`), HTTPS actif.
+- **GitHub Pages** du dépôt `gmoulard/pi-appliance` : source « GitHub Actions » à régler dans Settings → Pages (TODO-0.11 ; le workflow « Site » construit `docs/`, vérifie le temps de chargement de chaque page et publie ; tant que la source est une branche, le site est publié depuis `main` sans ce contrôle), domaine `www.pi-appliance.com` (fichier `docs/CNAME`), HTTPS actif.
 - Jekyll : `docs/_config.yml`, gabarit `docs/_layouts/default.html`.
 
 ## AWS CLI

@@ -1,0 +1,74 @@
+# This file is part of pi-appliance <https://github.com/gmoulard/pi-appliance>.
+# Copyright (c) 2026 Guillaume Moulard.
+#
+# Licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives
+# 4.0 International License (CC BY-NC-ND 4.0), with the additional permissions
+# of the LICENSE file at the root of the project: this file may be shared and
+# integrated into another project unmodified, keeping this notice and a link to
+# the project; modified versions may only be published to propose them to the
+# official repository. Commercial use requires a separate licence from the
+# author: guillaume@moulard.org.
+#
+# See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
+
+# Site www.pi-appliance.com (docs/) : construit par Jekyll comme GitHub Pages,
+# puis publié seulement si chaque page s'ouvre en moins de 2 secondes
+# (TODO-0.11, internal/loadtime).
+# NE PAS laisser la source de GitHub Pages sur une branche : elle doit être
+# « GitHub Actions » (Settings → Pages), sinon le site est publié depuis
+# main sans ce contrôle et l'étape « Publication » échoue.
+
+---
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "internal/loadtime/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construction (Jekyll de GitHub Pages)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+          token: ${{ github.token }}
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Temps de chargement de chaque page
+        env:
+          PI_APPLIANCE_LOAD_TIME: "1"
+        run: PI_APPLIANCE_SITE_DIR="$PWD/_site" go test ./internal/loadtime -run TestSiteLoadTime -v -count=1
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - name: Publication
+        id: publication
+        uses: actions/deploy-pages@v4

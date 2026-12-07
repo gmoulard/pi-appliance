@@ -43,7 +43,7 @@ Ne jamais versionner de secret (mot de passe Wi-Fi, clé SSH, jeton DNS, mot de 
   - spécification : `docs/specification.md` ;
   - filtres : oui (site GitHub Pages, `docs/todo/todo-filter.js`) ;
   - lots : tableau « Lots » en tête du TODO, réalisés par l'agent `todo-lot` (`.claude/agents/todo-lot.md`, lien vers le sous-module) ; branche de push : celle de la session, puis `main` (choix du 2026-11-23 ci-dessous ; aussi `master` tant que la branche par défaut sur GitHub n'est pas `main`, TODO-0.9).
-- **Tests** : `go vet ./... && go test ./...` ; binaire du Pi : `GOOS=linux GOARCH=arm64 go build ./cmd/pi-appliance` ; avant toute mise en production, temps de chargement de chaque page sous 2 secondes : `PI_APPLIANCE_LOAD_TIME=1 go test ./internal/console -run TestPageLoadTime -v` (Chromium ou Chrome requis ; sans navigateur le test est sauté, TODO-0.10), exigé aussi par le workflow « Image ».
+- **Tests** : `go vet ./... && go test ./...` ; binaire du Pi : `GOOS=linux GOARCH=arm64 go build ./cmd/pi-appliance` ; avant toute mise en production, temps de chargement de chaque page sous 2 secondes : `PI_APPLIANCE_LOAD_TIME=1 go test ./internal/console -run TestPageLoadTime -v` (Chromium ou Chrome requis ; sans navigateur le test est sauté, TODO-0.10), exigé aussi par le workflow « Image » ; site : `PI_APPLIANCE_LOAD_TIME=1 PI_APPLIANCE_SITE_DIR=<_site construit par Jekyll> go test ./internal/loadtime -run TestSiteLoadTime -v` (TODO-0.11), exigé par le workflow « Site » avant de publier.
 - **`release`** :
   - fichier de version : `VERSION` à la racine, `x.y.z` sans `v` (extraction : `cat VERSION`) ; étiquette `vX.Y.Z` ;
   - historique : `CHANGELOG.md` à la racine, en français, une ligne `- **X.Y.Z** — AAAA-MM-JJ — auteur — résumé` ajoutée en bas ;
