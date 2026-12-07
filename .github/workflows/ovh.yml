@@ -82,7 +82,7 @@ jobs:
 
           decalage = heure() - int(time.time())
 
-          def api(methode, chemin, corps=None):
+          def api(methode, chemin, corps=None, facultatif=False):
               url = BASE + chemin
               donnees = "" if corps is None else json.dumps(corps)
               ts = str(int(time.time()) + decalage)
@@ -99,17 +99,23 @@ jobs:
                       return json.loads(texte) if texte else None
               except urllib.error.HTTPError as e:
                   message = e.read().decode(errors="replace")
+                  if facultatif and e.code == 403:
+                      note(f"- {methode} {chemin} : non permis par la clé (facultatif)")
+                      return None
                   print(f"::error::{methode} {chemin} : HTTP {e.code} {message}")
                   sys.exit(1)
 
           moi = api("GET", "/auth/currentCredential")
           note(f"## Clés OVH : {moi.get('status')}, expiration {moi.get('expiration') or 'aucune'}")
           for regle in moi.get("rules", []):
-              note(f"- {regle.get('method')} {regle.get('path')}")
+              note(f"- {regle.get('method')} {regle.get('path')!r}")
 
-          zone = api("GET", f"/domain/zone/{ZONE}")
           note(f"## Zone {ZONE}")
-          note(f"- serveurs OVH de la zone : {', '.join(zone.get('nameServers', []))}")
+          zone = api("GET", f"/domain/zone/{ZONE}", facultatif=True)
+          if zone:
+              note(f"- serveurs OVH de la zone : {', '.join(zone.get('nameServers', []))}")
+          logins = api("GET", f"/domain/zone/{ZONE}/dynHost/login")
+          note(f"- identifiants DynHost : {', '.join(logins) or 'aucun'}")
           try:
               ns = subprocess.run(["dig", "+short", "NS", ZONE], capture_output=True, text=True, timeout=20).stdout.split()
               note(f"- serveurs annoncés sur internet : {', '.join(ns) or 'aucun'}")
@@ -121,7 +127,7 @@ jobs:
               print(f"::error::nom invalide : {nom!r}")
               sys.exit(1)
 
-          for rid in api("GET", f"/domain/zone/{ZONE}/record?subDomain={nom}"):
+          for rid in api("GET", f"/domain/zone/{ZONE}/record?subDomain={nom}", facultatif=True) or []:
               r = api("GET", f"/domain/zone/{ZONE}/record/{rid}")
               note(f"- enregistrement {nom} : {r['fieldType']} {r['target']} (ttl {r.get('ttl')})")
           dyn = api("GET", f"/domain/zone/{ZONE}/dynHost/record?subDomain={nom}")

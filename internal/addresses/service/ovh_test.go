@@ -18,6 +18,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -44,6 +45,17 @@ type fakeOVH struct {
 	refresh  int
 	timeHits int
 	nic      []string
+
+	recordsForbidden bool // clé limitée à dynHost/* et refresh
+	noWildcard       bool // DynHost « * » refusé
+}
+
+type ovhRecord struct {
+	ID        int64  `json:"id,omitempty"`
+	FieldType string `json:"fieldType,omitempty"`
+	SubDomain string `json:"subDomain,omitempty"`
+	Target    string `json:"target"`
+	TTL       int    `json:"ttl"`
 }
 
 func newFakeOVH(t *testing.T) *fakeOVH {
@@ -138,6 +150,11 @@ func (f *fakeOVH) serve(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
+	if f.recordsForbidden && (path == "record" || strings.HasPrefix(path, "record/")) {
+		w.WriteHeader(http.StatusForbidden)
+		io.WriteString(w, `{"message":"This call has not been granted"}`)
+		return
+	}
 	switch {
 	case r.Method == http.MethodPost && path == "refresh":
 		f.refresh++
@@ -170,6 +187,11 @@ func (f *fakeOVH) serve(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodPost && path == "dynHost/record":
 		var record dynHostRecord
 		json.Unmarshal(body, &record)
+		if f.noWildcard && strings.HasPrefix(record.SubDomain, "*") {
+			w.WriteHeader(http.StatusBadRequest)
+			io.WriteString(w, `{"message":"Invalid subDomain"}`)
+			return
+		}
 		record.ID = f.next
 		f.dyn[f.next] = record
 		f.next++
@@ -240,28 +262,29 @@ func TestOVHSignature(t *testing.T) {
 
 func TestOVHSetReplaceRemove(t *testing.T) {
 	fake := newFakeOVH(t)
-	// Anciens enregistrements A d'une adresse déjà réservée, et une autre adresse à ne pas toucher.
+	// Anciens enregistrements d'une adresse réservée avant DynHost, et une autre adresse à ne pas toucher.
 	fake.add("A", "ancien", "90.5.5.5")
-	fake.add("A", "*.ancien", "90.5.5.5")
-	fake.add("CNAME", "maison", "alice.duckdns.org.")
+	fake.add("CNAME", "*.ancien", "ancien.pi-appliance.com.")
 	fake.add("A", "voisin", "90.9.9.9")
-	ovh := &OVH{Zone: "pi-appliance.com", Credentials: fake.creds, Endpoint: fake.server.URL + "/1.0", DynHostEndpoint: fake.server.URL + "/nic/update", Now: func() time.Time { return time.Unix(1_700_000_000, 0) }}
+	var logged []string
+	ovh := &OVH{Zone: "pi-appliance.com", Credentials: fake.creds, Endpoint: fake.server.URL + "/1.0", DynHostEndpoint: fake.server.URL + "/nic/update",
+		Now: func() time.Time { return time.Unix(1_700_000_000, 0) }, Logf: func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }}
 	ctx := context.Background()
-	alias := func(sub string) {
+	both := func(sub, ip string) {
 		t.Helper()
-		if got := fake.find("*." + sub); len(got) != 1 || len(got["CNAME"]) != 1 || got["CNAME"][0] != sub+".pi-appliance.com." {
-			t.Fatalf("*.%s : %v", sub, got)
+		if fake.dynIP(sub) != ip || fake.dynIP("*."+sub) != ip || len(fake.find(sub)) != 0 || len(fake.find("*."+sub)) != 0 {
+			t.Fatalf("%s : DynHost %q / %q, enregistrements %v / %v", sub, fake.dynIP(sub), fake.dynIP("*."+sub), fake.find(sub), fake.find("*."+sub))
 		}
 	}
 
-	// Nom nouveau : identifiant DynHost des tours créé, entrée DynHost et alias écrits par l'API.
+	// Nom nouveau : identifiant DynHost des tours créé, les deux entrées DynHost écrites par l'API.
 	if err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.1"); err != nil {
 		t.Fatal(err)
 	}
-	if fake.dynIP("maison") != "90.1.1.1" || len(fake.find("maison")) != 0 || fake.logins["pi-appliance.com-tours"] != ovh.dynPassword() {
-		t.Fatalf("création : %v %v %v", fake.dyn, fake.find("maison"), fake.logins)
+	both("maison", "90.1.1.1")
+	if fake.logins["pi-appliance.com-tours"] != ovh.dynPassword() {
+		t.Fatalf("identifiant : %v", fake.logins)
 	}
-	alias("maison")
 	// L'horloge du Pi est décalée de 100 000 000 s : l'heure d'OVH sert, lue une fois.
 	if fake.timeHits != 1 || fake.refresh != 1 {
 		t.Fatalf("heure lue %d fois, zone rafraîchie %d fois", fake.timeHits, fake.refresh)
@@ -271,36 +294,56 @@ func TestOVHSetReplaceRemove(t *testing.T) {
 	if err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.2"); err != nil {
 		t.Fatal(err)
 	}
-	if fake.dynIP("maison") != "90.1.1.2" || fake.refresh != 1 || fake.nic[len(fake.nic)-1] != "good" {
-		t.Fatalf("mise à jour : %v, refresh %d, nic %v", fake.dyn, fake.refresh, fake.nic)
+	both("maison", "90.1.1.2")
+	if fake.refresh != 1 || fake.nic[len(fake.nic)-1] != "good" {
+		t.Fatalf("mise à jour : refresh %d, nic %v", fake.refresh, fake.nic)
 	}
 
-	// Adresse réservée avant DynHost : ses A deviennent une entrée DynHost et un alias.
+	// Adresse réservée avant DynHost : ses A et CNAME deviennent des entrées DynHost.
 	if err := ovh.Set(ctx, "ancien.pi-appliance.com", "90.5.5.6"); err != nil {
 		t.Fatal(err)
 	}
-	if fake.dynIP("ancien") != "90.5.5.6" || len(fake.find("ancien")) != 0 || fake.nic[len(fake.nic)-1] != "nohost" {
-		t.Fatalf("reprise : %v %v %v", fake.dyn, fake.find("ancien"), fake.nic)
-	}
-	alias("ancien")
+	both("ancien", "90.5.5.6")
 
 	// Mot de passe changé par ailleurs : la tour remet le sien.
 	fake.logins["pi-appliance.com-tours"] = "autre"
 	if err := ovh.Set(ctx, "maison.pi-appliance.com", "90.1.1.3"); err != nil {
 		t.Fatal(err)
 	}
-	if fake.dynIP("maison") != "90.1.1.3" || fake.logins["pi-appliance.com-tours"] != ovh.dynPassword() || len(fake.logins) != 1 {
-		t.Fatalf("mot de passe remis : %v %v", fake.dyn, fake.logins)
+	both("maison", "90.1.1.3")
+	if fake.logins["pi-appliance.com-tours"] != ovh.dynPassword() || len(fake.logins) != 1 {
+		t.Fatalf("mot de passe remis : %v", fake.logins)
 	}
 
-	// Libération : entrée DynHost et alias retirés ; une deuxième fois, pas d'erreur.
+	// Clé limitée à dynHost/* et refresh : la réservation marche.
+	fake.recordsForbidden = true
+	if err := ovh.Set(ctx, "limite.pi-appliance.com", "90.2.2.2"); err != nil {
+		t.Fatal(err)
+	}
+	both("limite", "90.2.2.2")
+	if err := ovh.Remove(ctx, "limite.pi-appliance.com"); err != nil || fake.dynIP("limite") != "" || fake.dynIP("*.limite") != "" {
+		t.Fatalf("libération avec la clé limitée : %v, %v", err, fake.dyn)
+	}
+	fake.recordsForbidden = false
+
+	// DynHost « * » refusé par OVH : le nom est réservé quand même, le refus journalisé.
+	fake.noWildcard = true
+	if err := ovh.Set(ctx, "seul.pi-appliance.com", "90.3.3.3"); err != nil {
+		t.Fatal(err)
+	}
+	if fake.dynIP("seul") != "90.3.3.3" || len(logged) != 1 || !strings.Contains(logged[0], "*.seul.pi-appliance.com") {
+		t.Fatalf("sans *.seul : %v %v", fake.dyn, logged)
+	}
+	fake.noWildcard = false
+
+	// Libération : les deux entrées retirées ; une deuxième fois, pas d'erreur.
 	if err := ovh.Remove(ctx, "maison.pi-appliance.com"); err != nil {
 		t.Fatal(err)
 	}
 	if err := ovh.Remove(ctx, "maison.pi-appliance.com"); err != nil {
 		t.Fatal(err)
 	}
-	if fake.dynIP("maison") != "" || len(fake.find("*.maison")) != 0 || len(fake.find("voisin")["A"]) != 1 || fake.dynIP("ancien") == "" {
+	if fake.dynIP("maison") != "" || fake.dynIP("*.maison") != "" || len(fake.find("voisin")["A"]) != 1 || fake.dynIP("ancien") == "" {
 		t.Fatalf("après libération : %v %v", fake.dyn, fake.records)
 	}
 

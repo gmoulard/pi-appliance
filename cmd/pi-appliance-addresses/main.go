@@ -56,7 +56,7 @@ func main() {
 	if err := os.MkdirAll(*data, 0o700); err != nil {
 		log.Fatal(err)
 	}
-	tower, err := service.Open(*data+"/registry.json", &service.OVH{Zone: *zone, Credentials: credentials, Endpoint: *endpoint})
+	tower, err := service.Open(*data+"/registry.json", &service.OVH{Zone: *zone, Credentials: credentials, Endpoint: *endpoint, Logf: log.Printf})
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -114,18 +114,18 @@ type Doer interface {
 // DefaultOVHEndpoint : API OVH Europe.
 const DefaultOVHEndpoint = "https://eu.api.ovh.com/1.0"
 
-// OVH : <nom>.pi-appliance.com est une entrée DynHost, créée par l'API OVH
-// (/domain/zone/{zone}/dynHost/record) puis tenue à jour par DynHost
-// (nic/update, identifiant DynHost de la tour) ; *.<nom> est un alias (CNAME)
-// vers <nom>.pi-appliance.com.
+// OVH : <nom>.pi-appliance.com et *.<nom>.pi-appliance.com sont des entrées
+// DynHost, créées par l'API OVH (/domain/zone/{zone}/dynHost/*) puis tenues à
+// jour par DynHost (nic/update, identifiant DynHost des tours). La clé de
+// l'API peut se limiter à /domain/zone/{zone}/dynHost/* et /refresh.
 type OVH struct {
 	Zone            string // pi-appliance.com
 	Credentials     Credentials
-	TTL             int
 	Endpoint        string // DefaultOVHEndpoint par défaut
 	DynHostEndpoint string // DefaultDynHostEndpoint par défaut
 	HTTP            Doer
 	Now             func() time.Time
+	Logf            func(format string, args ...any)
 
 	mu    sync.Mutex
 	delta time.Duration // heure d'OVH moins heure du Pi, lue par /auth/time
@@ -148,14 +148,6 @@ func (e *OVHError) Error() string {
 	return fmt.Sprintf("OVH : réponse %d : %s", e.Status, e.Message)
 }
 
-type ovhRecord struct {
-	ID        int64  `json:"id,omitempty"`
-	FieldType string `json:"fieldType,omitempty"`
-	SubDomain string `json:"subDomain,omitempty"`
-	Target    string `json:"target"`
-	TTL       int    `json:"ttl"`
-}
-
 type dynHostRecord struct {
 	ID        int64  `json:"id,omitempty"`
 	SubDomain string `json:"subDomain,omitempty"`
@@ -169,7 +161,9 @@ func (o *OVH) Set(ctx context.Context, hostname, ip string) error {
 	}
 	switch o.dynUpdate(ctx, sub, ip) {
 	case "good", "nochg":
-		return nil
+		if answer := o.dynUpdate(ctx, "*."+sub, ip); answer == "good" || answer == "nochg" {
+			return nil
+		}
 	case "badauth":
 		if err := o.setLogin(ctx); err != nil {
 			return err
@@ -178,63 +172,54 @@ func (o *OVH) Set(ctx context.Context, hostname, ip string) error {
 	return o.write(ctx, sub, ip)
 }
 
-// write : l'entrée DynHost et l'alias *.<nom> par l'API, quand DynHost n'a
-// pas suffi (nom nouveau, ancien enregistrement A, identifiant refusé).
+// write : les deux entrées DynHost par l'API, quand DynHost n'a pas suffi (nom
+// nouveau, adresse réservée avant DynHost, identifiant absent ou refusé).
 func (o *OVH) write(ctx context.Context, sub, ip string) error {
-	ids, err := o.dynRecords(ctx, sub)
+	if err := o.setDyn(ctx, sub, ip); err != nil {
+		return err
+	}
+	// NE PAS faire échouer la réservation pour *.<nom> : seuls les services
+	// du Pi en dépendent, et OVH peut refuser un DynHost « * ».
+	if err := o.setDyn(ctx, "*."+sub, ip); err != nil {
+		o.logf("*.%s.%s : %v", sub, o.Zone, err)
+	}
+	return o.refresh(ctx)
+}
+
+func (o *OVH) setDyn(ctx context.Context, name, ip string) error {
+	ids, err := o.dynRecords(ctx, name)
 	if err != nil {
 		return err
 	}
 	if len(ids) == 0 {
 		// NE PAS retirer les A quand l'entrée DynHost existe : OVH peut la
 		// montrer aussi comme A, et la retirer ferait perdre l'adresse.
-		for _, fieldType := range []string{"A", "CNAME"} {
-			if err := o.removeType(ctx, sub, fieldType); err != nil {
-				return err
-			}
-		}
-		if err := o.call(ctx, http.MethodPost, o.dynPath(""), dynHostRecord{SubDomain: sub, IP: ip}, nil); err != nil {
+		if err := o.clearRecords(ctx, name); err != nil {
 			return err
 		}
-	} else {
-		if err := o.call(ctx, http.MethodPut, o.dynPath(strconv.FormatInt(ids[0], 10)), dynHostRecord{IP: ip}, nil); err != nil {
-			return err
-		}
-		for _, id := range ids[1:] {
-			if err := o.deleteAt(ctx, o.dynPath(strconv.FormatInt(id, 10))); err != nil {
-				return err
-			}
-		}
+		return o.call(ctx, http.MethodPost, o.dynPath(""), dynHostRecord{SubDomain: name, IP: ip}, nil)
 	}
-	if err := o.setAlias(ctx, sub); err != nil {
-		return err
-	}
-	return o.refresh(ctx)
-}
-
-// setAlias : *.<nom> en CNAME vers <nom>.<zone>, à la place d'un ancien A.
-func (o *OVH) setAlias(ctx context.Context, sub string) error {
-	wildcard := "*." + sub
-	if err := o.removeType(ctx, wildcard, "A"); err != nil {
-		return err
-	}
-	ids, err := o.records(ctx, wildcard, "CNAME")
-	if err != nil {
-		return err
-	}
-	ttl := o.TTL
-	if ttl == 0 {
-		ttl = 300
-	}
-	target := sub + "." + o.Zone + "."
-	if len(ids) == 0 {
-		return o.call(ctx, http.MethodPost, "/domain/zone/"+o.Zone+"/record", ovhRecord{FieldType: "CNAME", SubDomain: wildcard, Target: target, TTL: ttl}, nil)
-	}
-	if err := o.call(ctx, http.MethodPut, o.recordPath(ids[0]), ovhRecord{Target: target, TTL: ttl}, nil); err != nil {
+	if err := o.call(ctx, http.MethodPut, o.dynPath(strconv.FormatInt(ids[0], 10)), dynHostRecord{IP: ip}, nil); err != nil {
 		return err
 	}
 	for _, id := range ids[1:] {
-		if err := o.deleteRecord(ctx, id); err != nil {
+		if err := o.deleteAt(ctx, o.dynPath(strconv.FormatInt(id, 10))); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// clearRecords retire les anciens A et CNAME (d'avant DynHost) ; une clé
+// limitée à dynHost/* ne les voit pas : rien à retirer.
+func (o *OVH) clearRecords(ctx context.Context, name string) error {
+	for _, fieldType := range []string{"A", "CNAME"} {
+		err := o.removeType(ctx, name, fieldType)
+		var refused *OVHError
+		if errors.As(err, &refused) && refused.Status == http.StatusForbidden {
+			return nil
+		}
+		if err != nil {
 			return err
 		}
 	}
@@ -246,23 +231,27 @@ func (o *OVH) Remove(ctx context.Context, hostname string) error {
 	if err != nil {
 		return err
 	}
-	ids, err := o.dynRecords(ctx, sub)
-	if err != nil {
-		return err
-	}
-	for _, id := range ids {
-		if err := o.deleteAt(ctx, o.dynPath(strconv.FormatInt(id, 10))); err != nil {
+	for _, name := range []string{sub, "*." + sub} {
+		ids, err := o.dynRecords(ctx, name)
+		if err != nil {
 			return err
 		}
-	}
-	for _, name := range []string{sub, "*." + sub} {
-		for _, fieldType := range []string{"A", "CNAME"} {
-			if err := o.removeType(ctx, name, fieldType); err != nil {
+		for _, id := range ids {
+			if err := o.deleteAt(ctx, o.dynPath(strconv.FormatInt(id, 10))); err != nil {
 				return err
 			}
 		}
+		if err := o.clearRecords(ctx, name); err != nil {
+			return err
+		}
 	}
 	return o.refresh(ctx)
+}
+
+func (o *OVH) logf(format string, args ...any) {
+	if o.Logf != nil {
+		o.Logf(format, args...)
+	}
 }
 
 func (o *OVH) dynPath(id string) string {
@@ -294,12 +283,12 @@ func (o *OVH) dynPassword() string {
 
 // dynUpdate : réponse de DynHost (good, nochg, badauth, nohost…), vide si
 // DynHost ne répond pas.
-func (o *OVH) dynUpdate(ctx context.Context, sub, ip string) string {
+func (o *OVH) dynUpdate(ctx context.Context, name, ip string) string {
 	endpoint := o.DynHostEndpoint
 	if endpoint == "" {
 		endpoint = DefaultDynHostEndpoint
 	}
-	query := url.Values{"system": {"dyndns"}, "hostname": {sub + "." + o.Zone}, "myip": {ip}}
+	query := url.Values{"system": {"dyndns"}, "hostname": {name + "." + o.Zone}, "myip": {ip}}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"?"+query.Encode(), nil)
 	if err != nil {
 		return ""
