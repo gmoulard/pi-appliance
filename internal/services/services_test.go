@@ -213,11 +213,35 @@ func TestInstallFailureStopsService(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "erreur docker") {
 		t.Fatalf("erreur %v", err)
 	}
-	if !runner.called("down") {
+	if !runner.called("down --volumes") {
 		t.Fatalf("appels %v", runner.calls)
+	}
+	if _, err := os.Stat(filepath.Join(m.Dir, "services", "cloud", envName)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("mots de passe gardés : %v", err)
 	}
 	if instances, _ := m.List(); len(instances) != 0 {
 		t.Fatalf("service compté comme installé : %v", instances)
+	}
+}
+
+func TestInstallFailureKeepsPreviousData(t *testing.T) {
+	runner := &fakeRunner{}
+	m := manager(t, runner)
+	if _, err := m.Install(context.Background(), nextcloud(t), "cloud", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Remove(context.Background(), "cloud", true); err != nil {
+		t.Fatal(err)
+	}
+	runner.fail = map[string]bool{"up --detach --wait": true}
+	if _, err := m.Install(context.Background(), nextcloud(t), "cloud", nil); err == nil {
+		t.Fatal("installation réussie")
+	}
+	if runner.called("--volumes") {
+		t.Fatalf("données gardées effacées : %v", runner.calls)
+	}
+	if _, err := os.Stat(filepath.Join(m.Dir, "services", "cloud", envName)); err != nil {
+		t.Fatalf("mots de passe perdus : %v", err)
 	}
 }
 

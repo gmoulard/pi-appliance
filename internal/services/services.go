@@ -233,6 +233,8 @@ func (m *Manager) installWith(ctx context.Context, app marketplace.App, name str
 
 func (m *Manager) install(ctx context.Context, app marketplace.App, name string, values map[string]string, adminEnv string) (Result, error) {
 	dir := m.serviceDir(name)
+	_, envErr := os.Stat(filepath.Join(dir, envName))
+	fresh := errors.Is(envErr, os.ErrNotExist)
 	address := ServiceAddress(name, m.CurrentDomain())
 	if err := checkAddress(name, address); err != nil {
 		return Result{}, err
@@ -309,8 +311,17 @@ func (m *Manager) install(ctx context.Context, app marketplace.App, name string,
 		if err == nil {
 			continue
 		}
-		if _, downErr := m.compose(context.WithoutCancel(ctx), name, "down"); downErr != nil {
+		down := []string{"down"}
+		if fresh {
+			// NE PAS garder les volumes d'une première installation ratée : une
+			// base interrompue en cours de préparation resterait sans compte
+			// et ferait échouer toutes les installations suivantes.
+			down = append(down, "--volumes")
+		}
+		if _, downErr := m.compose(context.WithoutCancel(ctx), name, down...); downErr != nil {
 			warnings = append(warnings, "Le service n'a pas pu être arrêté proprement.")
+		} else if fresh {
+			_ = os.Remove(filepath.Join(dir, envName))
 		}
 		if homeOnly(app) {
 			// Le service n'est pas installé : son port ne reste pas fermé pour rien.

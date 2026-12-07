@@ -37,12 +37,22 @@ services:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
       - db:/var/lib/mysql
+    # NE PAS lancer Nextcloud avant la fin de la préparation de la base : sur
+    # un Pi elle prend plusieurs minutes, et une base interrompue reste sans
+    # compte (« Host is not allowed to connect ») ; l'installation échoue
+    # alors au lieu d'afficher le formulaire de Nextcloud.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
 
   app:
     image: nextcloud:30-apache
     restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       MYSQL_HOST: db
       MYSQL_DATABASE: nextcloud
