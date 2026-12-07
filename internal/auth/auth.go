@@ -254,8 +254,8 @@ func (e TooManyError) Unwrap() error {
 	return ErrTooMany
 }
 
-// Store garde les comptes dans un fichier JSON (droits 600) et les sessions en mémoire :
-// un redémarrage de la console déconnecte tout le monde. Une réinitialisation par le
+// Store garde les comptes dans un fichier JSON (droits 600), et les sessions dans
+// sessions.json à côté (sessions.go) : un redémarrage ne déconnecte personne. Une réinitialisation par le
 // fichier reset est gardée dans reset-pending, à côté des comptes, jusqu'au nouveau
 // mot de passe : elle survit à un redémarrage.
 type Store struct {
@@ -263,14 +263,16 @@ type Store struct {
 	Now      func() time.Time
 	mu       sync.Mutex
 	accounts map[string]Account
-	sessions map[string]session
-	codes    map[string]loginCode
-	failures map[string]failure
-	reset    bool
-	shares   map[string]Share
-	devices  map[string]Device
-	pairings map[string]pairingCode
-	nonces   map[string]time.Time
+	// sessions : par empreinte du jeton (sessionKey).
+	sessions      map[string]session
+	sessionsSaved time.Time
+	codes         map[string]loginCode
+	failures      map[string]failure
+	reset         bool
+	shares        map[string]Share
+	devices       map[string]Device
+	pairings      map[string]pairingCode
+	nonces        map[string]time.Time
 	// requests : demandes de lien « mot de passe oublié » et envois de codes par
 	// e-mail, par client et par compte.
 	requests map[string]failure
@@ -285,6 +287,9 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	if err := s.loadDevices(); err != nil {
+		return nil, err
+	}
+	if err := s.loadSessions(); err != nil {
 		return nil, err
 	}
 	data, err := os.ReadFile(path)
@@ -430,6 +435,7 @@ func (s *Store) ResetAdmin(password string) (Account, error) {
 	}
 	s.reset = false
 	s.sessions = map[string]session{}
+	s.storeSessions()
 	s.failures = map[string]failure{}
 	return admin, nil
 }
@@ -482,10 +488,8 @@ func (s *Store) Login(name, password, code, client string) (string, Account, err
 	for _, key := range keys {
 		delete(s.failures, key)
 	}
-	token := randomToken()
-	s.sessions[token] = session{name: account.Name, expires: now.Add(SessionLifetime)}
 	s.cleanup(now)
-	return token, account, nil
+	return s.addSession(session{name: account.Name, expires: now.Add(SessionLifetime)}), account, nil
 }
 
 // credentials vérifie l'identifiant et le mot de passe (compte actif), avec la
@@ -565,9 +569,7 @@ func (s *Store) blocked(key string, now time.Time) time.Duration {
 func (s *Store) StartSession(name string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	token := randomToken()
-	s.sessions[token] = session{name: name, expires: s.Now().Add(SessionLifetime)}
-	return token
+	return s.addSession(session{name: name, expires: s.Now().Add(SessionLifetime)})
 }
 
 // Session renvoie le compte d'une session de la console encore valide et prolonge celle-ci.
@@ -591,7 +593,7 @@ func (s *Store) StartLoginCode(consoleToken, host, state string) (string, bool) 
 	now := s.Now()
 	s.cleanup(now)
 	code := randomToken()
-	s.codes[code] = loginCode{parent: consoleToken, host: host, state: state, expires: now.Add(LoginCodeLifetime)}
+	s.codes[code] = loginCode{parent: sessionKey(consoleToken), host: host, state: state, expires: now.Add(LoginCodeLifetime)}
 	return code, true
 }
 
@@ -613,9 +615,7 @@ func (s *Store) UseLoginCode(code, host, state string) (string, bool) {
 	if !ok || parent.forward || now.After(parent.expires) {
 		return "", false
 	}
-	token := randomToken()
-	s.sessions[token] = session{name: parent.name, expires: now.Add(SessionLifetime), forward: true, host: host, parent: current.parent}
-	return token, true
+	return s.addSession(session{name: parent.name, expires: now.Add(SessionLifetime), forward: true, host: host, parent: current.parent}), true
 }
 
 // ForwardSession renvoie le compte d'une session déléguée valide pour l'adresse
@@ -637,30 +637,41 @@ func (s *Store) lookup(token string, forward bool, host string) (Account, bool) 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.Now()
-	current, ok := s.sessions[token]
+	key := sessionKey(token)
+	current, ok := s.sessions[key]
 	if !ok || current.forward != forward || current.host != host {
 		return Account{}, false
 	}
 	if now.After(current.expires) {
-		delete(s.sessions, token)
+		delete(s.sessions, key)
+		s.storeSessions()
 		return Account{}, false
 	}
 	account, ok := s.accounts[current.name]
 	if !ok || !account.active(now) {
-		delete(s.sessions, token)
+		delete(s.sessions, key)
+		s.storeSessions()
 		return Account{}, false
 	}
 	current.expires = now.Add(SessionLifetime)
-	s.sessions[token] = current
+	s.sessions[key] = current
+	if now.Sub(s.sessionsSaved) >= sessionSaveEvery {
+		s.storeSessions()
+	}
 	return account, true
 }
 
 // closeSessions ferme toutes les sessions d'un compte (mot de passe changé, compte supprimé).
 func (s *Store) closeSessions(name string) {
-	for token, current := range s.sessions {
+	closed := false
+	for key, current := range s.sessions {
 		if current.name == name {
-			delete(s.sessions, token)
+			delete(s.sessions, key)
+			closed = true
 		}
+	}
+	if closed {
+		s.storeSessions()
 	}
 }
 
@@ -668,19 +679,29 @@ func (s *Store) closeSessions(name string) {
 func (s *Store) Logout(token string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	delete(s.sessions, token)
+	key := sessionKey(token)
+	if _, ok := s.sessions[key]; !ok {
+		return
+	}
+	delete(s.sessions, key)
 	for other, current := range s.sessions {
-		if current.parent == token {
+		if current.parent == key {
 			delete(s.sessions, other)
 		}
 	}
+	s.storeSessions()
 }
 
 func (s *Store) cleanup(now time.Time) {
-	for token, current := range s.sessions {
+	expired := false
+	for key, current := range s.sessions {
 		if now.After(current.expires) {
-			delete(s.sessions, token)
+			delete(s.sessions, key)
+			expired = true
 		}
+	}
+	if expired {
+		s.storeSessions()
 	}
 	for code, current := range s.codes {
 		if now.After(current.expires) {

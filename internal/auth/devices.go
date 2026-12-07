@@ -323,10 +323,8 @@ func (s *Store) checkSigned(action, id, message, signature, piID, client string,
 }
 
 func (s *Store) openSession(name string, now time.Time) string {
-	token := randomToken()
-	s.sessions[token] = session{name: name, expires: now.Add(SessionLifetime)}
 	s.cleanup(now)
-	return token
+	return s.addSession(session{name: name, expires: now.Add(SessionLifetime)})
 }
 
 // Devices : appareils appairés du compte, du plus récent au plus ancien.

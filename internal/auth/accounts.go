@@ -364,9 +364,7 @@ func (s *Store) ChangePassword(name, current, next string) (string, Account, err
 	}
 	delete(s.failures, key[0])
 	s.closeSessions(name)
-	token := randomToken()
-	s.sessions[token] = session{name: name, expires: now.Add(SessionLifetime)}
-	return token, account, nil
+	return s.addSession(session{name: name, expires: now.Add(SessionLifetime)}), account, nil
 }
 
 // FirstAdmin dit si name est le premier administrateur, celui de l'assistant de

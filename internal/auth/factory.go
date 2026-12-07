@@ -46,6 +46,7 @@ func (s *Store) FactoryReset() error {
 	s.nonces = map[string]time.Time{}
 	s.reset = false
 	s.sessions = map[string]session{}
+	s.storeSessions()
 	s.failures = map[string]failure{}
 	s.requests = map[string]failure{}
 	s.emailCodes = map[string]emailCode{}
