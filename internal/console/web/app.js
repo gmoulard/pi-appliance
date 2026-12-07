@@ -2846,7 +2846,7 @@ async function loadBackups() {
   backupActions.hidden = !status.destination;
   backupSettingsBox.hidden = !status.destination;
   showBackupOnline(status.online);
-  showBackupPeer(status.peer);
+  showBackupPeer(status.peer, Boolean(status.disk && status.disk.disks.length));
   backupList.replaceChildren(...status.snapshots.map((snapshot) => {
     const item = element("li");
     const when = new Date(snapshot.created).toLocaleString(LOCALE);
@@ -3068,7 +3068,7 @@ const backupHostingForm = document.getElementById("backupHosting");
 const backupGuests = document.getElementById("backupGuests");
 let backupCode = "";
 
-function showBackupPeer(peer) {
+function showBackupPeer(peer, diskToChoose) {
   backupPeerBox.hidden = !peer || !peer.available;
   if (backupPeerBox.hidden) return;
   backupPeerForm.hidden = Boolean(peer.peer);
@@ -3081,7 +3081,7 @@ function showBackupPeer(peer) {
   const hosting = peer.hosting;
   backupHostingForm.hidden = !hosting.available;
   backupHostingState.textContent = !hosting.available
-    ? t("Branchez d'abord un disque de sauvegarde pour accueillir un proche.")
+    ? diskToChoose ? t("Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.") : t("Branchez d'abord un disque de sauvegarde pour accueillir un proche.")
     : hosting.code_expires && backupCode
       ? hosting.address
         ? t("Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.", hosting.address, backupCode)

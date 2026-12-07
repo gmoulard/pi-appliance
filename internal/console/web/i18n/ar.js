@@ -888,6 +888,7 @@ piTranslations("ar", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "إيقاف الإرسال عبر الإنترنت؟ تبقى النسخ المرسلة هناك.",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "تُرسل أيضًا إلى قريبك ({0})، المساحة المحجوزة: {1}.",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "صِل أولًا قرص نسخ احتياطي لاستضافة قريب.",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "اختر أولًا أعلاه القرص الذي سيستقبل النسخ الاحتياطية: ستُحفظ عليه نسخ قريبك.",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "الرمز الذي يُدخل على Pi قريبك، صالح لساعة: {0}",
   "Pi de destination : {0}": "Pi الوجهة: {0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "على Pi قريبك، أدخل عنوان هذا الـ Pi، {0}، والرمز {1}، صالح لمدة ساعة.",

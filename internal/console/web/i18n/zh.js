@@ -888,6 +888,7 @@ piTranslations("zh", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "停止在线发送？已发送的备份会保留在那里。",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "同时发送到您的亲友处（{0}），预留空间：{1}。",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "请先插入备份磁盘，才能接收亲友的备份。",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "请先在上方选择接收备份的磁盘：亲友的备份将保存在那里。",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "在亲友的 Pi 上输入的代码，一小时内有效：{0}",
   "Pi de destination : {0}": "目标 Pi：{0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "在您亲友的 Pi 上，输入本 Pi 的地址 {0} 和代码 {1}，一小时内有效。",

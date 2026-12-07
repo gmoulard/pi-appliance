@@ -888,6 +888,7 @@ piTranslations("nl", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "Online verzenden stoppen? Reeds verzonden back-ups blijven daar.",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "Ook verzonden naar uw naaste ({0}), gereserveerde ruimte: {1}.",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "Sluit eerst een back-upschijf aan om een naaste te ontvangen.",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "Kies eerst hierboven de schijf die de back-ups ontvangt: die van uw naaste worden daar bewaard.",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "Code om in te voeren op de Pi van uw naaste, een uur geldig: {0}",
   "Pi de destination : {0}": "Doel-Pi: {0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "Voer op de Pi van uw naaste het adres van deze Pi in, {0}, en de code {1}, een uur geldig.",

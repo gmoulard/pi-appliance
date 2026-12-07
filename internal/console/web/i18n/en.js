@@ -888,6 +888,7 @@ piTranslations("en", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "Stop sending online? Backups already sent stay there.",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "Also sent to your friend ({0}), reserved space: {1}.",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "First plug in a backup disk to host a friend.",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "First choose above the disk that will receive the backups: your friend's will be kept there.",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "Code to enter on your friend's Pi, valid for one hour: {0}",
   "Pi de destination : {0}": "Destination Pi: {0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "On your friend's Pi, enter this Pi's address, {0}, and the code {1}, valid for one hour.",

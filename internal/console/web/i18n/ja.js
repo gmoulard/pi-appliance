@@ -888,6 +888,7 @@ piTranslations("ja", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "オンラインへの送信をやめますか？送信済みのバックアップはそこに残ります。",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "知人のところにも送っています（{0}）、確保された容量：{1}。",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "知人を受け入れるには、まずバックアップ用ディスクを接続してください。",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "まず上でバックアップを受け取るディスクを選んでください。知人のバックアップもそこに保存されます。",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "知人の Pi に入力するコード（1 時間有効）：{0}",
   "Pi de destination : {0}": "送り先の Pi：{0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "相手の Pi で、この Pi のアドレス {0} とコード {1}（1時間有効）を入力してください。",

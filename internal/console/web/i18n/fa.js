@@ -888,6 +888,7 @@ piTranslations("fa", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "ارسال آنلاین متوقف شود؟ پشتیبان‌های فرستاده‌شده همان‌جا می‌مانند.",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "به نزدیک شما هم فرستاده می‌شود ({0})، فضای رزروشده: {1}.",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "برای میزبانی از یک نزدیک، نخست یک دیسک پشتیبان وصل کنید.",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "نخست در بالا دیسکی را که پشتیبان‌ها را می‌گیرد انتخاب کنید: پشتیبان‌های نزدیکتان روی آن نگه داشته می‌شود.",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "کدی که باید روی Pi نزدیک شما وارد شود، یک ساعت معتبر: {0}",
   "Pi de destination : {0}": "Pi مقصد: {0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "روی Pi نزدیکتان، نشانی این Pi، {0}، و کد {1} را که یک ساعت معتبر است وارد کنید.",

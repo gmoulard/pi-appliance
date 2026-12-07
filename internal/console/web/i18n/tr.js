@@ -888,6 +888,7 @@ piTranslations("tr", {
   "Arrêter l'envoi en ligne ? Les sauvegardes déjà envoyées y restent.": "Çevrim içi gönderim durdurulsun mu? Önceden gönderilen yedekler orada kalır.",
   "Envoyées aussi chez votre proche ({0}), espace réservé : {1}.": "Ayrıca yakınınıza gönderildi ({0}), ayrılan alan: {1}.",
   "Branchez d'abord un disque de sauvegarde pour accueillir un proche.": "Bir yakını ağırlamak için önce bir yedek diski takın.",
+  "Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.": "Önce yukarıdan yedekleri alacak diski seçin: yakınınızın yedekleri de orada tutulur.",
   "Code à saisir sur le Pi de votre proche, valable une heure : {0}": "Yakınınızın Pi'sine girilecek kod, bir saat geçerli: {0}",
   "Pi de destination : {0}": "Hedef Pi: {0}",
   "Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.": "Yakınınızın Pi'sinde bu Pi'nin adresini, {0}, ve bir saat geçerli {1} kodunu girin.",
