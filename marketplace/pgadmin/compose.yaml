@@ -1,0 +1,102 @@
+x-pi-appliance:
+  name: pgAdmin
+  description: Consultez et modifiez depuis votre navigateur une base PostgreSQL installée sur un autre Pi, jointe par le VPN WireGuard de ce Pi-là.
+  icon: M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3zM4 6v12c0 1.66 3.58 3 8 3M20 6v5M15 16h6M18 13l3 3-3 3
+  category: Données
+  tags: [donnees]
+  status: beta
+  license: PostgreSQL
+  subdomain: pgadmin
+  # Traefik publie le conteneur « vpn » : pgAdmin partage son réseau
+  # (network_mode: service:vpn), il écoute donc sur le port 5050 de « vpn ».
+  service: vpn
+  port: 5050
+  memory_mb: 384
+  disk_mb: 512
+  login: application
+  # Maison seulement, comme Adminer (PostgreSQL) : pgAdmin donne la main sur
+  # les bases qu'il joint.
+  access: home
+  # VPN : les valeurs de la configuration d'appareil que la console de l'autre
+  # Pi donne à l'ajout d'un appareil au « VPN WireGuard » (fiche du service,
+  # « Appareils »), montrée une seule fois.
+  parameters:
+    - name: PGADMIN_EMAIL
+      label: Adresse e-mail de connexion à pgAdmin
+    - name: PGADMIN_MOT_DE_PASSE
+      label: Mot de passe de pgAdmin
+      generate: true
+    - name: VPN_ADRESSE
+      label: "VPN : Address de [Interface] (par exemple 10.13.13.2/32)"
+    - name: VPN_CLE_PRIVEE
+      label: "VPN : PrivateKey de [Interface]"
+    - name: VPN_CLE_PUBLIQUE
+      label: "VPN : PublicKey de [Peer]"
+    - name: VPN_CLE_PARTAGEE
+      label: "VPN : PresharedKey de [Peer]"
+    - name: VPN_POINT_ACCES
+      label: "VPN : Endpoint de [Peer] (adresse:51820)"
+    - name: VPN_RESEAUX
+      label: "VPN : AllowedIPs de [Peer] (réseaux joints par le VPN)"
+
+services:
+  # Client WireGuard, même image que le service « VPN WireGuard » : écrit
+  # wg0.conf d'après les paramètres, puis lance l'image (/init), qui démarre
+  # les fichiers de /config/wg_confs. Seuls les réseaux de AllowedIPs passent
+  # par le VPN ; le reste (Traefik, internet) garde le réseau Docker.
+  vpn:
+    image: linuxserver/wireguard:1.0.20260223
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      TZ: Etc/UTC
+      VPN_ADRESSE: ${VPN_ADRESSE}
+      VPN_CLE_PRIVEE: ${VPN_CLE_PRIVEE}
+      VPN_CLE_PUBLIQUE: ${VPN_CLE_PUBLIQUE}
+      VPN_CLE_PARTAGEE: ${VPN_CLE_PARTAGEE}
+      VPN_POINT_ACCES: ${VPN_POINT_ACCES}
+      VPN_RESEAUX: ${VPN_RESEAUX}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /config/wg_confs
+        umask 077
+        cat > /config/wg_confs/wg0.conf <<FIN
+        [Interface]
+        PrivateKey = $$VPN_CLE_PRIVEE
+        Address = $$VPN_ADRESSE
+
+        [Peer]
+        PublicKey = $$VPN_CLE_PUBLIQUE
+        PresharedKey = $$VPN_CLE_PARTAGEE
+        Endpoint = $$VPN_POINT_ACCES
+        AllowedIPs = $$VPN_RESEAUX
+        PersistentKeepalive = 25
+        FIN
+        exec /init
+
+  # Image officielle de pgAdmin 4. Écoute en IPv4 sur 5050 (comme Adminer, la
+  # page échoue sur [::] quand IPv6 est coupé). Pour joindre la base : « Add
+  # New Server », hôte = adresse de l'autre Pi dans le réseau de sa maison
+  # (dans AllowedIPs), port 5432, et l'utilisateur de la base.
+  pgadmin:
+    image: dpage/pgadmin4:9
+    restart: unless-stopped
+    network_mode: service:vpn
+    depends_on:
+      - vpn
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_MOT_DE_PASSE}
+      PGADMIN_LISTEN_ADDRESS: 0.0.0.0
+      PGADMIN_LISTEN_PORT: "5050"
+      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: "False"
+    volumes:
+      - data:/var/lib/pgadmin
+
+volumes:
+  data:
