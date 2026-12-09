@@ -152,6 +152,8 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button id="updatesApply" type="button" hidden>Installer les mises à jour du système</button>
 <button id="updatesAppliance" type="button" hidden></button>
 <button id="updatesCheck" class="secondary" type="button">Chercher maintenant</button>
+<!-- Dans « Mon Pi », ni dans la marketplace ni dans « Mes services » (demande de l'utilisateur du 2026-12-05) : date de la dernière lecture du catalogue en ligne et relecture à la demande ; libellé écrit par showCatalogSource. -->
+<button id="catalogRefresh" class="secondary" type="button" hidden>Rafraîchir la liste</button>
 </div>
 <label>Versions proposées<select id="updatesChannel">
 <option value="stable">Stables (conseillé)</option>
@@ -630,8 +632,6 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </section>
 </main>
 <div id="toasts"></div>
-<!-- Fin de la marketplace (demande de l'utilisateur du 2026-12-04) : date de la dernière lecture du catalogue en ligne et relecture à la demande ; libellé écrit par showCatalogSource. -->
-<div class="controls"><button id="catalogRefresh" class="secondary" type="button" hidden>Rafraîchir la liste</button></div>
 <!-- Désinstallation (askUninstall dans app.js) : boutons nommés, pas « OK / Annuler ». -->
 <dialog id="uninstallDialog" class="card">
 <form method="dialog">

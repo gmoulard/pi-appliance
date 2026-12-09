@@ -2206,8 +2206,8 @@ async function showCatalogRefresh({ changed, source }) {
 }
 
 // D'où vient le catalogue : la date de la dernière lecture en ligne est sur le
-// bouton « Rafraîchir la liste », en fin de marketplace (demande de
-// l'utilisateur du 2026-12-04) ; la phrase du haut ne dit plus que le catalogue
+// bouton « Rafraîchir la liste », carte « Mises à jour » de « Mon Pi » (demande de
+// l'utilisateur du 2026-12-05) ; la phrase du haut ne dit plus que le catalogue
 // intégré et les applications pas encore disponibles.
 function showCatalogSource(source) {
   catalogRefresh.hidden = !source;

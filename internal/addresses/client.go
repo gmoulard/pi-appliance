@@ -376,8 +376,9 @@ func (c *Client) store(record Record, message string) (State, error) {
 
 // call envoie une demande à la tour qui a répondu en dernier, puis aux autres
 // tant qu'aucune ne répond (TODO-3.23), signée si signed, et décode la réponse
-// dans result. Seule une tour injoignable fait passer à la suivante : un refus
-// est la réponse.
+// dans result. Une tour injoignable ou indisponible (503 : elle ne peut pas
+// écrire chez OVH) fait passer à la suivante ; un autre refus est la réponse.
+// Toutes indisponibles : le dernier message d'une tour, sinon ErrUnreachable.
 func (c *Client) call(ctx context.Context, method, path string, body any, signed bool, result any) error {
 	var payload []byte
 	if body != nil {
@@ -392,18 +393,27 @@ func (c *Client) call(ctx context.Context, method, path string, body any, signed
 	if len(urls) == 0 {
 		return ErrUnreachable
 	}
+	var unavailable error = ErrUnreachable
 	for attempt := range len(urls) {
 		index := (first + attempt) % len(urls)
 		err := c.callOne(ctx, urls[index], method, path, payload, signed, result)
-		if errors.Is(err, ErrUnreachable) && ctx.Err() == nil {
-			continue
+		var refused *ServiceError
+		if ctx.Err() == nil {
+			if errors.Is(err, ErrUnreachable) {
+				continue
+			}
+			if errors.As(err, &refused) && refused.Status == http.StatusServiceUnavailable {
+				c.logf("tour de contrôle %s indisponible : %s", urls[index], refused.Message)
+				unavailable = err
+				continue
+			}
 		}
 		c.mu.Lock()
 		c.current = index
 		c.mu.Unlock()
 		return err
 	}
-	return ErrUnreachable
+	return unavailable
 }
 
 func (c *Client) callOne(ctx context.Context, base, method, path string, payload []byte, signed bool, result any) error {
@@ -429,14 +439,17 @@ func (c *Client) callOne(ctx context.Context, base, method, path string, payload
 	defer response.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(response.Body, 64<<10))
 	if err != nil {
+		c.logf("tour de contrôle %s : réponse %d coupée : %v", base, response.StatusCode, err)
 		return ErrUnreachable
 	}
 	if response.StatusCode >= 500 && response.StatusCode != http.StatusServiceUnavailable {
+		c.logf("tour de contrôle %s : réponse %d : %s", base, response.StatusCode, excerpt(data))
 		return ErrUnreachable
 	}
 	if response.StatusCode >= 300 {
 		var refused ErrorBody
 		if json.Unmarshal(data, &refused) != nil || refused.Error == "" {
+			c.logf("tour de contrôle %s : réponse %d incomprise : %s", base, response.StatusCode, excerpt(data))
 			return ErrUnreachable
 		}
 		return &ServiceError{Status: response.StatusCode, Message: refused.Error}
@@ -445,7 +458,17 @@ func (c *Client) callOne(ctx context.Context, base, method, path string, payload
 		return nil
 	}
 	if err := json.Unmarshal(data, result); err != nil {
+		c.logf("tour de contrôle %s : réponse %d incomprise : %s", base, response.StatusCode, excerpt(data))
 		return ErrUnreachable
 	}
 	return nil
+}
+
+// excerpt : début d'une réponse, sur une ligne, pour le journal.
+func excerpt(data []byte) string {
+	text := strings.Join(strings.Fields(string(data)), " ")
+	if runes := []rune(text); len(runes) > 200 {
+		return string(runes[:200]) + "…"
+	}
+	return text
 }

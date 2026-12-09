@@ -84,7 +84,7 @@ services:
   # New Server », hôte = adresse de l'autre Pi dans le réseau de sa maison
   # (dans AllowedIPs), port 5432, et l'utilisateur de la base.
   pgadmin:
-    image: dpage/pgadmin4:9
+    image: dpage/pgadmin4:9.19.0
     restart: unless-stopped
     network_mode: service:vpn
     depends_on:

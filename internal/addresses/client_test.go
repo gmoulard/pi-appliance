@@ -207,3 +207,45 @@ func TestClientFailover(t *testing.T) {
 		t.Fatalf("refus : %d tours essayées", got)
 	}
 }
+
+func TestClientFailoverOnUnavailableTower(t *testing.T) {
+	unavailable := `{"error":"l'adresse ne peut pas être écrite pour l'instant, réessayez plus tard"}`
+	var mu sync.Mutex
+	var hosts []string
+	status := map[string]int{"tour1.example": http.StatusServiceUnavailable, "tour2.example": http.StatusOK}
+	doer := doerFunc(func(r *http.Request) (*http.Response, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		hosts = append(hosts, r.URL.Host)
+		switch status[r.URL.Host] {
+		case http.StatusServiceUnavailable:
+			return &http.Response{StatusCode: http.StatusServiceUnavailable, Body: io.NopCloser(strings.NewReader(unavailable))}, nil
+		case http.StatusBadGateway:
+			return &http.Response{StatusCode: http.StatusBadGateway, Body: io.NopCloser(strings.NewReader("<!doctype html><p>Service indisponible</p>"))}, nil
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"name":"maison","available":true}`))}, nil
+	})
+	var logged []string
+	client := &Client{URLs: []string{"https://tour1.example", "https://tour2.example"}, HTTP: doer, Logf: func(format string, args ...any) {
+		logged = append(logged, format)
+	}}
+	if _, err := client.Check(context.Background(), "maison"); err != nil {
+		t.Fatalf("tour indisponible, l'autre répond : %v", err)
+	}
+	if got := strings.Join(hosts, ","); got != "tour1.example,tour2.example" {
+		t.Fatalf("tours essayées : %s", got)
+	}
+	if len(logged) != 1 {
+		t.Fatalf("journal : %v", logged)
+	}
+	mu.Lock()
+	status = map[string]int{"tour1.example": http.StatusBadGateway, "tour2.example": http.StatusServiceUnavailable}
+	mu.Unlock()
+	_, err := client.Check(context.Background(), "maison")
+	if err == nil || !strings.Contains(err.Error(), "ne peut pas être écrite") {
+		t.Fatalf("aucune tour disponible : %v", err)
+	}
+	if len(logged) != 3 {
+		t.Fatalf("réponse HTML non journalisée : %v", logged)
+	}
+}

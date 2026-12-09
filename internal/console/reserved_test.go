@@ -110,8 +110,8 @@ func TestReservedAppFixedHostname(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Routeur ouvert, Remote-* effacés ; détail d'un Pi (/pi/) réservé aux comptes connectés.
-	if want := "    pi-pi-manager-subdomain:\n      entryPoints: [websecure]\n      rule: \"Host(`pi-manager.pi-appliance.com`)\"\n      priority: 10\n      middlewares: [pi-appliance-errors@file, pi-appliance-tower@file]\n      service: pi-pi-manager@docker\n      tls:\n        certResolver: letsencrypt\n" +
+	// Routeur ouvert, Remote-* effacés, sans page d'erreur (503 en JSON gardé) ; détail d'un Pi (/pi/) réservé aux comptes connectés.
+	if want := "    pi-pi-manager-subdomain:\n      entryPoints: [websecure]\n      rule: \"Host(`pi-manager.pi-appliance.com`)\"\n      priority: 10\n      middlewares: [pi-appliance-tower@file]\n      service: pi-pi-manager@docker\n      tls:\n        certResolver: letsencrypt\n" +
 		"    pi-pi-manager-subdomain-private:\n      entryPoints: [websecure]\n      rule: \"Host(`pi-manager.pi-appliance.com`) && PathPrefix(`/pi/`)\"\n      priority: 100\n      middlewares: [pi-appliance-errors@file, pi-appliance-auth@file]\n      service: pi-pi-manager@docker\n      tls:\n        certResolver: letsencrypt\n"; !strings.Contains(string(data), want) {
 		t.Fatalf("services-internet.yml :\n%s", data)
 	}

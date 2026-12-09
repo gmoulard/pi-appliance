@@ -125,5 +125,9 @@ func InstanceKeepsPath(instance Instance) bool {
 // d'erreur, puis niveau d'accès), les mêmes sous l'adresse internet du Pi
 // que sur son routeur Docker.
 func RouterMiddlewares(app, access string) []string {
-	return strings.Split(routerMiddlewares(app, access), ",")
+	middlewares := routerMiddlewares(app, access)
+	if middlewares == "" {
+		return nil
+	}
+	return strings.Split(middlewares, ",")
 }

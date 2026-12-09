@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/gmoulard/pi-appliance/marketplace"
 )
@@ -72,16 +73,19 @@ const (
 )
 
 // routerMiddlewares : middlewares du routeur Traefik d'un service, la page
-// d'erreur puis celui de son niveau d'accès.
+// d'erreur puis celui de son niveau d'accès ; vide : aucun.
 func routerMiddlewares(app, access string) string {
-	first := errorsMiddleware
+	var chain []string
+	// NE PAS mettre la page d'erreur devant la tour de contrôle : elle remplace son refus 503 en JSON par du HTML, que les consoles prennent pour une tour muette.
 	if app == TowerApp {
-		first += "," + towerMiddleware
+		chain = append(chain, towerMiddleware)
+	} else {
+		chain = append(chain, errorsMiddleware)
 	}
 	if middleware := accessMiddleware(app, access); middleware != "" {
-		return first + "," + middleware
+		chain = append(chain, middleware)
 	}
-	return first
+	return strings.Join(chain, ",")
 }
 
 // TowerApp : la tour de contrôle pi-appliance. Ses pages TowerPrivatePath
@@ -97,6 +101,15 @@ const (
 // pi-appliance-auth, et la tour refuserait tout le monde.
 func TowerPrivateMiddlewares() []string {
 	return []string{errorsMiddleware, authMiddleware}
+}
+
+// setMiddlewares écrit l'étiquette des middlewares du routeur, retirée quand il n'y en a aucun.
+func setMiddlewares(labels map[string]any, router, middlewares string) {
+	if middlewares == "" {
+		delete(labels, router+".middlewares")
+		return
+	}
+	labels[router+".middlewares"] = middlewares
 }
 
 // ValidAccess dit si un niveau d'accès peut être choisi par l'administrateur
@@ -232,7 +245,7 @@ func withAccess(override []byte, name, app, access string) ([]byte, error) {
 			continue
 		}
 		found = true
-		labels[router+".middlewares"] = routerMiddlewares(app, access)
+		setMiddlewares(labels, router, routerMiddlewares(app, access))
 		if app == EtherpadApp {
 			service["environment"] = etherpadEnvironment(access)
 		}

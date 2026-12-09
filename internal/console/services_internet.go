@@ -236,7 +236,9 @@ func writeSubdomain(routers *strings.Builder, name string, publication servicePu
 	routers.WriteString("      entryPoints: [websecure]\n")
 	fmt.Fprintf(routers, "      rule: \"Host(`%s`)\"\n", publication.Subdomain)
 	routers.WriteString("      priority: 10\n")
-	fmt.Fprintf(routers, "      middlewares: [%s]\n", strings.Join(services.RouterMiddlewares(publication.App, publication.Access), ", "))
+	if middlewares := services.RouterMiddlewares(publication.App, publication.Access); len(middlewares) > 0 {
+		fmt.Fprintf(routers, "      middlewares: [%s]\n", strings.Join(middlewares, ", "))
+	}
 	fmt.Fprintf(routers, "      service: pi-%s@docker\n", name)
 	routers.WriteString("      tls:\n        certResolver: letsencrypt\n")
 	if publication.App != services.TowerApp {
