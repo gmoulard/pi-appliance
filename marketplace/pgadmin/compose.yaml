@@ -21,10 +21,8 @@ x-pi-appliance:
   # Pi donne à l'ajout d'un appareil au « VPN WireGuard » (fiche du service,
   # « Appareils »), montrée une seule fois.
   parameters:
-    - name: PGADMIN_EMAIL
-      label: Adresse e-mail de connexion à pgAdmin
     - name: PGADMIN_MOT_DE_PASSE
-      label: Mot de passe de pgAdmin
+      label: Mot de passe de pgAdmin (adresse e-mail admin@pi-appliance.local)
       generate: true
     - name: VPN_ADRESSE
       label: "VPN : Address de [Interface] (par exemple 10.13.13.2/32)"
@@ -90,8 +88,12 @@ services:
     depends_on:
       - vpn
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      # Identifiant fixe, comme n8n et RaspiSMS : la console le montre avec
+      # le mot de passe et sait changer celui-ci. pgAdmin refuse une adresse
+      # en .local sans ALLOW_SPECIAL_EMAIL_DOMAINS.
+      PGADMIN_DEFAULT_EMAIL: admin@pi-appliance.local
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_MOT_DE_PASSE}
+      PGADMIN_CONFIG_ALLOW_SPECIAL_EMAIL_DOMAINS: '["local"]'
       PGADMIN_LISTEN_ADDRESS: 0.0.0.0
       PGADMIN_LISTEN_PORT: "5050"
       PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: "False"

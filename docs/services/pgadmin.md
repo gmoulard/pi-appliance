@@ -13,7 +13,7 @@ title: pgAdmin
 | Place sur le disque | 512 Mo |
 | Nom proposé à l'installation | `pgadmin` |
 | Qui peut l'ouvrir, par défaut | « La maison seulement, sans compte » (et le VPN) |
-| Compte | son propre compte : l'adresse e-mail choisie à l'installation et un mot de passe créé par la console |
+| Compte | son propre compte : l'adresse e-mail `admin@pi-appliance.local` et un mot de passe créé par la console, que la console sait changer |
 
 ## Ce que c'est
 
@@ -43,12 +43,11 @@ Sur le Pi où se trouve la base :
    | VPN : Endpoint de [Peer] | `Endpoint` de la partie `[Peer]` |
    | VPN : AllowedIPs de [Peer] | `AllowedIPs` de la partie `[Peer]` |
 
-   et votre adresse e-mail, qui sert d'identifiant dans pgAdmin.
 5. Touchez **Installer**. La console choisit elle-même au hasard le « Mot de passe de pgAdmin » ; vous le retrouvez dans **Réglages avancés**, partie **Compte de l'application**.
 
 ## Utiliser
 
-1. Ouvrez pgAdmin depuis sa fiche et connectez-vous avec votre adresse e-mail et son mot de passe.
+1. Ouvrez pgAdmin depuis sa fiche et connectez-vous avec l'adresse e-mail `admin@pi-appliance.local` et son mot de passe.
 2. Touchez **Add New Server** : nom au choix ; onglet **Connection** : hôte = adresse du Pi de la base dans le réseau de sa maison (par exemple `192.168.1.20`, comprise dans « AllowedIPs »), port `5432`, base, utilisateur et mot de passe de la base.
 
 ## Administrer

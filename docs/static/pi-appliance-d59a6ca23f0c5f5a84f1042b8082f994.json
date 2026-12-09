@@ -729,6 +729,73 @@
         }
       ],
       "compose": "x-pi-appliance:\n  name: n8n\n  description: Automatiser des tâches entre vos services et sites (recevoir un message, ranger un fichier, prévenir par e-mail…) en reliant des blocs dans un éditeur visuel, en anglais. Licence « Sustainable Use License » de n8n, gratuite pour un usage personnel ou interne, mais pas une licence libre.\n  icon: M3 9h5v6H3zM16 4h5v6h-5zM16 14h5v6h-5zM8 12h4M12 7v10M12 7h4M12 17h4\n  category: Automatisation\n  license: Sustainable Use License\n  subdomain: n8n\n  service: n8n\n  port: 5678\n  memory_mb: 1024\n  disk_mb: 3072\n  login: application\n  access: users\n  parameters:\n    - name: N8N_ADMIN_PASSWORD\n      label: Mot de passe du propriétaire de n8n (adresse e-mail admin@pi-appliance.local)\n      generate: true\n    - name: N8N_ENCRYPTION_KEY\n      generate: true\n\nservices:\n  n8n:\n    image: n8nio/n8n:2.48.7\n    restart: unless-stopped\n    # Compte propriétaire créé au premier démarrage, et remis au mot de passe\n    # tiré au hasard à chaque démarrage (N8N_INSTANCE_OWNER_MANAGED_BY_ENV) :\n    # sinon le premier visiteur de n8n choisirait le compte propriétaire. n8n\n    # attend une empreinte bcrypt : elle est calculée ici, avec la\n    # bibliothèque bcryptjs livrée dans l'image, puis le mot de passe en clair\n    # est retiré de l'environnement de n8n.\n    entrypoint:\n      - tini\n      - --\n      - sh\n      - -c\n      - \u003e-\n        N8N_INSTANCE_OWNER_PASSWORD_HASH=\"$$(node -e 'process.stdout.write(require(\"n8n/node_modules/bcryptjs\").hashSync(process.env.N8N_ADMIN_PASSWORD, 10))')\" \u0026\u0026\n        export N8N_INSTANCE_OWNER_PASSWORD_HASH \u0026\u0026\n        unset N8N_ADMIN_PASSWORD \u0026\u0026\n        exec /docker-entrypoint.sh\n    environment:\n      N8N_ADMIN_PASSWORD: ${N8N_ADMIN_PASSWORD}\n      N8N_INSTANCE_OWNER_MANAGED_BY_ENV: \"true\"\n      N8N_INSTANCE_OWNER_EMAIL: admin@pi-appliance.local\n      N8N_INSTANCE_OWNER_FIRST_NAME: Admin\n      N8N_INSTANCE_OWNER_LAST_NAME: pi-appliance\n      # Clé qui chiffre les identifiants rangés dans n8n (mots de passe des\n      # services reliés) : tirée au hasard sur le Pi, gardée dans le .env du\n      # service et réutilisée à chaque mise à jour.\n      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}\n      # Adresse du service (PI_HOST, réécrite par la console quand le nom du\n      # Pi change) : liens de l'éditeur et adresses des webhooks.\n      N8N_HOST: ${PI_HOST}\n      N8N_PORT: \"5678\"\n      # Écoute en IPv4 : Traefik joint le service par le réseau Docker, et\n      # l'adresse par défaut (« :: », IPv6) manque sur certains systèmes.\n      N8N_LISTEN_ADDRESS: 0.0.0.0\n      N8N_PROTOCOL: https\n      N8N_EDITOR_BASE_URL: https://${PI_HOST}/\n      WEBHOOK_URL: https://${PI_HOST}/\n      # Derrière Traefik, en HTTPS : cookie de connexion « Secure ».\n      N8N_PROXY_HOPS: \"1\"\n      N8N_SECURE_COOKIE: \"true\"\n      GENERIC_TIMEZONE: Europe/Paris\n      TZ: Europe/Paris\n      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: \"true\"\n      # Statistiques d'usage envoyées à n8n, questionnaire et bandeaux\n      # coupés ; les mises à jour passent par la console.\n      N8N_DIAGNOSTICS_ENABLED: \"false\"\n      N8N_PERSONALIZATION_ENABLED: \"false\"\n      N8N_VERSION_NOTIFICATIONS_ENABLED: \"false\"\n      N8N_HIRING_BANNER_ENABLED: \"false\"\n    # Base SQLite, clés et réglages de n8n.\n    volumes:\n      - data:/home/node/.n8n\n\nvolumes:\n  data:\n"
+    },
+    {
+      "id": "pgadmin",
+      "name": "pgAdmin",
+      "description": "Consultez et modifiez depuis votre navigateur une base PostgreSQL installée sur un autre Pi, jointe par le VPN WireGuard de ce Pi-là.",
+      "icon": "M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3zM4 6v12c0 1.66 3.58 3 8 3M20 6v5M15 16h6M18 13l3 3-3 3",
+      "category": "Données",
+      "tags": [
+        "donnees"
+      ],
+      "status": "beta",
+      "license": "PostgreSQL",
+      "subdomain": "pgadmin",
+      "memory_mb": 384,
+      "disk_mb": 512,
+      "login": "application",
+      "access": "home",
+      "parameters": [
+        {
+          "name": "PGADMIN_MOT_DE_PASSE",
+          "label": "Mot de passe de pgAdmin (adresse e-mail admin@pi-appliance.local)",
+          "generate": true
+        },
+        {
+          "name": "VPN_ADRESSE",
+          "label": "VPN : Address de [Interface] (par exemple 10.13.13.2/32)",
+          "generate": false
+        },
+        {
+          "name": "VPN_CLE_PRIVEE",
+          "label": "VPN : PrivateKey de [Interface]",
+          "generate": false
+        },
+        {
+          "name": "VPN_CLE_PUBLIQUE",
+          "label": "VPN : PublicKey de [Peer]",
+          "generate": false
+        },
+        {
+          "name": "VPN_CLE_PARTAGEE",
+          "label": "VPN : PresharedKey de [Peer]",
+          "generate": false
+        },
+        {
+          "name": "VPN_POINT_ACCES",
+          "label": "VPN : Endpoint de [Peer] (adresse:51820)",
+          "generate": false
+        },
+        {
+          "name": "VPN_RESEAUX",
+          "label": "VPN : AllowedIPs de [Peer] (réseaux joints par le VPN)",
+          "generate": false
+        }
+      ],
+      "site_files": false,
+      "web": true,
+      "images": [
+        {
+          "name": "wireguard",
+          "version": "1.0.20260223"
+        },
+        {
+          "name": "pgadmin4",
+          "version": "9.19.0"
+        }
+      ],
+      "compose": "x-pi-appliance:\n  name: pgAdmin\n  description: Consultez et modifiez depuis votre navigateur une base PostgreSQL installée sur un autre Pi, jointe par le VPN WireGuard de ce Pi-là.\n  icon: M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3zM4 6v12c0 1.66 3.58 3 8 3M20 6v5M15 16h6M18 13l3 3-3 3\n  category: Données\n  license: PostgreSQL\n  subdomain: pgadmin\n  # Traefik publie le conteneur « vpn » : pgAdmin partage son réseau\n  # (network_mode: service:vpn), il écoute donc sur le port 5050 de « vpn ».\n  service: vpn\n  port: 5050\n  memory_mb: 384\n  disk_mb: 512\n  login: application\n  # Maison seulement, comme Adminer (PostgreSQL) : pgAdmin donne la main sur\n  # les bases qu'il joint.\n  access: home\n  # VPN : les valeurs de la configuration d'appareil que la console de l'autre\n  # Pi donne à l'ajout d'un appareil au « VPN WireGuard » (fiche du service,\n  # « Appareils »), montrée une seule fois.\n  parameters:\n    - name: PGADMIN_MOT_DE_PASSE\n      label: Mot de passe de pgAdmin (adresse e-mail admin@pi-appliance.local)\n      generate: true\n    - name: VPN_ADRESSE\n      label: \"VPN : Address de [Interface] (par exemple 10.13.13.2/32)\"\n    - name: VPN_CLE_PRIVEE\n      label: \"VPN : PrivateKey de [Interface]\"\n    - name: VPN_CLE_PUBLIQUE\n      label: \"VPN : PublicKey de [Peer]\"\n    - name: VPN_CLE_PARTAGEE\n      label: \"VPN : PresharedKey de [Peer]\"\n    - name: VPN_POINT_ACCES\n      label: \"VPN : Endpoint de [Peer] (adresse:51820)\"\n    - name: VPN_RESEAUX\n      label: \"VPN : AllowedIPs de [Peer] (réseaux joints par le VPN)\"\n\nservices:\n  # Client WireGuard, même image que le service « VPN WireGuard » : écrit\n  # wg0.conf d'après les paramètres, puis lance l'image (/init), qui démarre\n  # les fichiers de /config/wg_confs. Seuls les réseaux de AllowedIPs passent\n  # par le VPN ; le reste (Traefik, internet) garde le réseau Docker.\n  vpn:\n    image: linuxserver/wireguard:1.0.20260223\n    restart: unless-stopped\n    cap_add:\n      - NET_ADMIN\n    sysctls:\n      - net.ipv4.conf.all.src_valid_mark=1\n    environment:\n      TZ: Etc/UTC\n      VPN_ADRESSE: ${VPN_ADRESSE}\n      VPN_CLE_PRIVEE: ${VPN_CLE_PRIVEE}\n      VPN_CLE_PUBLIQUE: ${VPN_CLE_PUBLIQUE}\n      VPN_CLE_PARTAGEE: ${VPN_CLE_PARTAGEE}\n      VPN_POINT_ACCES: ${VPN_POINT_ACCES}\n      VPN_RESEAUX: ${VPN_RESEAUX}\n    entrypoint:\n      - /bin/sh\n      - -c\n      - |\n        mkdir -p /config/wg_confs\n        umask 077\n        cat \u003e /config/wg_confs/wg0.conf \u003c\u003cFIN\n        [Interface]\n        PrivateKey = $$VPN_CLE_PRIVEE\n        Address = $$VPN_ADRESSE\n\n        [Peer]\n        PublicKey = $$VPN_CLE_PUBLIQUE\n        PresharedKey = $$VPN_CLE_PARTAGEE\n        Endpoint = $$VPN_POINT_ACCES\n        AllowedIPs = $$VPN_RESEAUX\n        PersistentKeepalive = 25\n        FIN\n        exec /init\n\n  # Image officielle de pgAdmin 4. Écoute en IPv4 sur 5050 (comme Adminer, la\n  # page échoue sur [::] quand IPv6 est coupé). Pour joindre la base : « Add\n  # New Server », hôte = adresse de l'autre Pi dans le réseau de sa maison\n  # (dans AllowedIPs), port 5432, et l'utilisateur de la base.\n  pgadmin:\n    image: dpage/pgadmin4:9.19.0\n    restart: unless-stopped\n    network_mode: service:vpn\n    depends_on:\n      - vpn\n    environment:\n      # Identifiant fixe, comme n8n et RaspiSMS : la console le montre avec\n      # le mot de passe et sait changer celui-ci. pgAdmin refuse une adresse\n      # en .local sans ALLOW_SPECIAL_EMAIL_DOMAINS.\n      PGADMIN_DEFAULT_EMAIL: admin@pi-appliance.local\n      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_MOT_DE_PASSE}\n      PGADMIN_CONFIG_ALLOW_SPECIAL_EMAIL_DOMAINS: '[\"local\"]'\n      PGADMIN_LISTEN_ADDRESS: 0.0.0.0\n      PGADMIN_LISTEN_PORT: \"5050\"\n      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: \"False\"\n    volumes:\n      - data:/var/lib/pgadmin\n\nvolumes:\n  data:\n"
     }
   ],
   "planned": [],

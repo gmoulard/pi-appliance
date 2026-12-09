@@ -93,6 +93,7 @@ var passwordChanges = map[string]passwordChange{
 	"MOTIONEYE_VIEW_PASSWORD":  {exec: []string{"motioneye", "python3", "-c", motioneyePassword, "set_normal_password", "MOTIONEYE_VIEW_PASSWORD"}, restart: "motioneye"},
 	"PORTAINER_ADMIN_PASSWORD": {portainer: true},
 	"RASPISMS_ADMIN_PASSWORD":  {exec: []string{"app", "php", "-r", raspismsPassword}},
+	"PGADMIN_MOT_DE_PASSE":     {exec: []string{"pgadmin", "sh", "-c", `exec /venv/bin/python3 /pgadmin4/setup.py update-user "$PGADMIN_DEFAULT_EMAIL" --password "$PGADMIN_DEFAULT_PASSWORD"`}},
 }
 
 // ErrPasswordKept : le nouveau mot de passe n'a pas pu être pris, l'ancien est remis.
