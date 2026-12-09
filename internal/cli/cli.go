@@ -130,6 +130,8 @@ var aliases = map[string]string{
 	"mettre-a-jour": "update", "mettre-à-jour": "update", "upgrade": "update",
 	"email": "mail", "e-mail": "mail", "courriel": "mail",
 	"docker-compose": "compose", "compose-libre": "compose", "marketplace": "catalogue",
+	"access": "acces", "accès": "acces", "subpath": "chemin", "sous-chemin": "chemin",
+	"advanced": "reglages", "réglages": "reglages", "settings": "reglages",
 }
 
 // usageError : mauvaise utilisation ; l'aide de la commande suit le message.
@@ -179,6 +181,9 @@ func Run(args []string, env Env) int {
 		"services":     list,
 		"installer":    install,
 		"compose":      compose,
+		"acces":        access,
+		"chemin":       subPath,
+		"reglages":     advanced,
 		"desinstaller": uninstall,
 		"demarrer":     func(env Env, args []string) error { return control(env, args, "start") },
 		"arreter":      func(env Env, args []string) error { return control(env, args, "stop") },
@@ -241,6 +246,17 @@ const help = `pia : ligne de commande du Pi (la console reste le moyen le plus s
   pia desinstaller <service> [--effacer-donnees] [--oui]
                                   données gardées sauf --effacer-donnees
   pia demarrer|arreter|redemarrer <service>
+  pia acces <service> <niveau>    qui peut l'ouvrir (mêmes niveaux que pia installer)
+  pia chemin <service> on|off     Docker Compose libre qui marche sous le chemin
+                                  /<service>/ : le publier sur internet ainsi
+  pia reglages <service>          réglages avancés : variables, ports, volumes
+  pia reglages <service> [--conteneur NOM] [--var NOM=valeur]...
+                  [--port PI:CONTENEUR[/udp]]... [--volume SOURCE:CIBLE[:ro]]...
+                  [--retirer-var NOM]... [--retirer-port PI[/udp]]...
+                  [--retirer-volume CIBLE]... [--confirmer]
+                                  ajoute ou remplace ce qui est donné, garde le reste ;
+                                  le service redémarre (anciens réglages remis s'il
+                                  ne démarre plus)
 
   pia update [--oui]              installer la dernière version de pi-appliance
   pia update list                 versions publiées, celle du Pi signalée
@@ -507,8 +523,12 @@ type service struct {
 	Address string `json:"address"`
 	Access  string `json:"access"`
 	NoWeb   bool   `json:"no_web_page"`
-	Update  bool   `json:"update_available"`
-	Status  struct {
+	SubPath bool   `json:"sub_path"`
+	// InternetAddress : adresse depuis internet ; vide, InternetReason dit pourquoi.
+	InternetAddress string `json:"internet_address"`
+	InternetReason  string `json:"internet_reason"`
+	Update          bool   `json:"update_available"`
+	Status          struct {
 		Color   string `json:"color"`
 		Message string `json:"message"`
 	} `json:"status"`

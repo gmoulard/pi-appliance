@@ -480,7 +480,7 @@ func runInstall(ctx context.Context, env Env, name string, confirmed bool, send 
 		<-stopped
 		var failure apiError
 		if !confirmed && errors.As(err, &failure) && failure.status == http.StatusConflict {
-			ok, riskErr := askRisks(env, failure)
+			ok, riskErr := askRisks(env, failure, "Installer quand même ?", "Rien n'a été installé.")
 			if riskErr != nil {
 				return result, riskErr
 			}
@@ -505,7 +505,8 @@ type risk struct {
 
 // askRisks : vrai si la personne accepte ; une erreur s'il n'y a rien à
 // confirmer (la réponse 409 est alors l'erreur) ou si elle refuse.
-func askRisks(env Env, failure apiError) (bool, error) {
+// question : « Installer quand même ? » ; refused : « Rien n'a été installé. ».
+func askRisks(env Env, failure apiError, question, refused string) (bool, error) {
 	var reply struct {
 		Risks []risk `json:"risks"`
 	}
@@ -532,8 +533,8 @@ func askRisks(env Env, failure apiError) (bool, error) {
 	if len(other) > 0 {
 		fmt.Fprintf(env.Out, "Attention, ces options donnent la main sur tout le Pi :\n  - %s\nUn service mal intentionné ou mal écrit pourrait alors abîmer le Pi ou lire toutes vos données.\n", strings.Join(other, "\n  - "))
 	}
-	if !confirm(env, "Installer quand même ?") {
-		return false, errors.New("Rien n'a été installé. Pour accepter sans question : --confirmer (ou -force).")
+	if !confirm(env, question) {
+		return false, errors.New(refused + " Pour accepter sans question : --confirmer (ou -force).")
 	}
 	return true, nil
 }

@@ -218,6 +218,7 @@ Des exemples à adapter se trouvent dans la bibliothèque de [Websoft9](https://
 - Les images doivent être prêtes à télécharger : un fichier qui construit sa propre image (`build`) est refusé.
 - Il s'installe et se désinstalle comme les autres services (mêmes niveaux d'accès, même question sur les données, mêmes sauvegardes). Pour le changer, modifiez le fichier et réinstallez-le : il n'a pas de mise à jour depuis la marketplace.
 - Sur internet, il ne s'ouvre à `https://<adresse du Pi>/<nom>/` que si vous cochez sur sa fiche **Ce service marche sous le chemin /<nom>/**, et seulement si l'application elle-même est réglée pour ce chemin (voir [Ouvrir ses services depuis internet](#services-sur-internet)).
+  Par la [ligne de commande](#ligne-de-commande), par exemple pour pgAdmin installé sous le nom `pgadmin` : `pia reglages pgadmin --var SCRIPT_NAME=/pgadmin` (la variable qui fait marcher pgAdmin sous ce chemin, dans ses réglages avancés), `pia chemin pgadmin on` (la case), puis `pia acces pgadmin users` (sur internet, avec un compte) ; la commande donne ensuite l'adresse du service depuis internet.
 - Si l'application ne démarre pas ou s'arrête, son adresse affiche « Service indisponible » : regardez alors son état dans « Mes services ».
 
 ## Ouvrir les ports de la box {#ouvrir-les-ports}
@@ -297,6 +298,12 @@ pia compose compose.yaml --nom site  # Docker Compose libre (fichier, adresse we
 pia services                         # services installés
 pia redemarrer cloud                 # demarrer, arreter, redemarrer
 pia desinstaller cloud               # données gardées ; --effacer-donnees pour les effacer
+pia acces cloud users-2fa            # qui peut l'ouvrir : home-2fa, home-users, home, users-2fa, users, public
+pia chemin site on                   # Docker Compose libre qui marche sous /site/ : le publier sur internet ainsi
+pia reglages site                    # réglages avancés : conteneur, variables, ports, volumes
+pia reglages site --var TZ=Europe/Paris --port 8443:443 --volume photos:/photos
+                                     # ajoute ou remplace ce qui est donné, garde le reste
+                                     # (--conteneur, --retirer-var, --retirer-port, --retirer-volume)
 pia user list                        # comptes de la console
 pia user show paul                   # détail, téléphones appairés, liens de partage
 pia user add paul paul@exemple.fr    # nouveau compte : un lien pour choisir son mot de passe

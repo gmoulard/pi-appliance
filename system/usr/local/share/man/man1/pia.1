@@ -220,6 +220,68 @@ après une question.
 .TQ
 .BI "pia redemarrer " service
 Démarre, arrête ou redémarre le service.
+.TP
+.BI "pia acces " "service niveau"
+« Qui peut l'ouvrir » : mêmes niveaux que
+.B pia installer \-\-acces
+.RB ( home\-2fa ,
+.BR home\-users ,
+.BR home ,
+.BR users\-2fa ,
+.BR users ,
+.BR public ).
+Le service redémarre ; la commande dit ensuite son adresse depuis internet, ou
+pourquoi il ne s'y ouvre pas.
+.TP
+.BI "pia chemin " service " on\fR|\fBoff"
+Docker Compose libre seulement : coche (ou décoche) « Ce service marche sous le
+chemin /\fIservice\fR/ ». Coché, il est publié sur internet sous ce chemin de
+l'adresse du Pi, chemin gardé ; l'application doit savoir marcher sous ce
+chemin (pour pgAdmin : variable
+.B SCRIPT_NAME=/pgadmin
+avec
+.BR "pia reglages" ).
+.TP
+.BI "pia reglages " service
+Réglages avancés du service : conteneur concerné, variables, ports ouverts
+directement sur le Pi et volumes.
+.TP
+.BI "pia reglages " service " \fR[\fB\-\-conteneur \fINOM\fR] [\fB\-\-var \fINOM\fB=\fIvaleur\fR]... [\fB\-\-port \fIPI\fB:\fICONTENEUR\fR[\fB/udp\fR]]... [\fB\-\-volume \fISOURCE\fB:\fICIBLE\fR[\fB:ro\fR]]... [\fB\-\-retirer\-var \fINOM\fR]... [\fB\-\-retirer\-port \fIPI\fR[\fB/udp\fR]]... [\fB\-\-retirer\-volume \fICIBLE\fR]... [\fB\-\-confirmer\fR]"
+Change les réglages avancés : la commande lit les réglages en place, ajoute ou
+remplace ce qui est donné (une variable du même nom, un port du Pi du même
+numéro et protocole, un volume vers le même dossier du conteneur), retire ce
+qui est demandé et garde tout le reste. Le service redémarre ; s'il ne démarre
+plus, la console remet les réglages d'avant.
+.RS
+.TP
+.BI \-\-conteneur " NOM"
+Conteneur auquel s'appliquent les réglages (tous les réglages passent à ce
+conteneur).
+.TP
+.BI \-\-var " NOM\fB=\fIvaleur"
+Variable d'environnement.
+.TP
+.BI \-\-port " PI\fB:\fICONTENEUR"
+Port du Pi ouvert directement vers le conteneur, sans Traefik
+.RB ( /udp
+pour l'UDP) ; 80, 443 et 8080 sont réservés.
+.TP
+.BI \-\-volume " SOURCE\fB:\fICIBLE"
+Nom de volume ou dossier du Pi (chemin absolu) monté dans le conteneur
+.RB ( :ro
+: lecture seule). Un dossier du Pi donne la main sur ses fichiers : la
+commande le dit et pose une question.
+.TP
+.BI \-\-retirer\-var " NOM"
+.TQ
+.BI \-\-retirer\-port " PI\fR[\fB/udp\fR]"
+.TQ
+.BI \-\-retirer\-volume " CIBLE"
+Retire une variable, un port ou le volume monté sur ce dossier du conteneur.
+.TP
+.B \-\-confirmer
+Accepte d'avance les options qui donnent la main sur tout le Pi.
+.RE
 .SH COMPTES
 .TP
 .B pia user list
@@ -321,6 +383,9 @@ pia catalogue \-\-statut valide
 pia catalogue nextcloud
 pia installer nextcloud \-\-nom cloud \-\-acces users
 pia compose https://github.com/moi/projet/blob/main/compose.yaml \-\-nom site
+pia reglages pgadmin \-\-var SCRIPT_NAME=/pgadmin
+pia chemin pgadmin on
+pia acces pgadmin users\-2fa
 pia \-force desinstaller cloud \-\-effacer\-donnees
 pia user add paul paul@exemple.fr
 pia mail regler \-\-serveur smtp.free.fr \-\-securite tls \-\-identifiant jean.dupont \-\-essai vous@exemple.fr
