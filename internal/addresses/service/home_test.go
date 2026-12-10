@@ -63,6 +63,36 @@ func TestHomeListsNames(t *testing.T) {
 	if strings.Contains(page, "90.1.1.") {
 		t.Fatalf("adresse IP montrée : %s", page)
 	}
+	if !strings.Contains(page, "<td>–</td><td>–</td><td>–</td><td>20/11/2026</td><td>20/11/2026 à 11:00</td><td>20/11/2026 à 11:00</td>") {
+		t.Fatalf("résumé avant l'état : %s", page)
+	}
+
+	// Résumé public après l'état envoyé : version, modèle, nombre de services ;
+	// ni adresse IP, ni noms des services, ni disques.
+	alice := f.appliance(t, "alice", "203.0.113.1", "90.1.1.1")
+	alice.Report = func() addresses.PiStatus {
+		return addresses.PiStatus{Version: "0.5.12", Model: "Raspberry Pi 4 Model B Rev 1.1",
+			Resources: system.Resources{Disk: &system.Gauge{TotalMB: 30000, FreeMB: 20480}},
+			Services:  []addresses.ServiceStatus{{Name: "nuage", App: "nextcloud"}, {Name: "blog", App: "wordpress"}}}
+	}
+	if err := alice.SendStatus(ctx); err != nil {
+		t.Fatal(err)
+	}
+	page = homeText(t, f)
+	if !strings.Contains(page, "<td>0.5.12</td><td>Raspberry Pi 4 Model B Rev 1.1</td><td>2</td>") || strings.Contains(page, "silencieux") {
+		t.Fatalf("résumé après l'état : %s", page)
+	}
+	for _, hidden := range []string{"90.1.1.", "nuage", "nextcloud", "Go libres"} {
+		if strings.Contains(page, hidden) {
+			t.Fatalf("« %s » montré sur la page publique : %s", hidden, page)
+		}
+	}
+
+	// Plus de 48 heures sans signe de vie : silencieux.
+	f.clock.add(49 * time.Hour)
+	if page := homeText(t, f); !strings.Contains(page, `class="error">20/11/2026 à 11:00 (silencieux)`) {
+		t.Fatalf("Pi silencieux : %s", page)
+	}
 }
 
 // piText : page de détail de name, avec le compte user (vide : sans compte).

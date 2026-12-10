@@ -33,16 +33,27 @@ const piPath = "/pi/"
 // RemoteUserHeader : compte connecté, posé par la vérification d'accès de la console.
 const RemoteUserHeader = "Remote-User"
 
+// silentAfter : au-delà, un Pi est dit « silencieux » sur la liste (il envoie
+// un signe de vie au moins une fois par jour, spécification 7.1).
+const silentAfter = 48 * time.Hour
+
 type homeRow struct {
 	Name     string
 	Hostname string
+	Version  string
+	Model    string
+	Services string
 	Reserved string
 	LastSeen string
+	Silent   bool
+	DynHost  string
 }
 
 const pageStyle = `<style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1d2733}
 main{max-width:48rem;margin:0 auto;padding:1.5rem}
+main.wide{max-width:72rem}
+.scroll{overflow-x:auto}
 h1{font-size:1.5rem;margin:0 0 .25rem}
 h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
 p{margin:.25rem 0 1rem;color:#4a5868}
@@ -52,6 +63,7 @@ th{background:#eef2f6;font-weight:600}
 tr:last-child td{border-bottom:0}
 a{color:#1565c0}
 .error{color:#b71c1c}
+.small{display:block;font-size:.85rem;color:#4a5868}
 </style>`
 
 // NE PAS afficher l'adresse IP ni la clé : la page est ouverte à tout le monde.
@@ -64,15 +76,16 @@ var homePage = template.Must(template.New("home").Parse(`<!DOCTYPE html>
 ` + pageStyle + `
 </head>
 <body>
-<main>
+<main class="wide">
 <h1>Tour de contrôle pi-appliance</h1>
 {{if .Rows}}<p>{{len .Rows}} Pi enregistré{{if gt (len .Rows) 1}}s{{end}}. Le détail d'un Pi demande de se connecter à la console du Pi de la tour.</p>
-<table>
-<thead><tr><th>Nom du Pi</th><th>Adresse</th><th>Enregistré le</th><th>Dernier signe de vie</th></tr></thead>
+<div class="scroll"><table>
+<thead><tr><th>Nom du Pi</th><th>Version</th><th>Modèle</th><th>Services</th><th>Enregistré le</th><th>Dernier signe de vie</th><th>Adresse mise à jour chez OVH</th></tr></thead>
 <tbody>
-{{range .Rows}}<tr><td><a href="/pi/{{.Name}}">{{.Name}}</a></td><td><a href="https://{{.Hostname}}/">{{.Hostname}}</a></td><td>{{.Reserved}}</td><td>{{.LastSeen}}</td></tr>
+{{range .Rows}}<tr><td><a href="/pi/{{.Name}}">{{.Name}}</a><a class="small" href="https://{{.Hostname}}/">{{.Hostname}}</a></td><td>{{.Version}}</td><td>{{.Model}}</td><td>{{.Services}}</td><td>{{.Reserved}}</td><td{{if .Silent}} class="error"{{end}}>{{.LastSeen}}{{if .Silent}} (silencieux){{end}}</td><td>{{.DynHost}}</td></tr>
 {{end}}</tbody>
-</table>
+</table></div>
+<p>Version, modèle et services : envoyés par chaque Pi à partir de pi-appliance 0.5.12.</p>
 {{else}}<p>Aucun Pi enregistré pour l'instant.</p>
 {{end}}</main>
 </body>
@@ -80,16 +93,31 @@ var homePage = template.Must(template.New("home").Parse(`<!DOCTYPE html>
 `))
 
 func (s *Service) home(w http.ResponseWriter, _ *http.Request) {
+	now := s.now()
 	s.mu.Lock()
 	rows := make([]homeRow, 0, len(s.data.Names))
 	for name, e := range s.data.Names {
-		rows = append(rows, homeRow{Name: name, Hostname: addresses.Hostname(name), Reserved: frenchDate(e.Reserved), LastSeen: frenchDate(e.LastSeen)})
+		rows = append(rows, summaryRow(name, e, now))
 	}
 	s.mu.Unlock()
 	sort.Slice(rows, func(i, j int) bool { return rows[i].Name < rows[j].Name })
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	homePage.Execute(w, struct{ Rows []homeRow }{rows})
+}
+
+// summaryRow : ligne de la liste publique. NE PAS y mettre l'adresse IP, la
+// liste des services ni les disques : réservés au détail (TODO-3.25, 3.27).
+func summaryRow(name string, e *entry, now time.Time) homeRow {
+	row := homeRow{Name: name, Hostname: addresses.Hostname(name), Version: "–", Model: "–", Services: "–",
+		Reserved: frenchDate(e.Reserved), LastSeen: frenchTime(e.LastSeen), Silent: now.Sub(e.LastSeen) > silentAfter,
+		DynHost: orUnknown(frenchTime(e.DNSUpdated))}
+	if e.Status != nil {
+		row.Version = orUnknown(e.Status.Version)
+		row.Model = orUnknown(e.Status.Model)
+		row.Services = fmt.Sprint(len(e.Status.Services))
+	}
+	return row
 }
 
 type detailRow struct {

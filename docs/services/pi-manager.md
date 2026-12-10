@@ -48,7 +48,7 @@ Chez OVH, le nom `pi-manager` mène à la box du premier Pi et `pi-manager2` à 
 
 Rien à faire de votre côté : dans la console, « Mon Pi », carte **Adresse sur internet**, choisissez un nom ; la tour de contrôle l'enregistre et le tient à jour, par l'un ou l'autre des deux Pi du projet.
 
-Sur le Pi du projet, **Ouvrir** la tour de contrôle (fiche du service dans « Mes services ») montre la liste des Pi déjà enregistrés : leur nom, avec un lien vers leur adresse, la date de leur enregistrement et celle de leur dernier signe de vie. Leur adresse IP n'y figure pas.
+Sur le Pi du projet, **Ouvrir** la tour de contrôle (fiche du service dans « Mes services ») montre la liste des Pi déjà enregistrés : leur nom, avec un lien vers leur adresse, leur version de pi-appliance, leur modèle, le nombre de services installés, la date de leur enregistrement, l'heure de leur dernier signe de vie (« silencieux » au-delà de 48 heures) et celle de la dernière mise à jour de leur adresse chez OVH. Leur adresse IP n'y figure pas ; le détail, en cliquant sur le nom, demande de se connecter.
 
 ## Questions fréquentes
 
