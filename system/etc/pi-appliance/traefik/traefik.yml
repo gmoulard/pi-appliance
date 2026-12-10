@@ -37,6 +37,8 @@ entryPoints:
           priority: 1
   websecure:
     address: ":443"
+    # NE PAS retirer : sans lui, Traefik répond lui-même à tous les défis TLS-ALPN et le Pi publié par ce Pi n'a jamais de certificat (spécification 7.4, TODO-3.26).
+    allowACMEByPass: true
     # NE PAS ajouter d'adresse publique : un visiteur d'internet se dirait de la maison (spécification 7.4).
     proxyProtocol:
       trustedIPs:
