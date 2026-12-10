@@ -183,7 +183,7 @@ func TestRootPage(t *testing.T) {
 		if response.Code != want {
 			t.Errorf("%s : code %d, %d attendu", host, response.Code, want)
 		}
-		if want == http.StatusFound && response.Header().Get("Location") != "/pi-appliance/" {
+		if want == http.StatusFound && response.Header().Get("Location") != "/pi-appliance/?vue=services" {
 			t.Errorf("%s : renvoi vers %q", host, response.Header().Get("Location"))
 		}
 		if want == http.StatusServiceUnavailable && !strings.Contains(response.Body.String(), "Service indisponible") {

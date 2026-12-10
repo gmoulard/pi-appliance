@@ -288,6 +288,8 @@ async function loadServices() {
   const { services, internet } = reply;
   // Console ouverte depuis internet : « Ouvrir » mène à l'adresse internet.
   const outside = Boolean(internet) || !homeAddress(window.location.hostname);
+  ownTableRows = services.filter((service) => !service.no_web_page)
+    .map((service) => [reply.pi || piName, service.name, service.address, service.internet_address || ""]);
   noServices.hidden = services.length > 0;
   showServicesSummary(services);
   serviceUpdates = services.filter((service) => service.update_available).length;
@@ -403,15 +405,56 @@ async function loadServices() {
 }
 
 const homePiServices = document.getElementById("homePiServices");
+const servicesTable = document.getElementById("servicesTable");
+// Lignes du tableau de « Mes services » (TODO-3.28) : Pi, service, adresse à
+// la maison, adresse sur internet ; celles de ce Pi d'abord, puis celles des
+// Pi qu'il publie.
+let ownTableRows = [];
+
+function addressCell(address) {
+  const cell = element("td");
+  if (!address) {
+    cell.textContent = "—";
+    return cell;
+  }
+  const link = element("a", address.replace(/^https:\/\//, "").replace(/\/$/, ""));
+  link.href = address;
+  link.target = "_blank";
+  link.rel = "noopener";
+  cell.append(link);
+  return cell;
+}
+
+function showServicesTable(rows) {
+  servicesTable.hidden = rows.length === 0;
+  if (servicesTable.hidden) return;
+  const table = element("table");
+  const head = element("tr");
+  head.append(...["Pi", t("Service"), t("À la maison"), t("Depuis internet")].map((text) => {
+    const cell = element("th", text);
+    cell.scope = "col";
+    return cell;
+  }));
+  table.append(element("caption", t("Toutes les adresses")), head);
+  table.append(...rows.map(([pi, name, home, internet]) => {
+    const row = element("tr");
+    row.append(element("td", pi), element("td", name), addressCell(home), addressCell(internet));
+    return row;
+  }));
+  servicesTable.replaceChildren(table);
+}
 
 async function loadHomePis() {
   let reply;
+  showServicesTable(ownTableRows);
   try {
     reply = await api("home-relay/services");
   } catch (error) {
     homePiServices.replaceChildren(element("p", t("La liste des services des autres Pi de la maison n'a pas pu être lue."), "warning"));
     return;
   }
+  showServicesTable([...ownTableRows, ...reply.pis.flatMap((pi) => pi.services
+    .map((service) => [pi.name, service.name, service.home || "", service.internet || ""]))]);
   homePiServices.replaceChildren(...reply.pis.map((pi) => {
     const box = element("div");
     box.append(element("h3", t("Services de {0}", pi.name)));
@@ -976,6 +1019,17 @@ const tileKinds = document.getElementById("tileKinds");
 const tileTags = document.getElementById("tileTags");
 const tileEmpty = document.getElementById("tileEmpty");
 const tileChoice = { kinds: new Set(), tags: new Set() };
+// ?vue=services : renvoi de la racine de l'adresse du Pi (pages.go, TODO-3.28),
+// retiré de l'adresse pour qu'un rechargement rouvre « Mon Pi ».
+let openOnServices = false;
+(function readStartView() {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has("vue")) return;
+  openOnServices = params.get("vue") === "services";
+  params.delete("vue");
+  const rest = params.toString();
+  window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
+})();
 
 (function readTileChoice() {
   try {
@@ -7117,9 +7171,12 @@ async function showConsole(account, wizard) {
   currentAccount = account;
   // À chaque ouverture, « Mon Pi » d'abord (TODO-5.25) pour un administrateur ;
   // un autre compte, qui n'a pas « Mon Pi » (seulement son compte), voit tout
-  // ce qu'il a.
+  // ce qu'il a. Arrivée par la racine de l'adresse du Pi (?vue=services,
+  // TODO-3.28) : « Mes services », pour tout compte, une fois.
   tileChoice.kinds.clear();
-  if (account.role === "admin") tileChoice.kinds.add("pi");
+  if (openOnServices) tileChoice.kinds.add("services");
+  else if (account.role === "admin") tileChoice.kinds.add("pi");
+  openOnServices = false;
   scheduleTiles();
   authSection.hidden = true;
   logoutButton.hidden = false;

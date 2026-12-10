@@ -1124,5 +1124,8 @@ piTranslations("tr", {
   "Mettez à jour {0} pour voir ses services ici.": "Hizmetlerini burada görmek için {0} cihazını güncelleyin.",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "{1} tarihinden beri {0} cihazından haber yok: liste değişmiş olabilir.",
   "Aucun service de {0} à ouvrir d'ici.": "{0} cihazında buradan açılacak hizmet yok.",
-  "Demande un compte sur {0}.": "{0} üzerinde bir hesap gerektirir."
+  "Demande un compte sur {0}.": "{0} üzerinde bir hesap gerektirir.",
+  "Toutes les adresses": "Tüm adresler",
+  "À la maison": "Evde",
+  "Depuis internet": "İnternetten"
 });

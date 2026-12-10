@@ -1124,5 +1124,8 @@ piTranslations("ar", {
   "Mettez à jour {0} pour voir ses services ici.": "حدّث {0} لرؤية خدماته هنا.",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "لا أخبار من {0} منذ {1}: ربما تغيّرت القائمة.",
   "Aucun service de {0} à ouvrir d'ici.": "لا توجد خدمة من {0} يمكن فتحها من هنا.",
-  "Demande un compte sur {0}.": "يتطلب حسابًا على {0}."
+  "Demande un compte sur {0}.": "يتطلب حسابًا على {0}.",
+  "Toutes les adresses": "كل العناوين",
+  "À la maison": "في المنزل",
+  "Depuis internet": "من الإنترنت"
 });

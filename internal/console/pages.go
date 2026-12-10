@@ -216,12 +216,15 @@ func (c *console) sharePage(w http.ResponseWriter, r *http.Request, status int, 
 func (c *console) errorPage(w http.ResponseWriter, r *http.Request) {
 	lang := pageLanguage(r)
 	code, _ := strconv.Atoi(r.PathValue("code"))
-	// Adresse nue (routeur pi-appliance-root) : la console, sauf sur l'adresse
-	// d'un service dont le routeur manque (conteneur arrêté ou qui redémarre en
-	// boucle) : la page « service indisponible », pas la connexion de la console.
+	// Adresse nue (routeur pi-appliance-root) : la console ouverte sur « Mes
+	// services » (TODO-3.28), sauf sur l'adresse d'un service dont le routeur
+	// manque (conteneur arrêté ou qui redémarre en boucle) : la page « service
+	// indisponible », pas la connexion de la console.
+	// NE PAS servir la liste ici même : le cookie de session de la console ne
+	// vaut que pour /pi-appliance, la racine ne sait pas qui est connecté.
 	if r.PathValue("code") == "racine" {
 		if c.Services == nil || c.serviceOf(r.Host, "/") == "" {
-			http.Redirect(w, r, BasePath+"/", http.StatusFound)
+			http.Redirect(w, r, BasePath+"/?vue=services", http.StatusFound)
 			return
 		}
 		code = http.StatusServiceUnavailable

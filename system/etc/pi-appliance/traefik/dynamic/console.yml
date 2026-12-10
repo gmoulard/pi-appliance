@@ -64,7 +64,7 @@ http:
       service: pi-appliance-console
       tls: {}
     # Adresse nue (https://pi-appliance.local/) : la console y renvoie vers
-    # /pi-appliance/ ; sur l'adresse d'un service sans routeur (arrêté, ou qui
+    # /pi-appliance/?vue=services (« Mes services », TODO-3.28) ; sur l'adresse d'un service sans routeur (arrêté, ou qui
     # redémarre en boucle), elle sert sa page « service indisponible ».
     pi-appliance-root:
       entryPoints: [websecure]

@@ -1124,5 +1124,8 @@ piTranslations("ja", {
   "Mettez à jour {0} pour voir ses services ici.": "ここにサービスを表示するには {0} を更新してください。",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "{1} 以降 {0} から連絡がありません。一覧が変わっている可能性があります。",
   "Aucun service de {0} à ouvrir d'ici.": "ここから開ける {0} のサービスはありません。",
-  "Demande un compte sur {0}.": "{0} のアカウントが必要です。"
+  "Demande un compte sur {0}.": "{0} のアカウントが必要です。",
+  "Toutes les adresses": "すべてのアドレス",
+  "À la maison": "自宅で",
+  "Depuis internet": "インターネットから"
 });

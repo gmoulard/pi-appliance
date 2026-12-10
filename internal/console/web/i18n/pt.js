@@ -1124,5 +1124,8 @@ piTranslations("pt", {
   "Mettez à jour {0} pour voir ses services ici.": "Atualize {0} para ver aqui os seus serviços.",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "Sem notícias de {0} desde {1}: a lista pode ter mudado.",
   "Aucun service de {0} à ouvrir d'ici.": "Nenhum serviço de {0} para abrir daqui.",
-  "Demande un compte sur {0}.": "Requer uma conta em {0}."
+  "Demande un compte sur {0}.": "Requer uma conta em {0}.",
+  "Toutes les adresses": "Todos os endereços",
+  "À la maison": "Em casa",
+  "Depuis internet": "A partir da internet"
 });

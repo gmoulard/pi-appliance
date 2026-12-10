@@ -1124,5 +1124,8 @@ piTranslations("zh", {
   "Mettez à jour {0} pour voir ses services ici.": "请更新 {0} 以在此查看其服务。",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "自 {1} 起没有 {0} 的消息：列表可能已变化。",
   "Aucun service de {0} à ouvrir d'ici.": "没有可从这里打开的 {0} 服务。",
-  "Demande un compte sur {0}.": "需要 {0} 上的账户。"
+  "Demande un compte sur {0}.": "需要 {0} 上的账户。",
+  "Toutes les adresses": "所有地址",
+  "À la maison": "在家中",
+  "Depuis internet": "从互联网"
 });

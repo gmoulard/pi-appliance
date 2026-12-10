@@ -55,7 +55,10 @@ type HomePiService struct {
 	App     string `json:"app"`
 	AppName string `json:"app_name"`
 	Address string `json:"address"`
-	Account bool   `json:"account,omitempty"`
+	// Home, Internet : les deux adresses, pour le tableau de « Mes services » (TODO-3.28).
+	Home     string `json:"home"`
+	Internet string `json:"internet,omitempty"`
+	Account  bool   `json:"account,omitempty"`
 }
 
 var relayAccesses = []string{services.AccessPublic, services.AccessUsers, services.AccessUsersTwoFactor, services.AccessHome, services.AccessHomeUsers, services.AccessHomeTwoFactor, services.AccessAdmins}
@@ -141,14 +144,15 @@ func (c *console) relayServicesList(w http.ResponseWriter, r *http.Request) {
 			if service.Access == services.AccessAdmins && !admin {
 				continue
 			}
-			address := "https://" + service.Address + "/"
+			home := "https://" + service.Address + "/"
+			address := home
 			if outside {
 				address = service.Internet
 			}
 			if address == "" {
 				continue
 			}
-			view.Services = append(view.Services, HomePiService{Name: service.Name, App: service.App, AppName: service.AppName, Address: address, Account: services.NeedsAccount(service.Access)})
+			view.Services = append(view.Services, HomePiService{Name: service.Name, App: service.App, AppName: service.AppName, Address: address, Home: home, Internet: service.Internet, Account: services.NeedsAccount(service.Access)})
 		}
 		pis = append(pis, view)
 	}

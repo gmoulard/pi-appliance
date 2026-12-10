@@ -1124,5 +1124,8 @@ piTranslations("fa", {
   "Mettez à jour {0} pour voir ses services ici.": "{0} را به‌روز کنید تا سرویس‌هایش را اینجا ببینید.",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "از {1} خبری از {0} نیست: ممکن است فهرست تغییر کرده باشد.",
   "Aucun service de {0} à ouvrir d'ici.": "هیچ سرویسی از {0} برای باز کردن از اینجا نیست.",
-  "Demande un compte sur {0}.": "به حسابی در {0} نیاز دارد."
+  "Demande un compte sur {0}.": "به حسابی در {0} نیاز دارد.",
+  "Toutes les adresses": "همه نشانی‌ها",
+  "À la maison": "در خانه",
+  "Depuis internet": "از اینترنت"
 });

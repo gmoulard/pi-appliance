@@ -77,7 +77,8 @@ func TestHomeRelayServices(t *testing.T) {
 	if err := os.WriteFile(p.entryConfig.InternetFile, []byte(`{"enabled": true, "domain": "issy.moulard.org"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if outside := homePiServices(t, p, true, paul); len(outside) != 1 || outside["services1"].Address != "https://services1.pi-issy2.issy.moulard.org/" {
+	if outside := homePiServices(t, p, true, paul); len(outside) != 1 || outside["services1"].Address != "https://services1.pi-issy2.issy.moulard.org/" ||
+		outside["services1"].Internet != outside["services1"].Address || outside["services1"].Home != "https://services1-salon.local/" {
 		t.Fatalf("utilisateur depuis internet, console de pi-issy2 fermée : %+v", outside)
 	}
 

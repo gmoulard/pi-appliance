@@ -911,7 +911,7 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		views = append(views, view)
 	}
 	// internet : la demande vient d'internet (« Ouvrir » mène à internet_address).
-	writeJSON(w, http.StatusOK, map[string]any{"services": views, "internet": c.fromInternet(r)})
+	writeJSON(w, http.StatusOK, map[string]any{"services": views, "internet": c.fromInternet(r), "pi": c.piName()})
 }
 
 func (c *console) control(w http.ResponseWriter, r *http.Request) {

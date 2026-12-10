@@ -1124,5 +1124,8 @@ piTranslations("nl", {
   "Mettez à jour {0} pour voir ses services ici.": "Werk {0} bij om hier zijn diensten te zien.",
   "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "Geen nieuws van {0} sinds {1}: de lijst kan veranderd zijn.",
   "Aucun service de {0} à ouvrir d'ici.": "Geen dienst van {0} om hier te openen.",
-  "Demande un compte sur {0}.": "Vereist een account op {0}."
+  "Demande un compte sur {0}.": "Vereist een account op {0}.",
+  "Toutes les adresses": "Alle adressen",
+  "À la maison": "Thuis",
+  "Depuis internet": "Vanaf internet"
 });
