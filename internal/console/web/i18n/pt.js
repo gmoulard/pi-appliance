@@ -1118,5 +1118,11 @@ piTranslations("pt", {
   "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "Subscrever as atualizações automáticas do pi-appliance?\n\nCada nova versão instalar-se-á sozinha, no máximo uma vez por dia: a consola e o acesso aos serviços ficarão então cortados um ou dois minutos. Se uma versão não arrancar, a anterior volta sozinha. As atualizações do sistema continuam a ser escolha sua.",
   "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "O Pi está subscrito: as novas versões do pi-appliance instalar-se-ão sozinhas.",
   "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "Subscrição terminada: as novas versões do pi-appliance deixarão de se instalar sozinhas.",
-  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Receber as versões beta?\n\nTrazem as novidades mais cedo, mas podem conter erros. O Pi está subscrito às atualizações automáticas: instalar-se-ão sozinhas."
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Receber as versões beta?\n\nTrazem as novidades mais cedo, mas podem conter erros. O Pi está subscrito às atualizações automáticas: instalar-se-ão sozinhas.",
+  "La liste des services des autres Pi de la maison n'a pas pu être lue.": "Não foi possível ler a lista de serviços dos outros Pi da casa.",
+  "Services de {0}": "Serviços de {0}",
+  "Mettez à jour {0} pour voir ses services ici.": "Atualize {0} para ver aqui os seus serviços.",
+  "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "Sem notícias de {0} desde {1}: a lista pode ter mudado.",
+  "Aucun service de {0} à ouvrir d'ici.": "Nenhum serviço de {0} para abrir daqui.",
+  "Demande un compte sur {0}.": "Requer uma conta em {0}."
 });

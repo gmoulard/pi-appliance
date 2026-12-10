@@ -1118,5 +1118,11 @@ piTranslations("nl", {
   "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "Abonneren op automatische updates van pi-appliance?\n\nElke nieuwe versie installeert zichzelf, hoogstens één keer per dag: de console en de toegang tot de diensten zijn dan een minuut of twee onderbroken. Start een versie niet, dan komt de vorige vanzelf terug. Systeemupdates blijven uw keuze.",
   "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "De Pi is geabonneerd: nieuwe versies van pi-appliance installeren zichzelf.",
   "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "Abonnement gestopt: nieuwe versies van pi-appliance installeren zichzelf niet meer.",
-  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Bètaversies ontvangen?\n\nZe brengen nieuwigheden eerder, maar kunnen fouten bevatten. De Pi is geabonneerd op automatische updates: ze installeren zichzelf."
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Bètaversies ontvangen?\n\nZe brengen nieuwigheden eerder, maar kunnen fouten bevatten. De Pi is geabonneerd op automatische updates: ze installeren zichzelf.",
+  "La liste des services des autres Pi de la maison n'a pas pu être lue.": "De lijst met diensten van de andere Pi's in huis kon niet worden gelezen.",
+  "Services de {0}": "Diensten van {0}",
+  "Mettez à jour {0} pour voir ses services ici.": "Werk {0} bij om hier zijn diensten te zien.",
+  "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "Geen nieuws van {0} sinds {1}: de lijst kan veranderd zijn.",
+  "Aucun service de {0} à ouvrir d'ici.": "Geen dienst van {0} om hier te openen.",
+  "Demande un compte sur {0}.": "Vereist een account op {0}."
 });

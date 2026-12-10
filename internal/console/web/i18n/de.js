@@ -1118,5 +1118,11 @@ piTranslations("de", {
   "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "Automatische Updates von pi-appliance abonnieren?\n\nJede neue Version installiert sich selbst, höchstens einmal am Tag: Die Konsole und der Zugang zu den Diensten sind dann ein bis zwei Minuten unterbrochen. Startet eine Version nicht, kommt die vorherige von selbst zurück. Die Systemupdates bleiben Ihre Wahl.",
   "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "Der Pi ist abonniert: Neue Versionen von pi-appliance installieren sich selbst.",
   "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "Abonnement beendet: Neue Versionen von pi-appliance installieren sich nicht mehr selbst.",
-  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Beta-Versionen erhalten?\n\nSie bringen Neuerungen früher, können aber Fehler enthalten. Der Pi hat automatische Updates abonniert: Sie installieren sich selbst."
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Beta-Versionen erhalten?\n\nSie bringen Neuerungen früher, können aber Fehler enthalten. Der Pi hat automatische Updates abonniert: Sie installieren sich selbst.",
+  "La liste des services des autres Pi de la maison n'a pas pu être lue.": "Die Liste der Dienste der anderen Pis im Haus konnte nicht gelesen werden.",
+  "Services de {0}": "Dienste von {0}",
+  "Mettez à jour {0} pour voir ses services ici.": "Aktualisieren Sie {0}, um seine Dienste hier zu sehen.",
+  "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "Keine Nachricht von {0} seit {1}: Die Liste kann sich geändert haben.",
+  "Aucun service de {0} à ouvrir d'ici.": "Kein Dienst von {0}, der sich von hier öffnen lässt.",
+  "Demande un compte sur {0}.": "Erfordert ein Konto auf {0}."
 });

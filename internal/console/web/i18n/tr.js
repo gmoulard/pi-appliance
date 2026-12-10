@@ -1118,5 +1118,11 @@ piTranslations("tr", {
   "S'abonner aux mises à jour automatiques de pi-appliance ?\n\nChaque nouvelle version s'installera toute seule, au plus une fois par jour : la console et l'accès aux services seront alors coupés une minute ou deux. Si une version ne démarre pas, l'ancienne revient toute seule. Les mises à jour du système restent à votre choix.": "pi-appliance otomatik güncellemelerine abone olunsun mu?\n\nHer yeni sürüm, günde en fazla bir kez kendiliğinden kurulacak: konsol ve hizmetlere erişim bu sırada bir iki dakika kesilecek. Bir sürüm başlamazsa önceki kendiliğinden geri gelir. Sistem güncellemeleri sizin seçiminizde kalır.",
   "Le Pi est abonné : les nouvelles versions de pi-appliance s'installeront toutes seules.": "Pi abone oldu: pi-appliance'ın yeni sürümleri kendiliğinden kurulacak.",
   "Abonnement arrêté : les nouvelles versions de pi-appliance ne s'installeront plus toutes seules.": "Abonelik durduruldu: pi-appliance'ın yeni sürümleri artık kendiliğinden kurulmayacak.",
-  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Beta sürümleri alınsın mı?\n\nYenilikleri erken getirirler ama hata içerebilirler. Pi otomatik güncellemelere abone: kendiliğinden kurulacaklar."
+  "Recevoir les versions bêta ?\n\nElles apportent les nouveautés en avance, mais peuvent contenir des erreurs. Le Pi est abonné aux mises à jour automatiques : elles s'installeront toutes seules.": "Beta sürümleri alınsın mı?\n\nYenilikleri erken getirirler ama hata içerebilirler. Pi otomatik güncellemelere abone: kendiliğinden kurulacaklar.",
+  "La liste des services des autres Pi de la maison n'a pas pu être lue.": "Evdeki diğer Pi'lerin hizmet listesi okunamadı.",
+  "Services de {0}": "{0} hizmetleri",
+  "Mettez à jour {0} pour voir ses services ici.": "Hizmetlerini burada görmek için {0} cihazını güncelleyin.",
+  "Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.": "{1} tarihinden beri {0} cihazından haber yok: liste değişmiş olabilir.",
+  "Aucun service de {0} à ouvrir d'ici.": "{0} cihazında buradan açılacak hizmet yok.",
+  "Demande un compte sur {0}.": "{0} üzerinde bir hesap gerektirir."
 });

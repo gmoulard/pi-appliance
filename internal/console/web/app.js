@@ -399,6 +399,54 @@ async function loadServices() {
   }));
   // Cockpit installé : sa carte reprend sa place parmi les services.
   placeCockpit();
+  loadHomePis();
+}
+
+const homePiServices = document.getElementById("homePiServices");
+
+async function loadHomePis() {
+  let reply;
+  try {
+    reply = await api("home-relay/services");
+  } catch (error) {
+    homePiServices.replaceChildren(element("p", t("La liste des services des autres Pi de la maison n'a pas pu être lue."), "warning"));
+    return;
+  }
+  homePiServices.replaceChildren(...reply.pis.map((pi) => {
+    const box = element("div");
+    box.append(element("h3", t("Services de {0}", pi.name)));
+    if (pi.unknown) {
+      box.append(element("p", t("Mettez à jour {0} pour voir ses services ici.", pi.name), "meta"));
+      return box;
+    }
+    if (pi.stale) {
+      box.append(element("p", t("Pas de nouvelles de {0} depuis le {1} : la liste peut avoir changé.", pi.name, new Date(pi.last_seen).toLocaleString(LOCALE)), "warning"));
+    }
+    if (pi.services.length === 0) {
+      box.append(element("p", t("Aucun service de {0} à ouvrir d'ici.", pi.name), "empty"));
+      return box;
+    }
+    const list = element("ul", undefined, "cards");
+    list.append(...pi.services.map((service) => {
+      const card = element("li", undefined, "card");
+      tint(card, service.app);
+      const detail = element("div");
+      detail.append(element("p", service.address, "address"));
+      if (service.account) {
+        detail.append(element("p", t("Demande un compte sur {0}.", pi.name), "meta"));
+      }
+      const open = element("a", t("Ouvrir"), "button-outline");
+      open.href = service.address;
+      open.target = "_blank";
+      open.rel = "noopener";
+      const actions = element("div", undefined, "actions");
+      actions.append(open);
+      card.append(cardHead(service.app, service.app_name ? `${service.name} (${service.app_name})` : service.name, detail), actions);
+      return card;
+    }));
+    box.append(list);
+    return box;
+  }));
 }
 
 // Dépôt des fichiers d'un site par Nextcloud (spécification 6.3) : la

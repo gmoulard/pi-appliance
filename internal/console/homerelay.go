@@ -77,6 +77,8 @@ type relayedPi struct {
 	Address  string    `json:"address,omitempty"`
 	Paired   time.Time `json:"paired"`
 	LastSeen time.Time `json:"last_seen"`
+	// NE PAS mettre omitempty : nil (Pi publié d'une version sans liste) n'est pas une liste vide.
+	Services []relayService `json:"services"`
 }
 
 type relayEntry struct {
@@ -119,9 +121,10 @@ type RelayCode struct {
 }
 
 type relayJoinRequest struct {
-	Name    string `json:"name"`
-	Address string `json:"address,omitempty"`
-	Proof   string `json:"proof"`
+	Name     string         `json:"name"`
+	Address  string         `json:"address,omitempty"`
+	Proof    string         `json:"proof"`
+	Services []relayService `json:"services"`
 }
 
 type relayJoinReply struct {
@@ -131,8 +134,9 @@ type relayJoinReply struct {
 }
 
 type relayRefreshRequest struct {
-	Name    string `json:"name"`
-	Address string `json:"address,omitempty"`
+	Name     string         `json:"name"`
+	Address  string         `json:"address,omitempty"`
+	Services []relayService `json:"services"`
 }
 
 type relayRefreshReply struct {
@@ -146,6 +150,7 @@ var errRelayUnknown = errors.New("l'autre Pi ne publie plus ce Pi : refaites le 
 
 func (c *console) homeRelayRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+relayAPI, c.adminOnly(c.relayStatus))
+	mux.HandleFunc("GET "+relayAPI+"/services", c.signedIn(c.relayServicesList))
 	mux.HandleFunc("POST "+relayAPI+"/code", c.adminOnly(c.relayCode))
 	mux.HandleFunc("DELETE "+relayAPI+"/pis/{name}", c.adminOnly(c.relayRemove))
 	mux.HandleFunc("PUT "+relayAPI+"/entry", c.adminOnly(c.relayJoinEntry))
@@ -445,7 +450,7 @@ func (c *console) relayJoin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now().UTC()
-	pi := relayedPi{Name: request.Name, Key: key, Secret: relaySecret(codeKey, key), IP: ip, Address: c.relayAddress(state, request.Address, key), Paired: now, LastSeen: now}
+	pi := relayedPi{Name: request.Name, Key: key, Secret: relaySecret(codeKey, key), IP: ip, Address: c.relayAddress(state, request.Address, key), Paired: now, LastSeen: now, Services: validRelayServices(request.Services)}
 	state.Pairing = nil
 	state.Pis = slices.DeleteFunc(state.Pis, func(p relayedPi) bool { return p.Key == key })
 	state.Pis = append(state.Pis, pi)
@@ -489,7 +494,10 @@ func (c *console) relayRefresh(w http.ResponseWriter, r *http.Request) {
 	if address := c.relayAddress(state, request.Address, key); address != pi.Address {
 		pi.Address, changed = address, true
 	}
-	if changed || time.Since(pi.LastSeen) > time.Hour {
+	listed := validRelayServices(request.Services)
+	newList := (listed == nil) != (pi.Services == nil) || !slices.Equal(listed, pi.Services)
+	pi.Services = listed
+	if changed || newList || time.Since(pi.LastSeen) > time.Hour {
 		pi.LastSeen = time.Now().UTC()
 		if err := c.saveRelayState(state); err != nil {
 			log.Printf("Pi de la maison publiés : %v", err)
@@ -642,7 +650,7 @@ func (c *console) relayJoinEntry(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	codeKey, key, name := relayCodeKey(request.Code), c.HomeRelayKey.Public(), c.piName()
-	response, _, err := c.relayPost(r.Context(), address, "/join", relayJoinRequest{Name: name, Address: c.ownRelayAddress(), Proof: relayMAC(codeKey, "join", key, name)})
+	response, _, err := c.relayPost(r.Context(), address, "/join", relayJoinRequest{Name: name, Address: c.ownRelayAddress(), Proof: relayMAC(codeKey, "join", key, name), Services: c.ownRelayServices()})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, capitalizeFirst(err.Error())+".")
 		return
@@ -671,6 +679,8 @@ func (c *console) relayJoinEntry(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("Pi de la maison publiés : ce Pi est publié par %s (%s)", reply.Name, address)
 	c.syncTraefikNow()
+	// NE PAS retirer : la liste envoyée au jumelage n'a pas encore les adresses internet des services, connues seulement maintenant.
+	c.refreshEntry(r.Context())
 	writeJSON(w, http.StatusOK, c.relayView())
 }
 
@@ -743,7 +753,7 @@ func (c *console) refreshEntry(ctx context.Context) {
 }
 
 func (c *console) askEntry(ctx context.Context, entry relayEntry) ([]string, error) {
-	response, date, err := c.relayPost(ctx, entry.Address, "/refresh", relayRefreshRequest{Name: c.piName(), Address: c.ownRelayAddress()})
+	response, date, err := c.relayPost(ctx, entry.Address, "/refresh", relayRefreshRequest{Name: c.piName(), Address: c.ownRelayAddress(), Services: c.ownRelayServices()})
 	if err != nil {
 		return nil, err
 	}
