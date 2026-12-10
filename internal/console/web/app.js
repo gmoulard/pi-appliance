@@ -1126,16 +1126,33 @@ function footerLink(href, content) {
   return link;
 }
 
+// NE PAS lire une date AAAA-MM-JJ comme une heure : new Date("2026-12-10") est minuit UTC, la veille à l'ouest. Elle vient d'une console d'avant la 0.5.16.
+function commitDate(date, withTime) {
+  const value = String(date || "");
+  const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const when = dayOnly ? new Date(`${value}T12:00:00`) : /^\d{4}-\d{2}-\d{2}T/.test(value) ? new Date(value) : null;
+  if (!when || Number.isNaN(when.getTime())) return "";
+  return withTime && !dayOnly
+    ? when.toLocaleString(LOCALE, { dateStyle: "long", timeStyle: "short" })
+    : when.toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" });
+}
+
+const heroVersion = document.getElementById("heroVersion");
+function showHeroVersion(health) {
+  const text = health.release ? `pi-appliance ${String(health.version).replace(/^v/, "")}` : health.commit ? `pi-appliance ${health.commit.slice(0, 7)}` : "";
+  heroVersion.textContent = text;
+  heroVersion.hidden = text === "";
+  if (health.commit) heroVersion.title = `${t("commit")} ${health.commit.slice(0, 7)}${commitDate(health.date, true) ? ` · ${commitDate(health.date, true)}` : ""}`;
+}
+
 function showFooter(health) {
   const parts = [];
   if (health.release) parts.push(document.createTextNode(`pi-appliance ${String(health.version).replace(/^v/, "")}`));
   if (health.commit) {
     const commit = element("span");
     commit.append(`${t("commit")} `, footerLink(`${REPO_URL}/commit/${encodeURIComponent(health.commit)}`, element("code", health.commit.slice(0, 7))));
-    const day = /^\d{4}-\d{2}-\d{2}$/.test(health.date || "") ? new Date(`${health.date}T12:00:00`) : null;
-    if (day && !Number.isNaN(day.getTime())) {
-      commit.append(` ${t("du {0}", day.toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }))}`);
-    }
+    const day = commitDate(health.date, false);
+    if (day) commit.append(` ${t("du {0}", day)}`);
     parts.push(commit);
   }
   parts.push(footerLink(LICENSE_URL, t("Code public, licence CC BY-NC-ND 4.0")), footerLink(REPO_URL, t("Code source")));
@@ -3834,11 +3851,6 @@ function versionNumber(version) {
   return String(version || "").replace(/^v/, "");
 }
 
-function versionDay(date) {
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? new Date(`${date}T12:00:00`) : null;
-  return day && !Number.isNaN(day.getTime()) ? day.toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : "";
-}
-
 async function loadVersions() {
   if (!versionsHealth) {
     versionsHealth = await api("health").catch(() => null);
@@ -3848,7 +3860,7 @@ async function loadVersions() {
   const parts = [];
   const number = health.release ? versionNumber(health.version) : (updatesStatus && updatesStatus.appliance.current) || "";
   parts.push(health.release ? t("Version installée : {0}", number) : t("Version installée : {0} (version de développement)", number || "?"));
-  const day = versionDay(health.date);
+  const day = commitDate(health.date, true);
   if (day) parts.push(t("du {0}", day));
   const line = element("strong", parts.join(" "));
   versionsCurrent.replaceChildren(line);
@@ -3890,7 +3902,7 @@ function showVersions() {
     number.dir = "ltr";
     head.append(number);
     const facts = [];
-    const day = versionDay(version.date);
+    const day = commitDate(version.date, false);
     if (day) facts.push(day);
     if (version.preview) facts.push(t("bêta"));
     if (version.current) facts.push(t("version installée"));
@@ -7194,6 +7206,7 @@ api("health")
     status.textContent = t("Appliance en service.");
     statusDot.className = "dot ok";
     showFooter(health);
+    showHeroVersion(health);
     showDeviceMessage();
     const invite = window.location.hash.match(/^#invite=([A-Za-z0-9_-]+)$/);
     if (invite && (await startInvitation(invite[1]))) {

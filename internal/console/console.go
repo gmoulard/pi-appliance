@@ -66,7 +66,7 @@ var webFiles embed.FS
 
 // Health : état de la console, et de quoi écrire son pied de page (TODO-5.21) :
 // version (vide pour une version de développement, ReleaseVersion), commit
-// complet et sa date (AAAA-MM-JJ), gravés dans le binaire à la construction.
+// complet et sa date (RFC 3339 ; AAAA-MM-JJ avant la 0.5.16), gravés dans le binaire à la construction.
 type Health struct {
 	Status  string `json:"status"`
 	Version string `json:"version"`
@@ -178,7 +178,7 @@ type Catalog interface {
 
 type Config struct {
 	Version string
-	// Commit : commit complet du code de la console ; Date : sa date, AAAA-MM-JJ.
+	// Commit : commit complet du code de la console ; Date : sa date, RFC 3339 (AAAA-MM-JJ avant la 0.5.16).
 	// Vides : inconnus (pied de page sans commit).
 	Commit   string
 	Date     string

@@ -56,7 +56,7 @@ import (
 	"github.com/gmoulard/pi-appliance/marketplace"
 )
 
-// Version, commit complet et date du commit (AAAA-MM-JJ), donnés à la
+// Version, commit complet et date du commit (RFC 3339, avec l'heure), donnés à la
 // construction : go build -ldflags "-X main.version=… -X main.commit=… -X main.date=…"
 // (workflows « Image », « Go » et « Système ») ; sans eux, commit et date
 // viennent des informations de git gravées par go build (buildCommit).
@@ -78,8 +78,8 @@ func buildCommit() (string, string) {
 					revision = setting.Value
 				}
 			case "vcs.time":
-				if when == "" && len(setting.Value) >= 10 {
-					when = setting.Value[:10]
+				if when == "" {
+					when = setting.Value
 				}
 			}
 		}
