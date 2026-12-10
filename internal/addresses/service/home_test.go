@@ -63,7 +63,7 @@ func TestHomeListsNames(t *testing.T) {
 	if strings.Contains(page, "90.1.1.") {
 		t.Fatalf("adresse IP montrée : %s", page)
 	}
-	if !strings.Contains(page, "<td>–</td><td>–</td><td>–</td><td>20/11/2026</td><td>20/11/2026 à 11:00</td><td>20/11/2026 à 11:00</td>") {
+	if strings.Contains(page, "<dt>Version</dt>") || !strings.Contains(page, "<dt>Dernier signe de vie</dt><dd>20/11/2026 à 11:00</dd>") || !strings.Contains(page, "<dt>Adresse chez OVH</dt><dd>20/11/2026 à 11:00</dd>") || !strings.Contains(page, "2 en ligne") {
 		t.Fatalf("résumé avant l'état : %s", page)
 	}
 
@@ -79,7 +79,7 @@ func TestHomeListsNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	page = homeText(t, f)
-	if !strings.Contains(page, "<td>0.5.12</td><td>Raspberry Pi 4 Model B Rev 1.1</td><td>2</td>") || strings.Contains(page, "silencieux") {
+	if !strings.Contains(page, "<dt>Version</dt><dd>0.5.12</dd>\n<dt>Modèle</dt><dd>Raspberry Pi 4 Model B Rev 1.1</dd>\n<dt>Services</dt><dd>2 installés</dd>") || strings.Contains(page, "silencieux") || strings.Contains(page, "<dt>Système</dt>") {
 		t.Fatalf("résumé après l'état : %s", page)
 	}
 	for _, hidden := range []string{"90.1.1.", "nuage", "nextcloud", "Go libres"} {
@@ -90,7 +90,7 @@ func TestHomeListsNames(t *testing.T) {
 
 	// Plus de 48 heures sans signe de vie : silencieux.
 	f.clock.add(49 * time.Hour)
-	if page := homeText(t, f); !strings.Contains(page, `class="error">20/11/2026 à 11:00 (silencieux)`) {
+	if page := homeText(t, f); !strings.Contains(page, `<dd class="error">20/11/2026 à 11:00</dd>`) || !strings.Contains(page, `<span class="pill silent">silencieux</span>`) || !strings.Contains(page, "2 silencieux") {
 		t.Fatalf("Pi silencieux : %s", page)
 	}
 }

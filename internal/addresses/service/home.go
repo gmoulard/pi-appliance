@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -37,34 +38,72 @@ const RemoteUserHeader = "Remote-User"
 // un signe de vie au moins une fois par jour, spécification 7.1).
 const silentAfter = 48 * time.Hour
 
+// fact : une information d'un Pi sur la liste ; seules celles qu'il a
+// envoyées (ou que la tour connaît) sont montrées.
+type fact struct {
+	Label string
+	Value string
+	Error bool
+}
+
 type homeRow struct {
 	Name     string
 	Hostname string
-	Version  string
-	Model    string
-	Services string
-	Reserved string
-	LastSeen string
 	Silent   bool
-	DynHost  string
+	Facts    []fact
 }
 
+type homeView struct {
+	Rows   []homeRow
+	Online int
+	Silent int
+}
+
+// pageStyle : couleurs de la console (internal/console/web/styles.css).
 const pageStyle = `<style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1d2733}
-main{max-width:48rem;margin:0 auto;padding:1.5rem}
-main.wide{max-width:72rem}
+:root{--brand:#c71f5d;--brand-dark:#a8174e;--brand-shadow:#7e0f39;--brand-pale:#fce4ec;--ink:#33141f;--muted:#6b3d4e;--paper:#fff5f7;--line:#f0d3dc;--ok:#17663c;--ok-pale:#e2f4ea;--title:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1.0625rem;line-height:1.5;color:var(--ink);background:var(--paper)}
+header{max-width:64rem;margin:0 auto;padding:.875rem 1rem 0;display:flex;align-items:center;gap:.5rem}
+header svg{width:2rem;height:2rem}
+.wordmark{margin:0;font-family:var(--title);font-size:1.3rem;font-weight:400;letter-spacing:-.02em}
+.wordmark b{color:var(--brand);font-weight:800}
+.wordmark a{color:inherit;text-decoration:none}
+main{max-width:64rem;margin:0 auto;padding:1.25rem 1rem 2rem;display:flex;flex-direction:column;gap:1.25rem}
+main.narrow{max-width:44rem}
+h1,h2{font-family:var(--title);font-weight:800;line-height:1.2;margin:0}
+h1{font-size:1.75rem}
+h2{font-size:1.3rem;margin-top:.5rem}
+p{margin:0;color:var(--muted)}
+a{color:var(--brand-dark)}
+.hero{border-radius:1.75rem;background:var(--brand);color:#fff;padding:1.375rem;box-shadow:0 4px 0 var(--brand-shadow);display:flex;flex-direction:column;gap:.5rem}
+.hero p,.hero a{color:#fff}
+.counts{display:flex;flex-wrap:wrap;gap:.5rem}
+.count{background:rgba(255,255,255,.18);border-radius:999px;padding:.25rem .8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:1rem}
+.card{background:#fff;border:2px solid var(--line);border-radius:1.25rem;padding:1rem 1.125rem;display:flex;flex-direction:column;gap:.5rem}
+.card.silent{border-color:var(--brand)}
+.card-head{display:flex;align-items:center;gap:.5rem}
+.card-head h2{margin:0;font-size:1.25rem}
+.card-head h2 a{color:var(--ink);text-decoration:none}
+.card-head h2 a:hover{color:var(--brand)}
+.pill{margin-inline-start:auto;border-radius:999px;padding:.1rem .6rem;font-size:.85rem;font-weight:700;background:var(--ok-pale);color:var(--ok);white-space:nowrap}
+.pill.silent{background:var(--brand-pale);color:var(--brand-dark)}
+.host{font-size:.9rem;word-break:break-all}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.25rem .75rem;font-size:.95rem}
+dt{color:var(--muted)}
+dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--line);border-radius:1.25rem;overflow:hidden}
+th,td{text-align:left;padding:.6rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+thead th{background:var(--brand-pale);color:var(--brand-dark)}
+tr:last-child td,tr:last-child th{border-bottom:0}
 .scroll{overflow-x:auto}
-h1{font-size:1.5rem;margin:0 0 .25rem}
-h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
-p{margin:.25rem 0 1rem;color:#4a5868}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:.5rem;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #e3e8ee;vertical-align:top}
-th{background:#eef2f6;font-weight:600}
-tr:last-child td{border-bottom:0}
-a{color:#1565c0}
-.error{color:#b71c1c}
-.small{display:block;font-size:.85rem;color:#4a5868}
+.error{color:var(--brand-dark);font-weight:700}
+.note{font-size:.9rem}
 </style>`
+
+// pageHeader : symbole et nom de pi-appliance, comme en tête de la console.
+const pageHeader = `<header><svg viewBox="0 0 120 120" role="img" aria-label="pi-appliance"><path d="M16 56 L60 18 L104 56" stroke="#C71F5D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="28" y="52" width="64" height="54" rx="10" fill="#33141F"/><rect x="40" y="64" width="40" height="8" rx="4" fill="#FFFFFF"/><path d="M52 72 V94" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M68 72 V90 Q68 94 73 94" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none"/></svg><p class="wordmark"><a href="/"><b>pi</b>-appliance</a></p></header>`
 
 // NE PAS afficher l'adresse IP ni la clé : la page est ouverte à tout le monde.
 var homePage = template.Must(template.New("home").Parse(`<!DOCTYPE html>
@@ -76,17 +115,24 @@ var homePage = template.Must(template.New("home").Parse(`<!DOCTYPE html>
 ` + pageStyle + `
 </head>
 <body>
-<main class="wide">
-<h1>Tour de contrôle pi-appliance</h1>
-{{if .Rows}}<p>{{len .Rows}} Pi enregistré{{if gt (len .Rows) 1}}s{{end}}. Le détail d'un Pi demande de se connecter à la console du Pi de la tour.</p>
-<div class="scroll"><table>
-<thead><tr><th>Nom du Pi</th><th>Version</th><th>Modèle</th><th>Services</th><th>Enregistré le</th><th>Dernier signe de vie</th><th>Adresse mise à jour chez OVH</th></tr></thead>
-<tbody>
-{{range .Rows}}<tr><td><a href="/pi/{{.Name}}">{{.Name}}</a><a class="small" href="https://{{.Hostname}}/">{{.Hostname}}</a></td><td>{{.Version}}</td><td>{{.Model}}</td><td>{{.Services}}</td><td>{{.Reserved}}</td><td{{if .Silent}} class="error"{{end}}>{{.LastSeen}}{{if .Silent}} (silencieux){{end}}</td><td>{{.DynHost}}</td></tr>
-{{end}}</tbody>
-</table></div>
-<p>Version, modèle et services : envoyés par chaque Pi à partir de pi-appliance 0.5.12.</p>
-{{else}}<p>Aucun Pi enregistré pour l'instant.</p>
+` + pageHeader + `
+<main>
+<section class="hero">
+<h1>Tour de contrôle</h1>
+{{if .Rows}}<div class="counts"><span class="count">{{len .Rows}} Pi enregistré{{if gt (len .Rows) 1}}s{{end}}</span><span class="count">{{.Online}} en ligne</span>{{if .Silent}}<span class="count">{{.Silent}} silencieux</span>{{end}}</div>
+<p>Touchez le nom d'un Pi pour voir son détail (connexion à la console du Pi de la tour).</p>
+{{else}}<p>Aucun Pi enregistré pour l'instant.</p>{{end}}
+</section>
+{{if .Rows}}<div class="grid">
+{{range .Rows}}<article class="card{{if .Silent}} silent{{end}}">
+<div class="card-head"><h2><a href="/pi/{{.Name}}">{{.Name}}</a></h2>{{if .Silent}}<span class="pill silent">silencieux</span>{{else}}<span class="pill">en ligne</span>{{end}}</div>
+<a class="host" href="https://{{.Hostname}}/">{{.Hostname}}</a>
+<dl>
+{{range .Facts}}<dt>{{.Label}}</dt><dd{{if .Error}} class="error"{{end}}>{{.Value}}</dd>
+{{end}}</dl>
+</article>
+{{end}}</div>
+<p class="note">Chaque Pi envoie sa version, son modèle et ses services à partir de pi-appliance 0.5.12 ; une information qu'il n'a pas envoyée n'apparaît pas.</p>
 {{end}}</main>
 </body>
 </html>
@@ -94,30 +140,59 @@ var homePage = template.Must(template.New("home").Parse(`<!DOCTYPE html>
 
 func (s *Service) home(w http.ResponseWriter, _ *http.Request) {
 	now := s.now()
+	var view homeView
 	s.mu.Lock()
-	rows := make([]homeRow, 0, len(s.data.Names))
 	for name, e := range s.data.Names {
-		rows = append(rows, summaryRow(name, e, now))
+		row := summaryRow(name, e, now)
+		if row.Silent {
+			view.Silent++
+		} else {
+			view.Online++
+		}
+		view.Rows = append(view.Rows, row)
 	}
 	s.mu.Unlock()
-	sort.Slice(rows, func(i, j int) bool { return rows[i].Name < rows[j].Name })
+	sort.Slice(view.Rows, func(i, j int) bool { return view.Rows[i].Name < view.Rows[j].Name })
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	homePage.Execute(w, struct{ Rows []homeRow }{rows})
+	homePage.Execute(w, view)
 }
 
-// summaryRow : ligne de la liste publique. NE PAS y mettre l'adresse IP, la
-// liste des services ni les disques : réservés au détail (TODO-3.25, 3.27).
+// summaryRow : carte de la liste publique, faite des seules informations
+// connues. NE PAS y mettre l'adresse IP, la liste des services ni les
+// disques : réservés au détail (TODO-3.25, 3.27).
 func summaryRow(name string, e *entry, now time.Time) homeRow {
-	row := homeRow{Name: name, Hostname: addresses.Hostname(name), Version: "–", Model: "–", Services: "–",
-		Reserved: frenchDate(e.Reserved), LastSeen: frenchTime(e.LastSeen), Silent: now.Sub(e.LastSeen) > silentAfter,
-		DynHost: orUnknown(frenchTime(e.DNSUpdated))}
+	row := homeRow{Name: name, Hostname: addresses.Hostname(name), Silent: now.Sub(e.LastSeen) > silentAfter}
 	if e.Status != nil {
-		row.Version = orUnknown(e.Status.Version)
-		row.Model = orUnknown(e.Status.Model)
-		row.Services = fmt.Sprint(len(e.Status.Services))
+		row.Facts = appendFact(row.Facts, "Version", e.Status.Version, false)
+		row.Facts = appendFact(row.Facts, "Modèle", e.Status.Model, false)
+		row.Facts = appendFact(row.Facts, "Système", e.Status.System, false)
+		row.Facts = appendFact(row.Facts, "Services", servicesCount(len(e.Status.Services)), false)
 	}
+	row.Facts = appendFact(row.Facts, "Dernier signe de vie", frenchTime(e.LastSeen), row.Silent)
+	row.Facts = appendFact(row.Facts, "Adresse chez OVH", frenchTime(e.DNSUpdated), false)
+	if e.DNSError != "" {
+		row.Facts = appendFact(row.Facts, "Refus d'OVH", frenchTime(e.DNSErrorAt), true)
+	}
+	row.Facts = appendFact(row.Facts, "Enregistré le", frenchDate(e.Reserved), false)
 	return row
+}
+
+func appendFact(facts []fact, label, value string, isError bool) []fact {
+	if value == "" {
+		return facts
+	}
+	return append(facts, fact{Label: label, Value: value, Error: isError})
+}
+
+func servicesCount(n int) string {
+	switch n {
+	case 0:
+		return "aucun"
+	case 1:
+		return "1 installé"
+	}
+	return fmt.Sprintf("%d installés", n)
 }
 
 type detailRow struct {
@@ -154,7 +229,8 @@ var piTemplate = template.Must(template.New("pi").Parse(`<!DOCTYPE html>
 ` + pageStyle + `
 </head>
 <body>
-<main>
+` + pageHeader + `
+<main class="narrow">
 <p><a href="/">← Tous les Pi</a> · connecté : {{.User}}</p>
 <h1>{{.Name}}</h1>
 {{if not .Found}}<p>Ce Pi n'est pas enregistré (ou plus).</p>{{else}}
@@ -168,11 +244,11 @@ var piTemplate = template.Must(template.New("pi").Parse(`<!DOCTYPE html>
 {{range .Status}}<tr><th>{{.Label}}</th><td>{{.Value}}</td></tr>
 {{end}}</tbody></table>
 <h2>Services installés</h2>
-{{if .Services}}<table>
+{{if .Services}}<div class="scroll"><table>
 <thead><tr><th>Nom</th><th>Application</th><th>Accès</th><th>Installé le</th></tr></thead>
 <tbody>
 {{range .Services}}<tr><td>{{.Name}}</td><td>{{.App}}</td><td>{{.Access}}</td><td>{{.Installed}}</td></tr>
-{{end}}</tbody></table>{{else}}<p>Aucun service installé.</p>{{end}}
+{{end}}</tbody></table></div>{{else}}<p>Aucun service installé.</p>{{end}}
 {{else}}<p>Ce Pi n'a pas encore envoyé sa configuration (il le fait à partir de pi-appliance 0.5.12, au démarrage de sa console puis chaque jour).</p>{{end}}
 {{end}}</main>
 </body>
@@ -247,7 +323,7 @@ func statusRows(status *addresses.PiStatus, at time.Time) []detailRow {
 	if status.Resources.TemperatureC != nil {
 		rows = append(rows, detailRow{Label: "Température", Value: fmt.Sprintf("%.0f °C", *status.Resources.TemperatureC)})
 	}
-	return rows
+	return slices.DeleteFunc(rows, func(row detailRow) bool { return row.Value == "" || row.Value == "inconnu" })
 }
 
 func gauge(g *system.Gauge) string {
