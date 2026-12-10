@@ -197,13 +197,26 @@ func (c *console) syncTraefik() error {
 	internetMu.Lock()
 	defer internetMu.Unlock()
 	hosts := c.internetHosts()
-	if err := writeDynamic(c.TraefikInternetFile, traefikInternet(c.internetEnabled(), hosts, c.cockpitOnInternet(), c.Backups != nil && c.Backups.Hosting())); err != nil {
+	resolver := c.certResolver()
+	if err := writeDynamic(c.TraefikInternetFile, resolver(traefikInternet(c.internetEnabled(), hosts, c.cockpitOnInternet(), c.Backups != nil && c.Backups.Hosting()))); err != nil {
 		return err
 	}
-	if err := writeDynamic(c.ServicesInternetFile, traefikServices(hosts, c.publications())); err != nil {
+	if err := writeDynamic(c.ServicesInternetFile, resolver(traefikServices(hosts, c.publications()))); err != nil {
 		return err
 	}
 	return writeDynamic(c.HomeRelayTraefikFile, c.traefikHomeRelay())
+}
+
+// certResolver : un Pi publié par un autre Pi de la maison (7.4) n'a pas le
+// port 80 de la box, qui mène au Pi d'entrée : ses certificats passent par le
+// défi TLS-ALPN, sur le port 443 qu'il fait suivre (TODO-3.26).
+func (c *console) certResolver() func(string) string {
+	if c.relayState().Entry == nil {
+		return func(content string) string { return content }
+	}
+	return func(content string) string {
+		return strings.ReplaceAll(content, "certResolver: letsencrypt\n", "certResolver: "+relayResolver+"\n")
+	}
 }
 
 // syncTraefikNow : après un changement (accès d'un service, installation,

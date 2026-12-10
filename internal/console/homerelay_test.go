@@ -278,3 +278,63 @@ func TestTraefikEntrySkipsUnsafe(t *testing.T) {
 		t.Fatalf("fichier écrit :\n%s", content)
 	}
 }
+
+func TestHomeRelayOwnAddress(t *testing.T) {
+	p := newRelayPair(t)
+	dir := filepath.Dir(p.relayedConfig.HomeRelayFile)
+	addressFile := filepath.Join(dir, "address.json")
+	if err := os.WriteFile(addressFile, []byte(`{"name": "issy2", "hostname": "issy2.pi-appliance.com"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	key, err := addresses.LoadOrCreateKey(filepath.Join(dir, "address-key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := addresses.OpenClient(addressFile, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.relayedConfig.Address = client
+	p.relayed.manager.PublicDomain = func() string { return client.Status().Hostname }
+	p.relayed.handler = Handler(p.relayedConfig)
+	localApp(t, p.relayed, "cloud", "site-web", services.AccessPublic)
+
+	if response := p.join(p.code(t).Code); response.Code != http.StatusOK {
+		t.Fatalf("jumelage : %d %s", response.Code, response.Body.String())
+	}
+	entryFile := readFile(t, p.entryConfig.HomeRelayTraefikFile)
+	if !strings.Contains(entryFile, "HostSNI(`issy2.pi-appliance.com`) || HostSNIRegexp(`^[a-z0-9-]+\\.issy2\\.pi-appliance\\.com$`)") {
+		t.Fatalf("adresse propre du Pi publié pas suivie :\n%s", entryFile)
+	}
+
+	relayed := &console{Config: p.relayedConfig}
+	relayed.syncTraefikNow()
+	servicesFile := readFile(t, p.relayedConfig.ServicesInternetFile)
+	if !strings.Contains(servicesFile, "Host(`cloud.issy2.pi-appliance.com`)") || !strings.Contains(servicesFile, "certResolver: letsencryptalpn\n") || strings.Contains(servicesFile, "certResolver: letsencrypt\n") {
+		t.Fatalf("certificats du Pi publié par le défi HTTP :\n%s", servicesFile)
+	}
+
+	entry := &console{Config: p.entryConfig}
+	state := entry.relayState()
+	for _, refused := range []string{"pi-issy1.pi-appliance.com", "x.pi-issy1.pi-appliance.com", "issy.moulard.org", "pi-appliance.com", "bad'name.pi-appliance.com"} {
+		if address := entry.relayAddress(state, refused, "autre-cle"); address != "" {
+			t.Errorf("adresse %q acceptée", refused)
+		}
+	}
+	if address := entry.relayAddress(state, "issy2.pi-appliance.com", "autre-cle"); address != "" {
+		t.Errorf("adresse d'un autre Pi publié acceptée")
+	}
+
+	if err := os.WriteFile(addressFile, []byte(`{}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	client, err = addresses.OpenClient(addressFile, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relayed.Address = client
+	relayed.refreshEntry(context.Background())
+	if entryFile := readFile(t, p.entryConfig.HomeRelayTraefikFile); strings.Contains(entryFile, "issy2.pi-appliance.com") {
+		t.Fatalf("adresse libérée gardée :\n%s", entryFile)
+	}
+}

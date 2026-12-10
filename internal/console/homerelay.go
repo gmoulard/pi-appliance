@@ -74,6 +74,7 @@ type relayedPi struct {
 	Key      string    `json:"key"`
 	Secret   string    `json:"secret"`
 	IP       string    `json:"ip"`
+	Address  string    `json:"address,omitempty"`
 	Paired   time.Time `json:"paired"`
 	LastSeen time.Time `json:"last_seen"`
 }
@@ -118,8 +119,9 @@ type RelayCode struct {
 }
 
 type relayJoinRequest struct {
-	Name  string `json:"name"`
-	Proof string `json:"proof"`
+	Name    string `json:"name"`
+	Address string `json:"address,omitempty"`
+	Proof   string `json:"proof"`
 }
 
 type relayJoinReply struct {
@@ -129,7 +131,8 @@ type relayJoinReply struct {
 }
 
 type relayRefreshRequest struct {
-	Name string `json:"name"`
+	Name    string `json:"name"`
+	Address string `json:"address,omitempty"`
 }
 
 type relayRefreshReply struct {
@@ -373,6 +376,37 @@ func (c *console) relayNameProblem(state homeRelayState, name, key string) strin
 	return ""
 }
 
+// ownRelayAddress : adresse <nom>.pi-appliance.com réservée par ce Pi, que
+// le Pi d'entrée fait suivre aussi (TODO-3.26) ; vide sans réservation.
+func (c *console) ownRelayAddress() string {
+	if c.Address == nil {
+		return ""
+	}
+	host := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(c.Address.Status().Hostname)), ".")
+	if !strings.HasSuffix(host, "."+addresses.Zone) || !validRedirectHost(host) {
+		return ""
+	}
+	return host
+}
+
+// relayAddress : adresse propre du Pi publié gardée par le Pi d'entrée, vide
+// si elle est à lui, sous une de ses adresses, ou déjà à un autre Pi publié.
+func (c *console) relayAddress(state homeRelayState, address, key string) string {
+	address = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(address)), ".")
+	if !strings.HasSuffix(address, "."+addresses.Zone) || !validRedirectHost(address) {
+		return ""
+	}
+	for _, host := range c.internetHosts() {
+		if address == host || strings.HasSuffix(address, "."+host) || strings.HasSuffix(host, "."+address) {
+			return ""
+		}
+	}
+	if slices.ContainsFunc(state.Pis, func(pi relayedPi) bool { return pi.Key != key && pi.Address == address }) {
+		return ""
+	}
+	return address
+}
+
 func (c *console) relayJoin(w http.ResponseWriter, r *http.Request) {
 	body, key, ip, ok := c.relayRequest(w, r)
 	if !ok {
@@ -411,7 +445,7 @@ func (c *console) relayJoin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now().UTC()
-	pi := relayedPi{Name: request.Name, Key: key, Secret: relaySecret(codeKey, key), IP: ip, Paired: now, LastSeen: now}
+	pi := relayedPi{Name: request.Name, Key: key, Secret: relaySecret(codeKey, key), IP: ip, Address: c.relayAddress(state, request.Address, key), Paired: now, LastSeen: now}
 	state.Pairing = nil
 	state.Pis = slices.DeleteFunc(state.Pis, func(p relayedPi) bool { return p.Key == key })
 	state.Pis = append(state.Pis, pi)
@@ -451,6 +485,9 @@ func (c *console) relayRefresh(w http.ResponseWriter, r *http.Request) {
 	pi.IP = ip
 	if request.Name != pi.Name && c.relayNameProblem(state, request.Name, key) == "" {
 		pi.Name, changed = request.Name, true
+	}
+	if address := c.relayAddress(state, request.Address, key); address != pi.Address {
+		pi.Address, changed = address, true
 	}
 	if changed || time.Since(pi.LastSeen) > time.Hour {
 		pi.LastSeen = time.Now().UTC()
@@ -605,7 +642,7 @@ func (c *console) relayJoinEntry(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	codeKey, key, name := relayCodeKey(request.Code), c.HomeRelayKey.Public(), c.piName()
-	response, _, err := c.relayPost(r.Context(), address, "/join", relayJoinRequest{Name: name, Proof: relayMAC(codeKey, "join", key, name)})
+	response, _, err := c.relayPost(r.Context(), address, "/join", relayJoinRequest{Name: name, Address: c.ownRelayAddress(), Proof: relayMAC(codeKey, "join", key, name)})
 	if err != nil {
 		writeError(w, http.StatusBadGateway, capitalizeFirst(err.Error())+".")
 		return
@@ -706,7 +743,7 @@ func (c *console) refreshEntry(ctx context.Context) {
 }
 
 func (c *console) askEntry(ctx context.Context, entry relayEntry) ([]string, error) {
-	response, date, err := c.relayPost(ctx, entry.Address, "/refresh", relayRefreshRequest{Name: c.piName()})
+	response, date, err := c.relayPost(ctx, entry.Address, "/refresh", relayRefreshRequest{Name: c.piName(), Address: c.ownRelayAddress()})
 	if err != nil {
 		return nil, err
 	}
@@ -762,7 +799,11 @@ func traefikEntry(pis []relayedPi, hosts []string) string {
 			continue
 		}
 		var rules []string
-		for _, domain := range relayDomains(pi.Name, hosts) {
+		domains := relayDomains(pi.Name, hosts)
+		if pi.Address != "" {
+			domains = append(domains, pi.Address)
+		}
+		for _, domain := range domains {
 			rules = append(rules, "HostSNI(`"+domain+"`)", "HostSNIRegexp(`^[a-z0-9-]+\\."+sniPattern(domain)+"$`)")
 		}
 		if len(rules) == 0 {
