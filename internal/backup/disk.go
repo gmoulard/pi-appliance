@@ -28,8 +28,9 @@ import (
 )
 
 // Disque USB de sauvegarde, autre que celui des données (spécification 9.1),
-// par le script backup-disk.sh de l'image : un disque déjà en ext4 est
-// utilisé tel quel, sinon la console propose de le formater, avec accord.
+// par le script backup-disk.sh de l'image : un disque déjà en ext4 ou en
+// exFAT est utilisé tel quel, sinon la console propose de le formater (ext4,
+// ou exFAT pour qu'un ordinateur le lise aussi, TODO-2.110), avec accord.
 
 const (
 	// DefaultScript est le script installé par l'image.
@@ -108,7 +109,7 @@ func (d *Disks) Status(ctx context.Context) (DiskStatus, error) {
 	return status, nil
 }
 
-// Use monte une partition ext4 comme disque de sauvegarde.
+// Use monte une partition ext4 ou exFAT comme disque de sauvegarde.
 func (d *Disks) Use(ctx context.Context, partition string) error {
 	if !devicePattern.MatchString(partition) {
 		return fmt.Errorf("%w : partition inconnue", ErrInvalid)
@@ -124,11 +125,20 @@ func (d *Disks) Forget(ctx context.Context) error {
 	return err
 }
 
-// Format efface un disque, y crée une partition ext4 et l'utilise.
-func (d *Disks) Format(ctx context.Context, disk string) error {
+// Format efface un disque, y crée une partition ext4 (fs vide) ou exFAT
+// (fs "exfat") et l'utilise.
+func (d *Disks) Format(ctx context.Context, disk, fs string) error {
 	if !devicePattern.MatchString(disk) {
 		return fmt.Errorf("%w : disque inconnu", ErrInvalid)
 	}
-	_, err := d.run(ctx, 10*time.Minute, "format", disk)
+	args := []string{"format", disk}
+	switch fs {
+	case "":
+	case "exfat":
+		args = append(args, fs)
+	default:
+		return fmt.Errorf("%w : format inconnu", ErrInvalid)
+	}
+	_, err := d.run(ctx, 10*time.Minute, args...)
 	return err
 }

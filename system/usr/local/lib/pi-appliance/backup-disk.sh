@@ -13,14 +13,16 @@
 # See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
 # Disque USB des sauvegardes, pour la console (spécification 9.1) : un disque
-# USB autre que celui des données, monté sur BACKUP_MOUNT. Un disque déjà en
-# ext4 est utilisé tel quel ; sinon la console propose de le formater, avec
-# accord. Toujours un objet JSON sur la sortie standard ; code de retour 0 si
+# USB autre que celui des données et que le disque d'échange, monté sur
+# BACKUP_MOUNT. Un disque déjà en ext4 ou en exFAT (lisible par Windows et
+# Mac, TODO-2.110) est utilisé tel quel ; sinon la console propose de le
+# formater en ext4 ou en exFAT, avec accord. Toujours un objet JSON sur la sortie standard ; code de retour 0 si
 # la demande a réussi, 1 sinon (champs « error » et « message »).
 #
 #   backup-disk.sh status              disques USB proposés, disque de sauvegarde
-#   backup-disk.sh use /dev/sdb1       sauvegarder sur cette partition ext4
-#   backup-disk.sh format /dev/sdb     effacer le disque, une partition ext4, puis « use »
+#   backup-disk.sh use /dev/sdb1       sauvegarder sur cette partition ext4 ou exFAT
+#   backup-disk.sh format /dev/sdb [exfat]
+#                                      effacer le disque, une partition ext4 (ou exFAT), puis « use »
 #   backup-disk.sh forget              ne plus sauvegarder sur ce disque (remise à zéro), sans rien y effacer
 
 # shellcheck source-path=SCRIPTDIR
@@ -28,6 +30,7 @@ set -eu
 
 BACKUP_MOUNT=${BACKUP_MOUNT:-/mnt/pi-appliance-backup}
 FSTAB=${FSTAB:-/etc/fstab}
+EXCHANGE_MOUNT=${EXCHANGE_MOUNT:-/mnt/pi-appliance-echange/disque}
 
 # Fonctions du disque des données : usb_disks, data_device, fail.
 STORAGE_LIB_ONLY=1
@@ -47,14 +50,23 @@ backup_device() {
 	findmnt -n -o SOURCE --mountpoint "$BACKUP_MOUNT" 2>/dev/null || true
 }
 
-# Liste des disques USB (usb_disks_json) sans le disque des données.
+# Liste des disques USB (usb_disks_json) sans le disque des données ni,
+# s'il est donné, le disque d'échange.
 without_data_disk() {
-	jq --arg data "$1" '[.[] | select(.device != $data)]'
+	jq --arg data "$1" --arg exchange "${2:-}" '[.[] | select(.device != $data and .device != $exchange)]'
+}
+
+# Disque (chemin complet) qui porte le disque d'échange ; vide sinon.
+exchange_disk() {
+	part=$(findmnt -n -o SOURCE --mountpoint "$EXCHANGE_MOUNT" 2>/dev/null || true)
+	if [ -n "$part" ]; then
+		lsblk -n -p -o PKNAME "$part" 2>/dev/null | head -n 1
+	fi
 }
 
 status() {
 	target=$(backup_device)
-	usb_disks | without_data_disk "$(data_disk)" | jq --arg target "$target" --arg mount "$BACKUP_MOUNT" \
+	usb_disks | without_data_disk "$(data_disk)" "$(exchange_disk)" | jq --arg target "$target" --arg mount "$BACKUP_MOUNT" \
 		'{disks: ., target: (if $target == "" then null else {device: $target, mountpoint: $mount} end)}'
 }
 
@@ -64,29 +76,46 @@ check_device() {
 	/dev/[a-z]*) ;;
 	*) fail invalid "Périphérique inconnu." ;;
 	esac
-	if ! usb_disks | without_data_disk "$(data_disk)" | jq -e --arg dev "$1" --arg field "$2" 'any(.[]; .[$field] == $dev)' >/dev/null; then
-		fail not-usb "Ce disque n'est pas un disque USB branché au Pi, ou il porte déjà les données des services."
+	if ! usb_disks | without_data_disk "$(data_disk)" "$(exchange_disk)" | jq -e --arg dev "$1" --arg field "$2" 'any(.[]; .[$field] == $dev)' >/dev/null; then
+		fail not-usb "Ce disque n'est pas un disque USB branché au Pi, ou il porte déjà les données des services ou le disque d'échange."
 	fi
 	if [ -n "$(backup_device)" ]; then
 		fail already "Un disque de sauvegarde est déjà utilisé."
 	fi
 }
 
+# backup_options <type> : options de montage. exFAT n'a ni propriétaire ni
+# droits : tout appartient à root, lisible par lui seul (comme le chmod 0700 de
+# l'ext4).
+backup_options() {
+	case "$1" in
+	exfat) echo "noatime,uid=0,gid=0,fmask=0177,dmask=0077" ;;
+	*) echo "defaults,noatime" ;;
+	esac
+}
+
 use_partition() {
 	part=$1
-	if [ "$(lsblk -n -o FSTYPE "$part" 2>/dev/null | head -n 1)" != ext4 ]; then
-		fail not-ext4 "Ce disque doit d'abord être formaté."
-	fi
+	fstype=$(lsblk -n -o FSTYPE "$part" 2>/dev/null | head -n 1)
+	case "$fstype" in
+	ext4 | exfat) ;;
+	*) fail not-ext4 "Ce disque doit d'abord être formaté." ;;
+	esac
 	uuid=$(blkid -s UUID -o value "$part")
 	mkdir -p "$BACKUP_MOUNT"
-	if ! mount -o noatime "$part" "$BACKUP_MOUNT"; then
+	if ! mount -t "$fstype" -o "$(backup_options "$fstype")" "$part" "$BACKUP_MOUNT"; then
 		fail mount-failed "Le disque n'a pas pu être ouvert."
 	fi
 	mkdir -p "$BACKUP_MOUNT/pi-appliance-backups"
-	chmod 0700 "$BACKUP_MOUNT/pi-appliance-backups"
-	# nofail : le Pi démarre sans le disque ; les sauvegardes attendent qu'on le rebranche.
+	if [ "$fstype" = ext4 ]; then
+		chmod 0700 "$BACKUP_MOUNT/pi-appliance-backups"
+	fi
+	# nofail : le Pi démarre sans le disque ; les sauvegardes attendent qu'on le
+	# rebranche (remonté par udev, exchange-disk.sh plugged).
 	sed -i "\\# $BACKUP_MOUNT #d" "$FSTAB"
-	echo "UUID=$uuid $BACKUP_MOUNT ext4 defaults,noatime,nofail 0 2" >>"$FSTAB"
+	passno=2
+	if [ "$fstype" = exfat ]; then passno=0; fi
+	echo "UUID=$uuid $BACKUP_MOUNT $fstype $(backup_options "$fstype"),nofail 0 $passno" >>"$FSTAB"
 	systemctl daemon-reload || true
 	jq -n '{ok: true}'
 }
@@ -112,19 +141,33 @@ first_partition() {
 	lsblk -l -n -p -o NAME,TYPE "$1" | awk '$2 == "part" { print $1; exit }'
 }
 
+# format_disk <disque> [exfat]
 format_disk() {
 	disk=$1
+	fs=${2:-ext4}
+	case "$fs" in
+	ext4 | exfat) ;;
+	*) fail invalid "Format inconnu." ;;
+	esac
 	if usb_disks | jq -e --arg dev "$disk" 'any(.[]; .device == $dev and .mounted)' >/dev/null; then
 		fail mounted "Ce disque est utilisé : débranchez-le et rebranchez-le, puis réessayez."
 	fi
 	wipefs --all --quiet "$disk"
-	printf 'label: gpt\n,,L\n' | sfdisk --quiet "$disk"
+	if [ "$fs" = exfat ]; then
+		printf 'label: dos\n,,7\n' | sfdisk --quiet "$disk"
+	else
+		printf 'label: gpt\n,,L\n' | sfdisk --quiet "$disk"
+	fi
 	udevadm settle
 	part=$(first_partition "$disk")
 	if [ -z "$part" ]; then
 		fail format-failed "Le formatage du disque a échoué."
 	fi
-	mkfs.ext4 -q -F -L pi-backup "$part"
+	if [ "$fs" = exfat ]; then
+		mkfs.exfat -L PI-BACKUP "$part" >/dev/null
+	else
+		mkfs.ext4 -q -F -L pi-backup "$part"
+	fi
 	udevadm settle
 	use_partition "$part"
 }
@@ -143,12 +186,12 @@ use)
 	;;
 format)
 	check_device "${2:-}" device
-	format_disk "$2"
+	format_disk "$2" "${3:-}"
 	;;
 forget)
 	forget_disk
 	;;
 *)
-	fail invalid "usage : backup-disk.sh status | use <partition> | format <disque> | forget"
+	fail invalid "usage : backup-disk.sh status | use <partition> | format <disque> [exfat] | forget"
 	;;
 esac

@@ -539,10 +539,17 @@ func TestDisks(t *testing.T) {
 		t.Fatalf("partition refusée avant le script : %v", err)
 	}
 	runner.out, runner.err = `{"ok":false,"error":"already","message":"Un disque de sauvegarde est déjà utilisé."}`, errors.New("exit status 1")
-	err = disks.Format(context.Background(), "/dev/sdb")
+	err = disks.Format(context.Background(), "/dev/sdb", "")
 	var failure storage.Failure
 	if !errors.As(err, &failure) || failure.Code != "already" || !slices.Equal(runner.args, []string{"format", "/dev/sdb"}) {
 		t.Fatalf("%v %v", err, runner.args)
+	}
+	_ = disks.Format(context.Background(), "/dev/sdb", "exfat")
+	if !slices.Equal(runner.args, []string{"format", "/dev/sdb", "exfat"}) {
+		t.Fatalf("format exFAT : %v", runner.args)
+	}
+	if err := disks.Format(context.Background(), "/dev/sdb", "ntfs"); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("format inconnu refusé avant le script : %v", err)
 	}
 }
 

@@ -84,6 +84,8 @@ jobs:
         run: sh system/tests/traefik-repair-test.sh
       - name: Choix du disque de sauvegarde
         run: sh system/tests/backup-disk-test.sh
+      - name: Disque d'échange (exFAT)
+        run: sh system/tests/exchange-disk-test.sh
       - name: Correctifs du système
         run: sh system/tests/updates-test.sh
       - name: Administration du système (Cockpit)

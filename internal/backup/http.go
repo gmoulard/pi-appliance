@@ -72,15 +72,18 @@ type RestoreRequest struct {
 	Password string `json:"password"`
 }
 
-// DiskUseRequest : utiliser cette partition ext4 pour les sauvegardes.
+// DiskUseRequest : utiliser cette partition ext4 ou exFAT pour les sauvegardes.
 type DiskUseRequest struct {
 	Partition string `json:"partition"`
 }
 
-// DiskFormatRequest : effacer ce disque ; Erase confirme que son contenu sera perdu.
+// DiskFormatRequest : effacer ce disque ; Erase confirme que son contenu sera
+// perdu ; FS vaut "exfat" pour un disque lisible aussi par Windows et Mac
+// (TODO-2.110), vide pour ext4.
 type DiskFormatRequest struct {
 	Disk  string `json:"disk"`
 	Erase bool   `json:"erase"`
+	FS    string `json:"fs"`
 }
 
 // Routes ajoute l'API à mux ; admin garde chaque route (session d'administrateur).
@@ -235,7 +238,7 @@ func (m *Manager) diskFormat(w http.ResponseWriter, r *http.Request) {
 		writeFailure(w, ErrBusy)
 		return
 	}
-	if err := m.Disks.Format(r.Context(), request.Disk); err != nil {
+	if err := m.Disks.Format(r.Context(), request.Disk, request.FS); err != nil {
 		writeFailure(w, err)
 		return
 	}

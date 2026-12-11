@@ -163,6 +163,13 @@ check_device() {
 	if ! usb_disks | jq -e --arg dev "$1" --arg field "$2" 'any(.[]; .[$field] == $dev)' >/dev/null; then
 		fail not-usb "Ce disque n'est pas un disque USB branché au Pi."
 	fi
+	for other in "${BACKUP_MOUNT:-/mnt/pi-appliance-backup}" "${EXCHANGE_MOUNT:-/mnt/pi-appliance-echange/disque}"; do
+		part=$(findmnt -n -o SOURCE --mountpoint "$other" 2>/dev/null || true)
+		if [ -n "$part" ] && usb_disks | jq -e --arg dev "$1" --arg field "$2" --arg part "$part" \
+			'any(.[]; .[$field] == $dev and .partition == $part)' >/dev/null; then
+			fail other-role "Ce disque sert déjà aux sauvegardes ou d'échange avec un ordinateur."
+		fi
+	done
 	data=$(data_device)
 	if [ -n "$data" ]; then
 		if usb_disks | jq -e --arg dev "$1" --arg field "$2" --arg data "$data" \

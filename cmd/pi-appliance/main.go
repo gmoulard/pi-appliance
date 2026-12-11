@@ -38,6 +38,7 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/cli"
 	"github.com/gmoulard/pi-appliance/internal/cockpit"
 	"github.com/gmoulard/pi-appliance/internal/console"
+	"github.com/gmoulard/pi-appliance/internal/copies"
 	"github.com/gmoulard/pi-appliance/internal/diagnostic"
 	"github.com/gmoulard/pi-appliance/internal/mail"
 	"github.com/gmoulard/pi-appliance/internal/metrics"
@@ -129,6 +130,7 @@ func main() {
 	networkScript := flag.String("network-script", network.DefaultScript, "script du réseau du Pi (vide : réseau non réglable depuis la console)")
 	statsURL := flag.String("stats-url", stats.DefaultURL, "service de réception des statistiques anonymes, si l'administrateur les accepte")
 	storageScript := flag.String("storage-script", storage.DefaultScript, "script du disque USB des données (vide : pas de disque USB)")
+	exchangeScript := flag.String("exchange-script", storage.ExchangeScript, "script du disque d'échange lisible par Windows et Mac (vide : pas de disque d'échange)")
 	backupScript := flag.String("backup-script", backup.DefaultScript, "script du disque USB des sauvegardes (vide : disque non réglable depuis la console)")
 	updatesScript := flag.String("updates-script", updates.DefaultScript, "script des correctifs du système (vide : système non mis à jour depuis la console)")
 	diagnosticScript := flag.String("diagnostic-script", diagnostic.DefaultScript, "script du diagnostic du Pi (vide : pas de diagnostic depuis la console)")
@@ -207,6 +209,20 @@ func main() {
 	if *storageScript != "" {
 		disks = &storage.Client{Runner: network.Script(*storageScript)}
 	}
+	var exchange *storage.Exchange
+	if *exchangeScript != "" {
+		exchange = &storage.Exchange{Runner: network.Script(*exchangeScript)}
+	}
+	// Copies de dossiers par rsync (TODO-2.111), à la demande et la nuit à 4 h.
+	folderCopies := &copies.Manager{
+		File:   filepath.Join(*data, "copies.json"),
+		Mounts: []string{storage.DataMount, backup.DiskMount, storage.ExchangeMount},
+		Hour:   4,
+		Logf:   log.Printf,
+	}
+	if err := folderCopies.Load(); err != nil {
+		log.Printf("copies de dossiers : %v", err)
+	}
 	resources := func() system.Resources {
 		r := system.Read(*data)
 		r.USBDisk = system.MountedDisk(storage.DataMount)
@@ -283,7 +299,7 @@ func main() {
 			Releases:   updates.GitHub{Repo: *releaseRepo, Pages: 5},
 			Lsblk:      sdcard.Lsblk,
 			Fstab:      "/etc/fstab",
-			Roles:      map[string]string{storage.DataMount: sdcard.RefusedData, backup.DiskMount: sdcard.RefusedBackup},
+			Roles:      map[string]string{storage.DataMount: sdcard.RefusedData, backup.DiskMount: sdcard.RefusedBackup, storage.ExchangeMount: sdcard.RefusedExchange},
 			Decompress: sdcard.XZ,
 			Open:       sdcard.OpenDevice,
 			Channel:    checker.Channel,
@@ -361,6 +377,8 @@ func main() {
 		go portMapper.Run(ctx)
 	}
 	go backups.Run(ctx)
+	folderCopies.Context = ctx
+	go folderCopies.Loop(ctx)
 	if *mailRelay {
 		// Relais d'e-mails des services (TODO-2.74), par le SMTP réglé dans la console.
 		mailRelayServer := &relay.Server{Services: manager, Sender: smtpSender, Logf: log.Printf}
@@ -386,6 +404,8 @@ func main() {
 		Accounts:         accounts,
 		Network:          net,
 		Storage:          disks,
+		Exchange:         exchange,
+		Copies:           folderCopies,
 		SDCard:           cards,
 		Resources:        resources,
 		History:          history,

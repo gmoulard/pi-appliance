@@ -26,6 +26,7 @@ const (
 	RefusedSystem   = "system"
 	RefusedData     = "data"
 	RefusedBackup   = "backup"
+	RefusedExchange = "exchange"
 	RefusedMounted  = "mounted"
 	RefusedEmpty    = "empty"
 	RefusedTooSmall = "too-small"

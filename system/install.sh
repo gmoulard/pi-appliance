@@ -56,7 +56,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 # Clé du dépôt Docker (https://docs.docker.com/engine/install/debian/), vérifiée.
 DOCKER_KEY_FINGERPRINT=9DC858229FC7DD38854AE2D88D81803C0EBFCD88
 
-PACKAGES="ca-certificates curl gnupg jq openssl iw network-manager dnsmasq-base avahi-daemon avahi-utils fdisk e2fsprogs nftables xz-utils man-db"
+PACKAGES="ca-certificates curl gnupg jq openssl iw network-manager dnsmasq-base avahi-daemon avahi-utils fdisk e2fsprogs exfatprogs rsync nftables xz-utils man-db"
 
 export DEBIAN_FRONTEND=noninteractive
 # NE PAS sauter les paquets à la mise à jour : un paquet ajouté par une nouvelle
@@ -116,6 +116,14 @@ for dir in etc usr; do
 		install -m "$mode" "$here/$dir/$f" "/$dir/$f"
 	done
 done
+# Disque d'échange (exchange-disk.sh) : point de montage à root, où le
+# compte du Partage réseau ne peut rien écrire tant que le disque est absent
+# (sinon les fichiers rempliraient la carte SD).
+# NE PAS le faire disque monté : exFAT refuse le changement de droits et la
+# mise à jour s'arrêterait.
+if ! findmnt -n --mountpoint /mnt/pi-appliance-echange/disque >/dev/null 2>&1; then
+	install -d -m 0755 /mnt/pi-appliance-echange/disque
+fi
 if [ -n "$data_root" ]; then
 	jq --arg root "$data_root" '. + {"data-root": $root}' /etc/docker/daemon.json >/etc/docker/daemon.json.tmp
 	mv /etc/docker/daemon.json.tmp /etc/docker/daemon.json
@@ -166,6 +174,7 @@ containerd_later() {
 
 if [ "$update" = 1 ]; then
 	systemctl daemon-reload
+	udevadm control --reload || true
 	systemctl restart avahi-daemon.service || true
 	systemctl restart pi-appliance-traefik.service pi-appliance.service pi-appliance-mdns.service
 	containerd_later

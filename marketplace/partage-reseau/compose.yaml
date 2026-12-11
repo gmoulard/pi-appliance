@@ -1,6 +1,6 @@
 x-pi-appliance:
   name: Partage réseau
-  description: Un dossier du Pi qui s'ouvre comme un disque réseau dans l'explorateur de Windows, le Finder du Mac ou Linux, à la maison seulement, à la manière d'un NAS.
+  description: Un dossier du Pi qui s'ouvre comme un disque réseau dans l'explorateur de Windows, le Finder du Mac ou Linux, à la maison seulement, à la manière d'un NAS ; avec le disque d'échange de « Mon Pi », s'il est choisi (dossier disque-usb).
   icon: M4 5h16v8H4zM4 13v3h16v-3M8 9h.01M12 16v3M7 19h10
   category: Fichiers
   tags: [fichiers]
@@ -47,6 +47,10 @@ services:
       NETBIOS_DISABLE: "true"
       SAMBA_GLOBAL_CONFIG_server_SPACE_min_SPACE_protocol: SMB2_10
       SAMBA_VOLUME_CONFIG_partage: "[partage]; path = /shares/partage; valid users = partage; guest ok = no; read only = no; browseable = yes"
+      # Disque d'échange de la console (exFAT ou FAT32, TODO-2.110),
+      # \\<nom du Pi>.local\disque-usb. Ni attributs étendus ni droits sur
+      # exFAT : Samba ne doit pas essayer de les y écrire.
+      SAMBA_VOLUME_CONFIG_disqueusb: "[disque-usb]; path = /shares/echange/disque; valid users = partage; guest ok = no; read only = no; browseable = yes; ea support = no; store dos attributes = no; map archive = no; map hidden = no; map system = no; map readonly = no"
     # Le script d'entrée de l'image crée le compte puis lance cette commande :
     # le dossier du volume, créé par Docker au nom de root, est donné au
     # compte « partage », sinon il ne pourrait rien y écrire.
@@ -56,6 +60,16 @@ services:
     command: ["sh", "-c", "mkdir -p /shares/partage && chown partage:partage /shares/partage && printf '%s\\n%s\\n' \"$$SAMBA_PASSWORD\" \"$$SAMBA_PASSWORD\" | smbpasswd -s partage && exec runsvdir -P /container/config/runit"]
     volumes:
       - data:/shares/partage
+      # Dossier du point de montage du disque d'échange, à root tant que le
+      # disque est absent (rien ne s'écrit sur la carte SD).
+      # NE PAS retirer rslave ni monter le sous-dossier « disque » lui-même :
+      # le disque branché après le démarrage du conteneur n'y serait pas vu.
+      - type: bind
+        source: /mnt/pi-appliance-echange
+        target: /shares/echange
+        bind:
+          propagation: rslave
+          create_host_path: true
 
 volumes:
   data:

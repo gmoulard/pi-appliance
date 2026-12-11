@@ -263,6 +263,37 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <ul id="storageDisks" class="wifi-list"></ul>
 <button id="storageSD" class="secondary" type="button" hidden>Remettre les données sur la carte SD</button>
 </div>
+<div id="exchangeBox" class="card" data-theme="stockage" hidden>
+<h3>Disque d'échange</h3>
+<p class="meta">Un disque USB lisible par Windows et Mac : déposez-y des fichiers depuis le Partage réseau (dossier disque-usb), puis branchez-le sur un ordinateur.</p>
+<p id="exchangeState"></p>
+<ul id="exchangeDisks" class="wifi-list"></ul>
+<div class="backup-actions">
+<button type="button" id="exchangeEject" hidden>Retirer le disque</button>
+<button type="button" id="exchangeForget" class="secondary" hidden>Ne plus utiliser ce disque</button>
+</div>
+<details id="copiesBox" class="backup-settings" hidden>
+<summary>Copies de dossiers</summary>
+<p class="meta">Copiez un dossier du Pi dans un autre, par exemple sur le disque d'échange. La copie ajoute les fichiers nouveaux ou modifiés et n'efface jamais rien dans la destination.</p>
+<ul id="copiesList" class="backup-list"></ul>
+<form id="copiesForm">
+<label>Dossier à copier<input name="source" autocomplete="off" required></label>
+<button type="button" class="secondary" data-browse="source">Parcourir</button>
+<label>Dans le dossier<input name="destination" autocomplete="off" required></label>
+<button type="button" class="secondary" data-browse="destination">Parcourir</button>
+<label class="check"><input name="nightly" type="checkbox">Refaire la copie chaque nuit</label>
+<button>Ajouter la copie</button>
+</form>
+<div id="copiesBrowser" class="backup-browser" hidden>
+<p id="copiesPath" class="backup-path"></p>
+<ul id="copiesDirs" class="backup-list"></ul>
+<div class="backup-actions">
+<button type="button" id="copiesPick">Choisir ce dossier</button>
+<button type="button" id="copiesClose" class="secondary">Fermer</button>
+</div>
+</div>
+</details>
+</div>
 <div id="mobileBox" class="card" data-theme="appli-mobile" hidden>
 <h3>Application mobile</h3>
 <p>Retrouvez ce Pi et ses services sur votre téléphone : dans l'application mobile, touchez « Scanner le code », puis visez ce code.</p>

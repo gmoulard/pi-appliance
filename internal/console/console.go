@@ -39,6 +39,7 @@ import (
 	"github.com/gmoulard/pi-appliance/internal/backup"
 	"github.com/gmoulard/pi-appliance/internal/catalog"
 	"github.com/gmoulard/pi-appliance/internal/cockpit"
+	"github.com/gmoulard/pi-appliance/internal/copies"
 	"github.com/gmoulard/pi-appliance/internal/diagnostic"
 	"github.com/gmoulard/pi-appliance/internal/mail"
 	"github.com/gmoulard/pi-appliance/internal/metrics"
@@ -190,7 +191,11 @@ type Config struct {
 	Network *network.Client
 	// Storage peut être nil (poste de développement) : pas de disque USB.
 	Storage *storage.Client
-	SDCard  *sdcard.Manager
+	// Exchange : disque d'échange lisible par Windows et Mac (TODO-2.110) ; nil : pas réglable ici.
+	Exchange *storage.Exchange
+	// Copies : copies de dossiers par rsync (TODO-2.111) ; nil : pas de copies ici.
+	Copies *copies.Manager
+	SDCard *sdcard.Manager
 	// Resources lit l'état du Pi ; nil : jauges absentes.
 	Resources func() system.Resources
 	// History : historique des graphiques sur 30 jours ; nil : pas de graphiques.
@@ -362,6 +367,10 @@ func Handler(config Config) http.Handler {
 	c.oidcRoutes(mux)
 	c.deviceRoutes(mux)
 	c.homeRelayRoutes(mux)
+	c.exchangeRoutes(mux)
+	if c.Copies != nil {
+		c.Copies.Routes(mux, BasePath+"/api/copies", c.adminOnly)
+	}
 	if c.Backups != nil {
 		if c.Backups.Addresses == nil {
 			c.Backups.Addresses = c.internetHosts

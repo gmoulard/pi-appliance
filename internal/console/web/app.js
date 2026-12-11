@@ -627,6 +627,7 @@ async function loadResources() {
   if (!piSection.hidden) {
     await loadUpdates();
     await loadStorage();
+    await loadExchange();
     await loadSDCard();
     await loadBackups();
     if (!(await loadCockpit())) watchCockpit();
@@ -2677,6 +2678,243 @@ async function loadStorage() {
   return finished;
 }
 
+// Disque d'échange (TODO-2.110) : un disque USB en exFAT, lisible par Windows
+// et Mac, ouvert dans le Partage réseau ; copies de dossiers par rsync dans la
+// même carte (TODO-2.111).
+const exchangeBox = document.getElementById("exchangeBox");
+const exchangeState = document.getElementById("exchangeState");
+const exchangeDisks = document.getElementById("exchangeDisks");
+const exchangeEject = document.getElementById("exchangeEject");
+const exchangeForget = document.getElementById("exchangeForget");
+const copiesBox = document.getElementById("copiesBox");
+const copiesList = document.getElementById("copiesList");
+const copiesForm = document.getElementById("copiesForm");
+const copiesBrowser = document.getElementById("copiesBrowser");
+const copiesPath = document.getElementById("copiesPath");
+const copiesDirs = document.getElementById("copiesDirs");
+let copiesTimer = null;
+let copiesField = null;
+let copiesAt = "/";
+
+function exchangePost(path, body) {
+  return api(`exchange/${path}`, jsonBody("POST", body || {}));
+}
+
+function readableDisk(disk) {
+  return (disk.fstype === "exfat" || disk.fstype === "vfat") && disk.partition;
+}
+
+async function useExchangeDisk(disk) {
+  try {
+    if (readableDisk(disk)) {
+      if (!window.confirm(t("Utiliser {0} comme disque d'échange ? Ses fichiers sont gardés.", diskName(disk)))) return;
+      await exchangePost("use", { partition: disk.partition });
+    } else {
+      if (!window.confirm(t("{0} n'est pas lisible par Windows et Mac : tout son contenu va être effacé pour le préparer. Continuer ?", diskName(disk)))) return;
+      if (!window.confirm(t("Dernière vérification : les fichiers qui sont sur {0} seront perdus définitivement. Effacer le disque ?", diskName(disk)))) return;
+      showMessage([t("Préparation du disque USB…")], "info");
+      await exchangePost("format", { disk: disk.device, erase: true });
+    }
+    showMessage([t("Le disque d'échange est prêt : il apparaît dans le Partage réseau, dossier disque-usb.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+  await loadExchange().catch(() => null);
+}
+
+exchangeEject.addEventListener("click", async () => {
+  try {
+    await exchangePost("eject");
+    showMessage([t("Vous pouvez débrancher le disque. Rebranché, il sera rouvert tout seul.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+  await loadExchange().catch(() => null);
+});
+
+exchangeForget.addEventListener("click", async () => {
+  if (!window.confirm(t("Ne plus utiliser ce disque comme disque d'échange ? Ses fichiers ne sont pas effacés."))) return;
+  try {
+    await exchangePost("forget");
+    showMessage([t("Le disque n'est plus utilisé : vous pouvez le débrancher.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+  await loadExchange().catch(() => null);
+});
+
+async function loadExchange() {
+  let status;
+  try {
+    status = await api("exchange");
+  } catch {
+    exchangeBox.hidden = true;
+    return;
+  }
+  exchangeBox.hidden = false;
+  exchangeDisks.replaceChildren();
+  const target = status.target;
+  exchangeEject.hidden = !(target && target.mounted);
+  exchangeForget.hidden = !target;
+  if (target) {
+    exchangeState.textContent = target.mounted
+      ? t("Le disque d'échange est branché. Avant de le débrancher, cliquez sur « Retirer le disque » ; débranché sans cela, les fichiers déjà copiés sont gardés.")
+      : t("Le disque d'échange est débranché. Rebranchez-le : il sera rouvert tout seul.");
+  } else if (status.disks.length) {
+    exchangeState.textContent = t("Choisissez le disque USB à utiliser comme disque d'échange :");
+    exchangeDisks.replaceChildren(...status.disks.map((disk) => {
+      const item = element("li");
+      const button = element("button");
+      button.type = "button";
+      const detail = readableDisk(disk) ? t("gardé tel quel, avec ses fichiers") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
+      button.append(element("span", diskName(disk)), element("span", detail, "meta"));
+      button.addEventListener("click", () => useExchangeDisk(disk));
+      item.append(button);
+      return item;
+    }));
+  } else {
+    exchangeState.textContent = t("Branchez un disque USB (clé ou disque dur) pour échanger des fichiers avec un ordinateur. Ce doit être un autre disque que celui des données et des sauvegardes.");
+  }
+  await loadCopies().catch(() => null);
+}
+
+function copyOutcome(job, running) {
+  if (running === job.id) return t("Copie en cours…");
+  if (!job.last) return t("Jamais faite");
+  const when = new Date(job.last.end).toLocaleString(LOCALE);
+  if (!job.last.ok) return t("Échec le {0} : {1}", when, job.last.message);
+  const minutes = Math.max(1, Math.round((new Date(job.last.end) - new Date(job.last.start)) / 60000));
+  return t("Dernière copie le {0}, en {1} min", when, minutes);
+}
+
+function watchCopies() {
+  if (copiesTimer) return;
+  copiesTimer = setInterval(async () => {
+    const running = await loadCopies().catch(() => false);
+    if (!running) {
+      clearInterval(copiesTimer);
+      copiesTimer = null;
+    }
+  }, 5000);
+}
+
+// loadCopies rend vrai tant qu'une copie est en cours.
+async function loadCopies() {
+  let status;
+  try {
+    status = await api("copies");
+  } catch {
+    copiesBox.hidden = true;
+    return false;
+  }
+  copiesBox.hidden = false;
+  copiesList.replaceChildren(...status.jobs.map((job) => {
+    const item = element("li");
+    item.append(element("span", t("{0} dans {1}", job.source, job.destination)));
+    item.append(element("span", copyOutcome(job, status.running), "meta"));
+    const nightly = element("label", undefined, "check");
+    const box = element("input");
+    box.type = "checkbox";
+    box.checked = job.nightly;
+    box.addEventListener("change", async () => {
+      try {
+        await api(`copies/${encodeURIComponent(job.id)}`, jsonBody("PUT", { nightly: box.checked }));
+      } catch (error) {
+        showMessage([error.message], "error");
+      }
+      await loadCopies().catch(() => null);
+    });
+    nightly.append(box, t("Chaque nuit vers {0} h", status.hour));
+    const run = element("button", t("Copier maintenant"));
+    run.type = "button";
+    run.disabled = status.running !== "";
+    run.addEventListener("click", async () => {
+      try {
+        await api(`copies/${encodeURIComponent(job.id)}/run`, jsonBody("POST", {}));
+      } catch (error) {
+        showMessage([error.message], "error");
+      }
+      await loadCopies().catch(() => null);
+    });
+    const remove = element("button", t("Retirer cette copie"), "secondary");
+    remove.type = "button";
+    remove.disabled = status.running === job.id;
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(t("Retirer cette copie de la liste ? Les fichiers déjà copiés sont gardés."))) return;
+      try {
+        await api(`copies/${encodeURIComponent(job.id)}`, { method: "DELETE" });
+      } catch (error) {
+        showMessage([error.message], "error");
+      }
+      await loadCopies().catch(() => null);
+    });
+    item.append(nightly, run, remove);
+    return item;
+  }));
+  const running = status.running !== "";
+  if (running) watchCopies();
+  return running;
+}
+
+async function browseCopies(path) {
+  let listing;
+  try {
+    listing = await api(`copies/browse?path=${encodeURIComponent(path)}`);
+  } catch (error) {
+    if (path !== "/") return browseCopies("/");
+    showMessage([error.message], "error");
+    return;
+  }
+  copiesAt = listing.path;
+  copiesPath.textContent = listing.path;
+  copiesBrowser.hidden = false;
+  const entry = (name, target) => {
+    const item = element("li");
+    const button = element("button", name, "secondary");
+    button.type = "button";
+    button.addEventListener("click", () => browseCopies(target));
+    item.append(button);
+    return item;
+  };
+  const items = listing.parent ? [entry(t("Dossier parent"), listing.parent)] : [];
+  for (const name of listing.dirs) items.push(entry(name, listing.path === "/" ? `/${name}` : `${listing.path}/${name}`));
+  copiesDirs.replaceChildren(...items);
+}
+
+for (const button of copiesForm.querySelectorAll("[data-browse]")) {
+  button.addEventListener("click", () => {
+    copiesField = copiesForm.elements[button.dataset.browse];
+    browseCopies(copiesField.value || "/");
+  });
+}
+
+document.getElementById("copiesPick").addEventListener("click", () => {
+  if (copiesField) copiesField.value = copiesAt;
+  copiesBrowser.hidden = true;
+});
+
+document.getElementById("copiesClose").addEventListener("click", () => {
+  copiesBrowser.hidden = true;
+});
+
+copiesForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = copiesForm.elements;
+  try {
+    await api("copies", jsonBody("POST", {
+      source: fields.source.value.trim(),
+      destination: fields.destination.value.trim(),
+      nightly: fields.nightly.checked,
+    }));
+    copiesForm.reset();
+    copiesBrowser.hidden = true;
+    showMessage([t("Copie ajoutée : lancez-la avec « Copier maintenant », ou cochez « Chaque nuit ».")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+  await loadCopies().catch(() => null);
+});
+
 const sdcardBox = document.getElementById("sdcardBox");
 const sdcardState = document.getElementById("sdcardState");
 const sdcardCards = document.getElementById("sdcardCards");
@@ -2695,6 +2933,7 @@ const SDCARD_REFUSED = {
   system: t("c'est le disque du système de ce Pi"),
   data: t("c'est le disque des données des services"),
   backup: t("c'est le disque des sauvegardes"),
+  exchange: t("c'est le disque d'échange"),
   mounted: t("utilisée par le Pi en ce moment"),
   empty: t("lecteur sans carte"),
   "too-small": t("trop petite pour l'image"),
@@ -2879,16 +3118,22 @@ async function backupRequest(path, body) {
   });
 }
 
+// Disque déjà prêt pour les sauvegardes : ext4, ou exFAT (TODO-2.110).
+function backupReady(disk) {
+  return (disk.fstype === "ext4" || disk.fstype === "exfat") && disk.partition;
+}
+
 async function useBackupDisk(disk) {
   try {
-    if (disk.fstype === "ext4" && disk.partition) {
+    if (backupReady(disk)) {
       if (!window.confirm(t("Utiliser {0} pour les sauvegardes ? Il devra rester branché.", diskName(disk)))) return;
       await backupRequest("backups/disk/use", { partition: disk.partition });
     } else {
       if (!window.confirm(t("Tout le contenu de {0} va être effacé, pour le préparer à recevoir les sauvegardes. Continuer ?", diskName(disk)))) return;
       if (!window.confirm(t("Dernière vérification : les fichiers qui sont sur {0} seront perdus définitivement. Effacer le disque ?", diskName(disk)))) return;
+      const fs = window.confirm(t("Le préparer pour qu'un ordinateur Windows ou Mac puisse aussi le lire (exFAT) ?\n\nOK : lisible par un ordinateur. Annuler : réservé au Pi (ext4), plus sûr en cas de coupure de courant.")) ? "exfat" : "";
       showMessage([t("Préparation du disque USB…")], "info");
-      await backupRequest("backups/disk/format", { disk: disk.device, erase: true });
+      await backupRequest("backups/disk/format", { disk: disk.device, erase: true, fs });
     }
     showMessage([t("Le disque de sauvegarde est prêt.")], "success");
   } catch (error) {
@@ -3008,8 +3253,7 @@ async function loadBackups() {
       const item = element("li");
       const button = element("button");
       button.type = "button";
-      const ready = disk.fstype === "ext4" && disk.partition;
-      const detail = ready ? t("prêt") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
+      const detail = backupReady(disk) ? t("prêt") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
       button.append(element("span", diskName(disk)), element("span", detail, "meta"));
       button.addEventListener("click", () => useBackupDisk(disk));
       item.append(button);
@@ -6850,7 +7094,7 @@ async function loadWholeRestore() {
     return status;
   }
   if (!status.disk_ready) {
-    const disks = (status.disk ? status.disk.disks : []).filter((disk) => disk.fstype === "ext4" && disk.partition);
+    const disks = (status.disk ? status.disk.disks : []).filter(backupReady);
     restoreState.textContent = disks.length ? t("Choisissez le disque USB des sauvegardes :") : t("Branchez le disque USB des sauvegardes.");
     restoreDisks.replaceChildren(...disks.map((disk) => {
       const item = element("li");
