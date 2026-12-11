@@ -627,7 +627,6 @@ async function loadResources() {
   if (!piSection.hidden) {
     await loadUpdates();
     await loadStorage();
-    await loadExchange();
     await loadSDCard();
     await loadBackups();
     if (!(await loadCockpit())) watchCockpit();
@@ -2511,7 +2510,7 @@ async function uninstall(service, button) {
 const storageBox = document.getElementById("storageBox");
 const storageState = document.getElementById("storageState");
 const storageDisks = document.getElementById("storageDisks");
-const storageSD = document.getElementById("storageSD");
+const storageExchange = document.getElementById("storageExchange");
 let storageTimer = null;
 
 function diskName(disk) {
@@ -2566,12 +2565,12 @@ function changeDisk(disk) {
   startMove("storage/use", { partition: disk.partition }, disk);
 }
 
-storageSD.addEventListener("click", () => {
+function backToSD() {
   if (!window.confirm(t("Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés."))) {
     return;
   }
   startMove("storage/sd", {}, null);
-});
+}
 
 function formatDisk(disk) {
   if (!window.confirm(t("Tout le contenu de {0} va être effacé, pour le préparer à recevoir les données de vos services. Continuer ?", diskName(disk)))) {
@@ -2605,16 +2604,41 @@ function moveText(move) {
   return move && (MOVE_STATES[move.kind] || MOVE_STATES.use)[move.state];
 }
 
-// diskButton : un disque USB de la liste, prêt (ext4) ou à préparer.
-function diskButton(disk, use) {
+// diskItem : un disque USB, ce qu'il porte et, dessous, un bouton par action
+// possible ; toute la gestion des disques USB est dans la carte « Disque USB »
+// (demande de l'utilisateur du 2026-12-11, TODO-2.112).
+function diskItem(disk, roles) {
   const item = element("li");
-  const button = element("button");
-  button.type = "button";
-  const ready = disk.fstype === "ext4" && disk.partition;
-  const detail = ready ? t("prêt") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
-  button.append(element("span", diskName(disk)), element("span", detail, "meta"));
-  button.addEventListener("click", () => (ready ? use(disk) : formatDisk(disk)));
-  item.append(button);
+  item.append(element("strong", diskName(disk)));
+  const actions = element("div", "", "disk-actions");
+  const action = (label, run, secondary = true) => {
+    const button = element("button", label, secondary ? "secondary" : "");
+    button.type = "button";
+    button.addEventListener("click", run);
+    actions.append(button);
+  };
+  if (roles.data) {
+    item.append(element("span", t("porte les données des services"), "meta"));
+    action(t("Remettre les données sur la carte SD"), backToSD);
+  } else if (roles.backup) {
+    item.append(element("span", t("porte les sauvegardes"), "meta"));
+  } else if (roles.exchange) {
+    item.append(element("span", t("disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur"), "meta"));
+    action(t("Retirer le disque"), ejectExchange, false);
+    action(t("Ne plus utiliser ce disque"), forgetExchange);
+  } else {
+    const ready = disk.fstype === "ext4" && disk.partition;
+    const detail = ready ? t("prêt")
+      : readableDisk(disk) ? t("lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange")
+      : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
+    item.append(element("span", detail, "meta"));
+    const use = roles.dataOnUSB ? changeDisk : useDisk;
+    action(roles.dataOnUSB ? t("Y déplacer les données des services") : t("Y placer les données des services"),
+      () => (ready ? use(disk) : formatDisk(disk)));
+    if (roles.backupFree) action(t("Y faire les sauvegardes"), () => useBackupDisk(disk));
+    if (roles.exchangeFree) action(t("En faire le disque d'échange"), () => useExchangeDisk(disk));
+  }
+  if (actions.childElementCount) item.append(actions);
   return item;
 }
 
@@ -2627,23 +2651,34 @@ async function loadStorage() {
     storageBox.hidden = true;
     return false;
   }
+  const [backups, exchange] = await Promise.all([api("backups").catch(() => null), api("exchange").catch(() => null)]);
   storageBox.hidden = false;
   storageDisks.replaceChildren();
-  storageSD.hidden = true;
+  storageExchange.hidden = true;
+  await loadCopies().catch(() => null);
   const move = status.move;
   if (moveText(move)) {
     storageState.textContent = moveText(move);
     watchStorage();
     return false;
   }
+  const backupTarget = backups && backups.disk && backups.disk.target;
+  const exchangeTarget = exchange && exchange.target;
+  if (exchangeTarget && !exchangeTarget.mounted) {
+    storageExchange.textContent = t("Le disque d'échange est débranché. Rebranchez-le : il sera rouvert tout seul.");
+    storageExchange.hidden = false;
+  }
+  const list = () => storageDisks.replaceChildren(...status.disks.map((disk) => diskItem(disk, {
+    data: Boolean(status.data && disk.partition === status.data.device),
+    backup: Boolean(backupTarget && disk.partition === backupTarget.device),
+    exchange: Boolean(exchangeTarget && disk.partition === exchangeTarget.device),
+    dataOnUSB: Boolean(status.data),
+    backupFree: Boolean(backups && backups.disk && !backupTarget && backups.running === ""),
+    exchangeFree: Boolean(exchange && !exchangeTarget),
+  })));
   if (status.data) {
     storageState.textContent = t("Les données de vos services sont sur le disque USB. Laissez-le branché : sans lui, les services ne démarrent pas.");
-    const others = status.disks.filter((disk) => disk.partition !== status.data.device);
-    if (others.length > 0) {
-      storageState.textContent += " " + t("Pour changer de disque, choisissez-en un autre :");
-      storageDisks.replaceChildren(...others.map((disk) => diskButton(disk, changeDisk)));
-    }
-    storageSD.hidden = false;
+    list();
     if (move && move.state === "done" && storageTimer) {
       showMessage([move.kind === "change"
         ? t("Les données de vos services sont maintenant sur le nouveau disque USB. Vos services ont redémarré. L'ancien disque peut être débranché : ses fichiers n'ont pas été effacés.")
@@ -2674,18 +2709,13 @@ async function loadStorage() {
   storageState.textContent = status.disks.length > 1
     ? t("Les données de vos services sont sur la carte SD. Vous pouvez les placer sur l'un de ces disques USB :")
     : t("Les données de vos services sont sur la carte SD. Vous pouvez les placer sur ce disque USB :");
-  storageDisks.replaceChildren(...status.disks.map((disk) => diskButton(disk, useDisk)));
+  list();
   return finished;
 }
 
-// Disque d'échange (TODO-2.110) : un disque USB en exFAT, lisible par Windows
-// et Mac, ouvert dans le Partage réseau ; copies de dossiers par rsync dans la
-// même carte (TODO-2.111).
-const exchangeBox = document.getElementById("exchangeBox");
-const exchangeState = document.getElementById("exchangeState");
-const exchangeDisks = document.getElementById("exchangeDisks");
-const exchangeEject = document.getElementById("exchangeEject");
-const exchangeForget = document.getElementById("exchangeForget");
+// Disque d'échange (TODO-2.110) : un disque USB en exFAT ou FAT32, lisible par
+// Windows et Mac, ouvert dans le Partage réseau ; choisi, retiré et copies de
+// dossiers par rsync (TODO-2.111) dans la carte « Disque USB » (TODO-2.112).
 const copiesBox = document.getElementById("copiesBox");
 const copiesList = document.getElementById("copiesList");
 const copiesForm = document.getElementById("copiesForm");
@@ -2719,20 +2749,20 @@ async function useExchangeDisk(disk) {
   } catch (error) {
     showMessage([error.message], "error");
   }
-  await loadExchange().catch(() => null);
+  await loadStorage().catch(() => null);
 }
 
-exchangeEject.addEventListener("click", async () => {
+async function ejectExchange() {
   try {
     await exchangePost("eject");
     showMessage([t("Vous pouvez débrancher le disque. Rebranché, il sera rouvert tout seul.")], "success");
   } catch (error) {
     showMessage([error.message], "error");
   }
-  await loadExchange().catch(() => null);
-});
+  await loadStorage().catch(() => null);
+}
 
-exchangeForget.addEventListener("click", async () => {
+async function forgetExchange() {
   if (!window.confirm(t("Ne plus utiliser ce disque comme disque d'échange ? Ses fichiers ne sont pas effacés."))) return;
   try {
     await exchangePost("forget");
@@ -2740,42 +2770,7 @@ exchangeForget.addEventListener("click", async () => {
   } catch (error) {
     showMessage([error.message], "error");
   }
-  await loadExchange().catch(() => null);
-});
-
-async function loadExchange() {
-  let status;
-  try {
-    status = await api("exchange");
-  } catch {
-    exchangeBox.hidden = true;
-    return;
-  }
-  exchangeBox.hidden = false;
-  exchangeDisks.replaceChildren();
-  const target = status.target;
-  exchangeEject.hidden = !(target && target.mounted);
-  exchangeForget.hidden = !target;
-  if (target) {
-    exchangeState.textContent = target.mounted
-      ? t("Le disque d'échange est branché. Avant de le débrancher, cliquez sur « Retirer le disque » ; débranché sans cela, les fichiers déjà copiés sont gardés.")
-      : t("Le disque d'échange est débranché. Rebranchez-le : il sera rouvert tout seul.");
-  } else if (status.disks.length) {
-    exchangeState.textContent = t("Choisissez le disque USB à utiliser comme disque d'échange :");
-    exchangeDisks.replaceChildren(...status.disks.map((disk) => {
-      const item = element("li");
-      const button = element("button");
-      button.type = "button";
-      const detail = readableDisk(disk) ? t("gardé tel quel, avec ses fichiers") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
-      button.append(element("span", diskName(disk)), element("span", detail, "meta"));
-      button.addEventListener("click", () => useExchangeDisk(disk));
-      item.append(button);
-      return item;
-    }));
-  } else {
-    exchangeState.textContent = t("Branchez un disque USB (clé ou disque dur) pour échanger des fichiers avec un ordinateur. Ce doit être un autre disque que celui des données et des sauvegardes.");
-  }
-  await loadCopies().catch(() => null);
+  await loadStorage().catch(() => null);
 }
 
 function copyOutcome(job, running) {
@@ -3083,7 +3078,6 @@ sdcardCancel.addEventListener("click", async () => {
 const backupBox = document.getElementById("backupBox");
 const backupState = document.getElementById("backupState");
 const backupLast = document.getElementById("backupLast");
-const backupDisks = document.getElementById("backupDisks");
 const backupActions = document.getElementById("backupActions");
 const backupNow = document.getElementById("backupNow");
 const backupHour = document.getElementById("backupHour");
@@ -3120,13 +3114,16 @@ async function backupRequest(path, body) {
 
 // Disque déjà prêt pour les sauvegardes : ext4, ou exFAT (TODO-2.110).
 function backupReady(disk) {
-  return (disk.fstype === "ext4" || disk.fstype === "exfat") && disk.partition;
+  return ["ext4", "exfat", "vfat"].includes(disk.fstype) && disk.partition;
 }
 
 async function useBackupDisk(disk) {
   try {
     if (backupReady(disk)) {
-      if (!window.confirm(t("Utiliser {0} pour les sauvegardes ? Il devra rester branché.", diskName(disk)))) return;
+      const question = disk.fstype === "ext4"
+        ? t("Utiliser {0} pour les sauvegardes ? Il devra rester branché.", diskName(disk))
+        : t("Utiliser {0} pour les sauvegardes ? Rien n'est effacé : ses fichiers restent dessus. Il devra rester branché.", diskName(disk));
+      if (!window.confirm(question)) return;
       await backupRequest("backups/disk/use", { partition: disk.partition });
     } else {
       if (!window.confirm(t("Tout le contenu de {0} va être effacé, pour le préparer à recevoir les sauvegardes. Continuer ?", diskName(disk)))) return;
@@ -3140,6 +3137,7 @@ async function useBackupDisk(disk) {
     showMessage([error.message], "error");
   }
   await loadBackups().catch(() => null);
+  await loadStorage().catch(() => null);
 }
 
 async function restoreService(snapshot, service) {
@@ -3230,7 +3228,6 @@ async function loadBackups() {
   backupBox.hidden = false;
   backupSettings = status.settings;
   if (!backupSettingsForm.contains(document.activeElement)) showBackupSettings(status.settings);
-  backupDisks.replaceChildren();
   backupLast.hidden = !status.last;
   if (status.last) {
     const when = new Date(status.last.at).toLocaleString(LOCALE);
@@ -3247,18 +3244,8 @@ async function loadBackups() {
   } else if (!status.disk_ready && (!status.destination || (status.disk && status.disk.disks.length))) {
     const disks = status.disk ? status.disk.disks : [];
     backupState.textContent = disks.length
-      ? t("Choisissez le disque USB qui recevra les sauvegardes (pas celui des données) :")
+      ? t("Choisissez le disque des sauvegardes dans la carte « Disque USB » : bouton « Y faire les sauvegardes ».")
       : t("Branchez un disque USB pour sauvegarder vos services et vos réglages chaque nuit. Ce doit être un autre disque que celui des données.");
-    backupDisks.replaceChildren(...disks.map((disk) => {
-      const item = element("li");
-      const button = element("button");
-      button.type = "button";
-      const detail = backupReady(disk) ? t("prêt") : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
-      button.append(element("span", diskName(disk)), element("span", detail, "meta"));
-      button.addEventListener("click", () => useBackupDisk(disk));
-      item.append(button);
-      return item;
-    }));
   } else {
     const s = status.settings;
     backupState.textContent = s.enabled
@@ -3503,7 +3490,7 @@ function showBackupPeer(peer, diskToChoose) {
   const hosting = peer.hosting;
   backupHostingForm.hidden = !hosting.available;
   backupHostingState.textContent = !hosting.available
-    ? diskToChoose ? t("Choisissez d'abord ci-dessus le disque qui recevra les sauvegardes : celles de votre proche y seront gardées.") : t("Branchez d'abord un disque de sauvegarde pour accueillir un proche.")
+    ? diskToChoose ? t("Choisissez d'abord le disque des sauvegardes dans la carte « Disque USB » : celles de votre proche y seront gardées.") : t("Branchez d'abord un disque de sauvegarde pour accueillir un proche.")
     : hosting.code_expires && backupCode
       ? hosting.address
         ? t("Sur le Pi de votre proche, saisissez l'adresse de ce Pi, {0}, et le code {1}, valable une heure.", hosting.address, backupCode)

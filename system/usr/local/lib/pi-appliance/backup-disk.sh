@@ -14,13 +14,13 @@
 
 # Disque USB des sauvegardes, pour la console (spécification 9.1) : un disque
 # USB autre que celui des données et que le disque d'échange, monté sur
-# BACKUP_MOUNT. Un disque déjà en ext4 ou en exFAT (lisible par Windows et
-# Mac, TODO-2.110) est utilisé tel quel ; sinon la console propose de le
+# BACKUP_MOUNT. Un disque déjà en ext4, en exFAT ou en FAT32 (lisibles par
+# Windows et Mac, TODO-2.110) est utilisé tel quel, sans rien effacer ; sinon la console propose de le
 # formater en ext4 ou en exFAT, avec accord. Toujours un objet JSON sur la sortie standard ; code de retour 0 si
 # la demande a réussi, 1 sinon (champs « error » et « message »).
 #
 #   backup-disk.sh status              disques USB proposés, disque de sauvegarde
-#   backup-disk.sh use /dev/sdb1       sauvegarder sur cette partition ext4 ou exFAT
+#   backup-disk.sh use /dev/sdb1       sauvegarder sur cette partition ext4, exFAT ou FAT32
 #   backup-disk.sh format /dev/sdb [exfat]
 #                                      effacer le disque, une partition ext4 (ou exFAT), puis « use »
 #   backup-disk.sh forget              ne plus sauvegarder sur ce disque (remise à zéro), sans rien y effacer
@@ -84,12 +84,12 @@ check_device() {
 	fi
 }
 
-# backup_options <type> : options de montage. exFAT n'a ni propriétaire ni
-# droits : tout appartient à root, lisible par lui seul (comme le chmod 0700 de
-# l'ext4).
+# backup_options <type> : options de montage. exFAT et FAT32 n'ont ni
+# propriétaire ni droits : tout appartient à root, lisible par lui seul (comme
+# le chmod 0700 de l'ext4).
 backup_options() {
 	case "$1" in
-	exfat) echo "noatime,uid=0,gid=0,fmask=0177,dmask=0077" ;;
+	exfat | vfat) echo "noatime,uid=0,gid=0,fmask=0177,dmask=0077" ;;
 	*) echo "defaults,noatime" ;;
 	esac
 }
@@ -98,7 +98,7 @@ use_partition() {
 	part=$1
 	fstype=$(lsblk -n -o FSTYPE "$part" 2>/dev/null | head -n 1)
 	case "$fstype" in
-	ext4 | exfat) ;;
+	ext4 | exfat | vfat) ;;
 	*) fail not-ext4 "Ce disque doit d'abord être formaté." ;;
 	esac
 	uuid=$(blkid -s UUID -o value "$part")
@@ -114,7 +114,7 @@ use_partition() {
 	# rebranche (remonté par udev, exchange-disk.sh plugged).
 	sed -i "\\# $BACKUP_MOUNT #d" "$FSTAB"
 	passno=2
-	if [ "$fstype" = exfat ]; then passno=0; fi
+	if [ "$fstype" != ext4 ]; then passno=0; fi
 	echo "UUID=$uuid $BACKUP_MOUNT $fstype $(backup_options "$fstype"),nofail 0 $passno" >>"$FSTAB"
 	systemctl daemon-reload || true
 	jq -n '{ok: true}'

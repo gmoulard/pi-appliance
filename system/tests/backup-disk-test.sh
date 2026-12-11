@@ -85,6 +85,37 @@ if [ "$got" != /dev/sda1 ]; then
 	failures=$((failures + 1))
 fi
 
+# Disque exFAT ou FAT32 : monté tel quel (rien d'effacé), sans chmod, fsck sauté.
+for fat in exfat vfat; do
+	BACKUP_MOUNT=$TMP/backup-$fat
+	printf 'PARTUUID=1 / ext4 defaults 0 1\n' >"$FSTAB"
+	got=$(
+		lsblk() { echo "$fat"; }
+		blkid() { echo 1234-ABCD; }
+		mount() { echo "$*" >"$TMP/mount"; }
+		chmod() { echo chmod >>"$TMP/forbidden"; }
+		use_partition /dev/sdb1
+	)
+	if [ "$(echo "$got" | jq -c .)" != '{"ok":true}' ] || [ -e "$TMP/forbidden" ]; then
+		echo "ÉCHEC disque $fat : $got"
+		failures=$((failures + 1))
+	fi
+	if [ "$(cat "$TMP/mount")" != "-t $fat -o noatime,uid=0,gid=0,fmask=0177,dmask=0077 /dev/sdb1 $BACKUP_MOUNT" ]; then
+		echo "ÉCHEC montage $fat : $(cat "$TMP/mount")"
+		failures=$((failures + 1))
+	fi
+	if ! grep -qx "UUID=1234-ABCD $BACKUP_MOUNT $fat noatime,uid=0,gid=0,fmask=0177,dmask=0077,nofail 0 0" "$FSTAB"; then
+		echo "ÉCHEC fstab $fat : $(cat "$FSTAB")"
+		failures=$((failures + 1))
+	fi
+done
+
+# Autre système de fichiers (NTFS) : refusé, à formater.
+if (lsblk() { echo ntfs; }; use_partition /dev/sdb1) >/dev/null 2>&1; then
+	echo "ÉCHEC NTFS accepté"
+	failures=$((failures + 1))
+fi
+
 if [ "$failures" -gt 0 ]; then
 	echo "$failures échec(s)"
 	exit 1

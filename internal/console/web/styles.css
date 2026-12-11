@@ -584,6 +584,31 @@ a {
   font-weight: 400;
 }
 
+/* Disques USB : un bloc par disque, ce qu'il porte, puis ses actions. */
+.disk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.disk-list li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--brand-pale);
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.disk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 /* Sauvegardes : bouton et heure de la nuit, puis une ligne par sauvegarde. */
 .backup-actions {
   display: flex;
