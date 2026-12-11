@@ -1091,6 +1091,20 @@ main [data-theme] > :is(h2, h3) + .app-tags {
   fill: var(--card);
 }
 
+/* Alimentation heure par heure (TODO-2.113) : vert correcte, rouge trop faible. */
+.chart.power .ok {
+  fill: #1f9d55;
+}
+
+.chart.power .low {
+  fill: #d62839;
+}
+
+.chart .tip.warning {
+  color: #b3202f;
+  font-weight: 700;
+}
+
 textarea {
   box-sizing: border-box;
   width: 100%;

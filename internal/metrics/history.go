@@ -47,10 +47,14 @@ type Sample struct {
 	// Compteurs réseau du noyau, cumulés depuis le démarrage du Pi.
 	Received, Sent uint64
 	Network        bool
+	// Power : alimentation vue par la puce ; nil hors d'un Pi.
+	Power *system.Power
 }
 
 // Point : une heure de l'historique. Processeur et mémoire en moyenne,
-// température au plus haut, disque à la dernière mesure, réseau en total.
+// température au plus haut, disque à la dernière mesure, réseau en total ;
+// Undervoltage vrai si l'alimentation a été trop faible pendant l'heure, nil
+// si elle n'est pas connue (TODO-2.113).
 type Point struct {
 	Time         time.Time `json:"time"`
 	CPUPercent   *float64  `json:"cpu_percent,omitempty"`
@@ -59,6 +63,7 @@ type Point struct {
 	Disk         *float64  `json:"disk_percent,omitempty"`
 	ReceivedMB   *float64  `json:"received_mb,omitempty"`
 	SentMB       *float64  `json:"sent_mb,omitempty"`
+	Undervoltage *bool     `json:"undervoltage,omitempty"`
 }
 
 // hour : l'heure en cours, pas encore écrite.
@@ -73,6 +78,9 @@ type hour struct {
 	Received    uint64    `json:"received"`
 	Sent        uint64    `json:"sent"`
 	Network     bool      `json:"network"`
+	// Power : alimentation mesurée pendant l'heure ; Undervoltage : trop faible.
+	Power        bool `json:"power,omitempty"`
+	Undervoltage bool `json:"undervoltage,omitempty"`
 }
 
 type file struct {
@@ -85,13 +93,16 @@ type History struct {
 	Path string
 	Now  func() time.Time
 
-	mu       sync.Mutex
-	points   []Point
-	current  *hour
-	lastRx   uint64
-	lastTx   uint64
-	lastNet  bool
-	modified bool
+	mu      sync.Mutex
+	points  []Point
+	current *hour
+	lastRx  uint64
+	lastTx  uint64
+	lastNet bool
+	// lastSince : sous-tension depuis le démarrage à la mesure précédente ;
+	// nil avant la première mesure de la console.
+	lastSince *bool
+	modified  bool
 }
 
 func (h *History) now() time.Time {
@@ -150,7 +161,7 @@ func (h *History) save() error {
 func (h *History) Clear() error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.points, h.current, h.lastNet, h.modified = nil, nil, false, false
+	h.points, h.current, h.lastNet, h.lastSince, h.modified = nil, nil, false, nil, false
 	if err := os.Remove(h.Path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
@@ -196,6 +207,17 @@ func (h *History) Record(sample Sample) error {
 		h.lastRx, h.lastTx = sample.Received, sample.Sent
 	}
 	h.lastNet = sample.Network
+	if power := sample.Power; power != nil {
+		c.Power = true
+		// Une baisse entre deux mesures ne se voit que par le bit « depuis
+		// le démarrage » qui passe à vrai ; NE PAS compter ce bit seul à la
+		// première mesure : il peut dater d'avant le démarrage de la console.
+		if power.UndervoltageNow || (h.lastSince != nil && !*h.lastSince && power.UndervoltageSinceBoot) {
+			c.Undervoltage = true
+		}
+		since := power.UndervoltageSinceBoot
+		h.lastSince = &since
+	}
 	h.modified = true
 	if closed {
 		h.prune(now)
@@ -260,6 +282,10 @@ func (h *History) Run(ctx context.Context, every time.Duration, read func() Samp
 
 func (c *hour) point() Point {
 	point := Point{Time: c.Start, TemperatureC: c.Temperature, Disk: c.Disk}
+	if c.Power {
+		undervoltage := c.Undervoltage
+		point.Undervoltage = &undervoltage
+	}
 	if c.CPUCount > 0 {
 		point.CPUPercent = rounded(c.CPUSum / float64(c.CPUCount))
 	}
@@ -281,7 +307,7 @@ func rounded(value float64) *float64 {
 // Measure fait une mesure de l'état du Pi lu par system.Read. Le disque est
 // celui des données des services : le disque USB s'il y en a un, sinon la carte SD.
 func Measure(resources system.Resources) Sample {
-	sample := Sample{CPUPercent: resources.CPUPercent, TemperatureC: resources.TemperatureC}
+	sample := Sample{CPUPercent: resources.CPUPercent, TemperatureC: resources.TemperatureC, Power: resources.Power}
 	if memory := resources.Memory; memory != nil && memory.TotalMB > 0 {
 		sample.MemoryPercent = rounded(100 * float64(memory.UsedMB) / float64(memory.TotalMB))
 	}

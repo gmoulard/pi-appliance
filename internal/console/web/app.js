@@ -882,6 +882,52 @@ function chart(spec, points, start, end, hours) {
   return figure;
 }
 
+// powerStrip : alimentation heure par heure (TODO-2.113), vert si correcte,
+// rouge si trop faible, rien si inconnue ; null sans aucune mesure.
+function powerStrip(points, start, end, hours) {
+  const measured = points.filter((point) => typeof point.undervoltage === "boolean" && Date.parse(point.time) >= start - HOUR);
+  if (measured.length === 0) {
+    return null;
+  }
+  const figure = element("figure", undefined, "chart power");
+  figure.append(element("figcaption", t("Alimentation")));
+  const width = CHART.width;
+  const height = 44;
+  const { left, right } = CHART;
+  const x = (time) => left + ((Math.max(time, start) - start) / (end - start)) * (width - left - right);
+  const svg = svgNode("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" });
+  for (const point of measured) {
+    const from = x(Date.parse(point.time));
+    const to = x(Math.min(Date.parse(point.time) + HOUR, end));
+    if (to <= from) continue;
+    svg.append(svgNode("rect", { x: from, y: 2, width: Math.max(to - from, 1.5), height: 20, class: point.undervoltage ? "low" : "ok" }));
+  }
+  for (const [time, anchor] of [[start, "start"], [end, "end"]]) {
+    const label = svgNode("text", { x: x(time), y: height - 4, class: "axis", "text-anchor": anchor });
+    label.textContent = dateText(time, hours);
+    svg.append(label);
+  }
+  const low = measured.filter((point) => point.undervoltage);
+  const summary = low.length === 0
+    ? t("Aucune baisse de tension sur cette période.")
+    : t("Alimentation trop faible pendant {0}, la dernière fois {1}.", plural(low.length, t("heure"), t("heures")),
+      new Date(low.at(-1).time).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))
+      + " " + t("Utilisez l'alimentation officielle du Pi, et évitez les câbles longs ou fins.");
+  svg.setAttribute("aria-label", summary);
+  const tip = element("p", summary, low.length ? "tip warning" : "tip");
+  svg.addEventListener("pointermove", (event) => {
+    const box = svg.getBoundingClientRect();
+    const at = start + (((event.clientX - box.left) * (width / box.width) - left) / (width - left - right)) * (end - start);
+    const point = measured.find((p) => Date.parse(p.time) <= at && at < Date.parse(p.time) + HOUR);
+    if (!point) return;
+    const when = new Date(point.time).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    tip.textContent = `${when} : ${point.undervoltage ? t("Trop faible") : t("Correcte")}`;
+  });
+  svg.addEventListener("pointerleave", () => { tip.textContent = summary; });
+  figure.append(svg, tip);
+  return figure;
+}
+
 async function loadHistory() {
   const history = await api("system/history").catch(() => null);
   if (!history) {
@@ -892,7 +938,7 @@ async function loadHistory() {
   const end = Date.now();
   const start = end - historyHours * HOUR;
   const points = history.points.filter((point) => Date.parse(point.time) >= start - HOUR);
-  const charts = CHARTS.map((spec) => chart(spec, points, start, end, historyHours)).filter(Boolean);
+  const charts = [powerStrip(points, start, end, historyHours), ...CHARTS.map((spec) => chart(spec, points, start, end, historyHours))].filter(Boolean);
   piCharts.replaceChildren(...charts);
   noHistory.hidden = charts.length > 0;
 }

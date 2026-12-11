@@ -17,8 +17,11 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/gmoulard/pi-appliance/internal/system"
 )
 
 func value(v float64) *float64 { return &v }
@@ -66,6 +69,45 @@ func TestRecordAggregatesByHour(t *testing.T) {
 	}
 	if points := h.Points(); len(points) != 2 || points[1].ReceivedMB != nil {
 		t.Fatalf("%+v", points)
+	}
+}
+
+// Alimentation : une heure est marquée si la sous-tension est vue en ce moment
+// ou si le bit « depuis le démarrage » passe à vrai entre deux mesures ; ce bit
+// déjà vrai à la première mesure ne compte pas (baisse d'avant la console).
+func TestUndervoltageByHour(t *testing.T) {
+	h, c := newHistory(t)
+	hours := [][]*system.Power{
+		{{UndervoltageSinceBoot: true}, {UndervoltageSinceBoot: true}},
+		{nil, nil},
+		{{}, {}},
+		{{}, {UndervoltageSinceBoot: true}},
+		{{UndervoltageSinceBoot: true}, {UndervoltageNow: true, UndervoltageSinceBoot: true}},
+		{{UndervoltageSinceBoot: true}},
+	}
+	for _, powers := range hours {
+		for _, power := range powers {
+			if err := h.Record(Sample{Power: power}); err != nil {
+				t.Fatal(err)
+			}
+			c.t = c.t.Add(20 * time.Minute)
+		}
+		c.t = c.t.Truncate(time.Hour).Add(time.Hour)
+	}
+	var got []string
+	for _, point := range h.Points() {
+		switch {
+		case point.Undervoltage == nil:
+			got = append(got, "?")
+		case *point.Undervoltage:
+			got = append(got, "faible")
+		default:
+			got = append(got, "ok")
+		}
+	}
+	want := []string{"ok", "?", "ok", "faible", "faible", "ok"}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Fatalf("%v, attendu %v", got, want)
 	}
 }
 
