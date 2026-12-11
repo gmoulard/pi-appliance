@@ -911,7 +911,53 @@ func (c *console) listServices(w http.ResponseWriter, r *http.Request) {
 		views = append(views, view)
 	}
 	// internet : la demande vient d'internet (« Ouvrir » mène à internet_address).
-	writeJSON(w, http.StatusOK, map[string]any{"services": views, "internet": c.fromInternet(r), "pi": c.piName()})
+	writeJSON(w, http.StatusOK, map[string]any{"services": views, "internet": c.fromInternet(r), "pi": c.piName(), "system": c.systemAddresses(r)})
+}
+
+// SystemAddress : la console et Cockpit, qui ne sont pas des services de la
+// marketplace, dans le tableau de la page d'accueil (TODO-3.28).
+type SystemAddress struct {
+	Name     string `json:"name"`
+	Home     string `json:"home"`
+	Internet string `json:"internet,omitempty"`
+}
+
+// systemAddresses : à la maison, l'adresse par laquelle la console a été
+// ouverte ; depuis internet, <nom>.local. Cockpit seulement pour un compte qui
+// peut l'ouvrir, une fois installé.
+func (c *console) systemAddresses(r *http.Request) []SystemAddress {
+	homeHost := r.Host
+	if c.fromInternet(r) || homeHost == "" {
+		homeHost = c.piName() + ".local"
+	}
+	internetHost := ""
+	if c.internetEnabled() {
+		internetHost = c.internetHost()
+	}
+	address := func(name, host, path string) SystemAddress {
+		row := SystemAddress{Name: name, Home: "https://" + homeHost + path}
+		if host != "" {
+			row.Internet = "https://" + host + path
+		}
+		return row
+	}
+	list := []SystemAddress{address("pi-appliance", internetHost, BasePath+"/")}
+	account, _ := c.account(r)
+	if c.Cockpit == nil || c.CockpitAccess == nil || !c.cockpitAccountAllowed(account) {
+		return list
+	}
+	status, err := c.Cockpit.Status(r.Context())
+	if err != nil || !status.Installed {
+		return list
+	}
+	path := status.Path
+	if path == "" {
+		path = "/cockpit/"
+	}
+	if !c.cockpitOnInternet() {
+		internetHost = ""
+	}
+	return append(list, address("cockpit", internetHost, path))
 }
 
 func (c *console) control(w http.ResponseWriter, r *http.Request) {

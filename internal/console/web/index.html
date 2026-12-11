@@ -136,6 +136,13 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <button id="wizardSkip" class="secondary" type="button" hidden>Passer cette étape</button>
 </div>
 </section>
+<!-- Page d'accueil (TODO-3.28, demande de l'utilisateur du 2026-12-11) : racine de l'adresse du Pi (?vue=accueil), seule à l'écran ; tableau de tous les services, la console et Cockpit compris, de ce Pi et des Pi qu'il publie, avec leurs deux adresses ; rempli par app.js (showHome). -->
+<section id="homeSection" hidden>
+<h2>Toutes les adresses</h2>
+<p id="homeLoading" class="empty" role="status">Chargement de vos services…</p>
+<div id="servicesTable" class="services-table" hidden></div>
+<button id="homeConsole" type="button">Ouvrir la console</button>
+</section>
 <!-- Barre des tuiles (TODO-5.22) : types (Mon Pi, Mes services, Marketplace), puis leurs étiquettes ; remplie par app.js. -->
 <nav id="tileFilters" class="tile-filters" aria-label="Choisir ce qui est affiché" hidden>
 <div id="tileKinds" class="tag-filters" role="group" aria-label="Types de tuiles"></div>
@@ -590,8 +597,6 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 </section>
 <section id="servicesSection" data-kind="services" hidden>
 <h2>Mes services</h2>
-<!-- Tableau de tous les services, de ce Pi et des Pi qu'il publie, avec leurs deux adresses (TODO-3.28) ; rempli par app.js. -->
-<div id="servicesTable" class="services-table" hidden></div>
 <p id="servicesLoading" class="empty" role="status" hidden>Chargement de vos services…</p>
 <ul id="services" class="cards"></ul>
 <!-- Cockpit pour un utilisateur à qui un administrateur l'a ouvert (TODO-3.4). -->

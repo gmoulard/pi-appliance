@@ -18,6 +18,7 @@ import (
 	"encoding/base64"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -185,5 +186,26 @@ func TestCockpitAccess(t *testing.T) {
 	}
 	if response := forwardTo(f, path, "127.0.0.1:5000", paulForward, headers); response.Code != http.StatusForbidden {
 		t.Fatalf("utilisateur après fermeture : %d", response.Code)
+	}
+}
+
+// Page d'accueil (TODO-3.28) : la console et Cockpit dans le tableau ;
+// Cockpit seulement pour un compte qui peut l'ouvrir.
+func TestSystemAddresses(t *testing.T) {
+	f := cockpitFixture(t, cockpitScript{})
+	admin := f.admin(t)
+	list := func(cookie *http.Cookie) []SystemAddress {
+		return decode[struct {
+			System []SystemAddress `json:"system"`
+		}](t, f.do(http.MethodGet, "/pi-appliance/api/services", "", "", cookie)).System
+	}
+	want := []SystemAddress{{Name: "pi-appliance", Home: "https://example.com/pi-appliance/"}, {Name: "cockpit", Home: "https://example.com/cockpit/"}}
+	if got := list(admin); !slices.Equal(got, want) {
+		t.Fatalf("administrateur : %+v", got)
+	}
+	token := f.invite(t, admin, `{"name": "paul", "email": "paul@example.org", "role": "user"}`)
+	paul := sessionCookie(t, f.do(http.MethodPost, "/pi-appliance/api/invitation", "application/json", `{"token": "`+token+`", "password": "huit car"}`, nil))
+	if got := list(paul); !slices.Equal(got, want[:1]) {
+		t.Fatalf("utilisateur : %+v", got)
 	}
 }

@@ -212,6 +212,15 @@ h2 {
   gap: 0.5rem;
 }
 
+/* Page d'accueil (TODO-3.28) : seule à l'écran jusqu'à « Ouvrir la console »
+   (les sections gardent leur attribut hidden, posé par app.js). */
+main.home-only > :not(.hero):not(#homeSection) {
+  display: none !important;
+}
+.services-table tr:first-child th {
+  border-top: 0;
+}
+
 /* Tableau de tous les services et de leurs adresses (TODO-3.28) : défile
    sur un téléphone plutôt que d'élargir la page. */
 .services-table {
@@ -225,11 +234,6 @@ h2 {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.95rem;
-}
-.services-table caption {
-  text-align: start;
-  padding: 0.75rem 1rem 0.25rem;
-  font-weight: 600;
 }
 .services-table th,
 .services-table td {

@@ -288,8 +288,6 @@ async function loadServices() {
   const { services, internet } = reply;
   // Console ouverte depuis internet : « Ouvrir » mène à l'adresse internet.
   const outside = Boolean(internet) || !homeAddress(window.location.hostname);
-  ownTableRows = services.filter((service) => !service.no_web_page)
-    .map((service) => [reply.pi || piName, service.name, service.address, service.internet_address || ""]);
   noServices.hidden = services.length > 0;
   showServicesSummary(services);
   serviceUpdates = services.filter((service) => service.update_available).length;
@@ -405,11 +403,9 @@ async function loadServices() {
 }
 
 const homePiServices = document.getElementById("homePiServices");
+const homeSection = document.getElementById("homeSection");
+const homeLoading = document.getElementById("homeLoading");
 const servicesTable = document.getElementById("servicesTable");
-// Lignes du tableau de « Mes services » (TODO-3.28) : Pi, service, adresse à
-// la maison, adresse sur internet ; celles de ce Pi d'abord, puis celles des
-// Pi qu'il publie.
-let ownTableRows = [];
 
 function addressCell(address) {
   const cell = element("td");
@@ -425,9 +421,10 @@ function addressCell(address) {
   return cell;
 }
 
+// Tableau de la page d'accueil (TODO-3.28) : Pi, service, adresse à la
+// maison, adresse sur internet ; ceux de ce Pi d'abord (la console et Cockpit
+// compris), puis ceux des Pi qu'il publie.
 function showServicesTable(rows) {
-  servicesTable.hidden = rows.length === 0;
-  if (servicesTable.hidden) return;
   const table = element("table");
   const head = element("tr");
   head.append(...["Pi", t("Service"), t("À la maison"), t("Depuis internet")].map((text) => {
@@ -435,26 +432,63 @@ function showServicesTable(rows) {
     cell.scope = "col";
     return cell;
   }));
-  table.append(element("caption", t("Toutes les adresses")), head);
+  table.append(head);
   table.append(...rows.map(([pi, name, home, internet]) => {
     const row = element("tr");
     row.append(element("td", pi), element("td", name), addressCell(home), addressCell(internet));
     return row;
   }));
   servicesTable.replaceChildren(table);
+  servicesTable.hidden = false;
 }
+
+// showHome : page d'accueil, seule à l'écran (main.home-only), arrivée par la
+// racine de l'adresse du Pi (?vue=accueil, pages.go) ; ses deux lectures
+// n'attendent pas la marketplace.
+async function showHome() {
+  document.querySelector("main").classList.add("home-only");
+  homeSection.hidden = false;
+  homeLoading.hidden = false;
+  servicesTable.hidden = true;
+  const [own, relayed] = await Promise.all([api("services").catch((error) => error), api("home-relay/services").catch(() => null)]);
+  homeLoading.hidden = true;
+  const rows = [];
+  if (own instanceof Error) {
+    showMessage([own.message], "error");
+  } else {
+    const pi = own.pi || piName;
+    const list = [...(own.system || []).map((entry) => [entry.name, entry.home, entry.internet || ""]),
+      ...own.services.filter((service) => !service.no_web_page)
+        .map((service) => [service.name, service.address, service.internet_address || ""])];
+    list.sort((a, b) => a[0].localeCompare(b[0], LOCALE));
+    rows.push(...list.map((entry) => [pi, ...entry]));
+  }
+  for (const pi of relayed ? relayed.pis : []) {
+    rows.push(...pi.services.map((service) => [pi.name, service.name, service.home || "", service.internet || ""]));
+  }
+  showServicesTable(rows);
+}
+
+// leaveHome : « Ouvrir la console », ou retour à la connexion (showAuth),
+// que main.home-only cacherait.
+function leaveHome() {
+  document.querySelector("main").classList.remove("home-only");
+  homeSection.hidden = true;
+}
+
+document.getElementById("homeConsole").addEventListener("click", () => {
+  leaveHome();
+  window.scrollTo(0, 0);
+});
 
 async function loadHomePis() {
   let reply;
-  showServicesTable(ownTableRows);
   try {
     reply = await api("home-relay/services");
   } catch (error) {
     homePiServices.replaceChildren(element("p", t("La liste des services des autres Pi de la maison n'a pas pu être lue."), "warning"));
     return;
   }
-  showServicesTable([...ownTableRows, ...reply.pis.flatMap((pi) => pi.services
-    .map((service) => [pi.name, service.name, service.home || "", service.internet || ""]))]);
   homePiServices.replaceChildren(...reply.pis.map((pi) => {
     const box = element("div");
     box.append(element("h3", t("Services de {0}", pi.name)));
@@ -1019,13 +1053,13 @@ const tileKinds = document.getElementById("tileKinds");
 const tileTags = document.getElementById("tileTags");
 const tileEmpty = document.getElementById("tileEmpty");
 const tileChoice = { kinds: new Set(), tags: new Set() };
-// ?vue=services : renvoi de la racine de l'adresse du Pi (pages.go, TODO-3.28),
-// retiré de l'adresse pour qu'un rechargement rouvre « Mon Pi ».
-let openOnServices = false;
+// ?vue=accueil : renvoi de la racine de l'adresse du Pi (pages.go, TODO-3.28),
+// retiré de l'adresse pour qu'un rechargement ouvre la console.
+let openOnHome = false;
 (function readStartView() {
   const params = new URLSearchParams(window.location.search);
   if (!params.has("vue")) return;
-  openOnServices = params.get("vue") === "services";
+  openOnHome = params.get("vue") === "accueil";
   params.delete("vue");
   const rest = params.toString();
   window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
@@ -6534,6 +6568,7 @@ const forgotButton = document.getElementById("forgotButton");
 const loginButton = document.getElementById("loginButton");
 
 function showAuth(mode) {
+  leaveHome();
   authMode = mode;
   const config = AUTH_MODES[mode];
   authTitle.textContent = config.title;
@@ -7171,12 +7206,9 @@ async function showConsole(account, wizard) {
   currentAccount = account;
   // À chaque ouverture, « Mon Pi » d'abord (TODO-5.25) pour un administrateur ;
   // un autre compte, qui n'a pas « Mon Pi » (seulement son compte), voit tout
-  // ce qu'il a. Arrivée par la racine de l'adresse du Pi (?vue=services,
-  // TODO-3.28) : « Mes services », pour tout compte, une fois.
+  // ce qu'il a.
   tileChoice.kinds.clear();
-  if (openOnServices) tileChoice.kinds.add("services");
-  else if (account.role === "admin") tileChoice.kinds.add("pi");
-  openOnServices = false;
+  if (account.role === "admin") tileChoice.kinds.add("pi");
   scheduleTiles();
   authSection.hidden = true;
   logoutButton.hidden = false;
@@ -7220,6 +7252,10 @@ async function showConsole(account, wizard) {
   if (account.role === "admin" && wizard) {
     await startWizard();
     return;
+  }
+  if (openOnHome) {
+    openOnHome = false;
+    showHome();
   }
   // État du Pi (barre du haut, « Mon Pi ») lu en parallèle du reste, sans
   // retarder l'ouverture de la page ; attendu seulement avant le catalogue, dont
