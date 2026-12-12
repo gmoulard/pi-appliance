@@ -543,7 +543,8 @@ const spaceBox = document.getElementById("spaceBox");
 const storageCard = document.getElementById("storageCard");
 const storageParts = [...storageCard.querySelectorAll(".storage-part")];
 new MutationObserver(() => {
-  storageCard.hidden = storageParts.every((part) => part.hidden);
+  // NE PAS écrire hidden sans changement : l'écriture relance cet observateur, la page ne se stabilise jamais (TestPageLoadTime).
+  setHidden(storageCard, storageParts.every((part) => part.hidden));
 }).observe(storageCard, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
 const spaceGauges = document.getElementById("spaceGauges");
 let resources = { memory: null, disk: null, usb_disk: null };
