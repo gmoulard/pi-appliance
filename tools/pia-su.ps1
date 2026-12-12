@@ -10,8 +10,9 @@
 
     PARAMÈTRES
       "commande"   Commande à lancer en root (bash -l). Non interactive.
-      -l           Liste numérotée des Pi + infos (état, modèle, OS, noyau,
-                   uptime, IP, disque, présence de pia). Combinable avec -d.
+      -l           Liste numérotée des Pi + infos (état, version de
+                   pi-appliance installée, modèle, OS, noyau, uptime, IP,
+                   disque, présence de pia). Combinable avec -d.
       -d 1,3       Uniquement les Pi n°1 et n°3 (numéros donnés par -l).
       -Setup       Une seule fois : installe la clé publique dans
                    /root/.ssh/authorized_keys de chaque Pi (demande le mot
@@ -127,6 +128,7 @@ echo "uptime=$(uptime -p | sed 's/^up //')"
 echo "ip=$(hostname -I | awk '{print $1}')"
 echo "disk=$(df -h / | awk 'NR==2{print $5" de "$2}')"
 echo "pia=$(command -v pia >/dev/null 2>&1 && echo oui || echo non)"
+echo "version=$(/usr/local/bin/pi-appliance -version 2>/dev/null || echo absent)"
 '@
     $remote = New-RemoteCommand $infoScript 'bash'
 
@@ -146,7 +148,7 @@ echo "pia=$(command -v pia >/dev/null 2>&1 && echo oui || echo non)"
         $root = 'root@' + ($target -replace '^.*@', '')
         $out = & ssh -T -o BatchMode=yes -o ConnectTimeout=5 @sshArgs $root $remote 2>&1 | ConvertTo-Line
         $rc = $LASTEXITCODE
-        $r = [ordered]@{ N = $n; Pi = $target; Etat = ''; Hostname = ''; Modele = ''; OS = ''; Noyau = ''; Uptime = ''; IP = ''; Disque = ''; pia = '' }
+        $r = [ordered]@{ N = $n; Pi = $target; Etat = ''; Hostname = ''; Modele = ''; OS = ''; Noyau = ''; Uptime = ''; IP = ''; Disque = ''; pia = ''; Version = '' }
         if ($rc -eq 0) {
             $r.Etat = 'OK'
             foreach ($l in $out) {
@@ -160,6 +162,7 @@ echo "pia=$(command -v pia >/dev/null 2>&1 && echo oui || echo non)"
                         'ip'     { $r.IP = $Matches[2] }
                         'disk'   { $r.Disque = $Matches[2] }
                         'pia'    { $r.pia = $Matches[2] }
+                        'version' { $r.Version = $Matches[2] }
                     }
                 }
             }
@@ -180,7 +183,7 @@ echo "pia=$(command -v pia >/dev/null 2>&1 && echo oui || echo non)"
     finally { $jobs | Remove-Job -Force }
 
     $rows | Sort-Object N |
-        Format-Table N, Pi, Etat, Hostname, Modele, OS, Noyau, Uptime, IP, Disque, pia -AutoSize -Wrap | Out-String -Width 4096 | Write-Host
+        Format-Table N, Pi, Etat, Version, Hostname, Modele, OS, Noyau, Uptime, IP, Disque, pia -AutoSize -Wrap | Out-String -Width 4096 | Write-Host
     exit 0
 }
 
