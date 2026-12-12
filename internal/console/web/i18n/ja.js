@@ -685,6 +685,7 @@ piTranslations("ja", {
   "Réseaux": "ネットワーク",
   "Appli mobile": "モバイルアプリ",
   "Stockage SD/DD": "ストレージ SD/HDD",
+  "Espace de stockage": "ストレージ容量",
   "Interne": "内部",
   "Compte": "アカウント",
   "E-mail": "メール",

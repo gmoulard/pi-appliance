@@ -685,6 +685,7 @@ piTranslations("zh", {
   "Réseaux": "网络",
   "Appli mobile": "移动应用",
   "Stockage SD/DD": "存储 SD/HDD",
+  "Espace de stockage": "存储空间",
   "Interne": "内部",
   "Compte": "账户",
   "E-mail": "电子邮件",

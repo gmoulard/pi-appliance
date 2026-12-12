@@ -685,6 +685,7 @@ piTranslations("fa", {
   "Réseaux": "شبکه‌ها",
   "Appli mobile": "برنامهٔ موبایل",
   "Stockage SD/DD": "ذخیره‌سازی SD/HDD",
+  "Espace de stockage": "فضای ذخیره‌سازی",
   "Interne": "داخلی",
   "Compte": "حساب",
   "E-mail": "ایمیل",

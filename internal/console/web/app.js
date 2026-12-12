@@ -539,6 +539,8 @@ function siteFilesText(service) {
 // qui est déjà pris, la part du nouveau service et ce qui resterait.
 const piSection = document.getElementById("piSection");
 const piGauges = document.getElementById("piGauges");
+const spaceBox = document.getElementById("spaceBox");
+const spaceGauges = document.getElementById("spaceGauges");
 let resources = { memory: null, disk: null, usb_disk: null };
 const GAUGE_TITLES = { memory: t("Mémoire"), disk: t("Carte SD"), usb: t("Disque USB") };
 const GAUGE_LEFT = {
@@ -620,7 +622,11 @@ async function loadResources() {
   resources = fresh || { memory: null, disk: null, usb_disk: null };
   showHeroLoad();
   const list = gauges(0, 0);
-  piGauges.replaceChildren(...list);
+  const memory = resources.memory ? list.slice(0, 1) : [];
+  const space = list.slice(memory.length);
+  piGauges.replaceChildren(...memory);
+  spaceGauges.replaceChildren(...space);
+  spaceBox.hidden = space.length === 0;
   const tiles = nowTiles();
   piNow.replaceChildren(...tiles);
   piSection.hidden = list.length + tiles.length === 0 || wizardStep !== null;
@@ -1193,12 +1199,11 @@ function applyTiles() {
   tileKinds.replaceChildren(...kinds.map(([kind, label]) => filterButton(kind, label, tileChoice.kinds, true, kind === "catalog" ? refreshOnlineCatalog : undefined)));
   // Étiquettes proposées : celles des types choisis, présentes à l'écran.
   const sections = (kind) => (chosenKinds.includes(kind) ? byKind.get(kind) || [] : []);
-  const themes = new Set(sections("pi").flatMap((section) => [section, ...section.querySelectorAll("[data-theme]")])
-    .filter((node) => !node.hidden && node.dataset.theme).flatMap(nodeThemes));
   const tags = new Set([...sections("services"), ...sections("catalog")]
     .flatMap((section) => [...section.querySelectorAll("li[data-tags]")].filter((card) => !card.hidden).flatMap(cardTags)));
   const offered = [
-    ...PI_THEMES.filter(([theme]) => themes.has(theme)).map(([theme, label]) => [`pi:${theme}`, label]),
+    // NE PAS ne proposer que les thèmes qui ont une carte à l'écran : les onglets de « Mon Pi » ne disparaissent jamais (demande de l'utilisateur du 2026-12-12).
+    ...(sections("pi").length > 0 ? PI_THEMES : []).map(([theme, label]) => [`pi:${theme}`, label]),
     ...Object.entries(TAG_LABELS).filter(([tag]) => tags.has(tag)),
   ];
   tileTags.replaceChildren(...offered.map(([id, label]) => filterButton(id, label, tileChoice.tags)));
