@@ -686,6 +686,7 @@ piTranslations("nl", {
   "Appli mobile": "Mobiele app",
   "Stockage SD/DD": "Opslag SD/HDD",
   "Espace de stockage": "Opslagruimte",
+  "Stockage": "Opslag",
   "Interne": "Intern",
   "Compte": "Account",
   "E-mail": "E-mail",

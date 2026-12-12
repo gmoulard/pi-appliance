@@ -31,7 +31,7 @@ function check(label, ok, detail = "") {
 // Sans « #twoFactorOffer » : la double authentification n'est plus proposée
 // au premier administrateur, celui de ce test (TODO-2.101, 2026-12-04).
 const PI_CARDS = [
-  "#updatesBox", "#versionsBox", "#piNow", "#nameForm", "#mobileBox", "#backupBox", "#spaceBox",
+  "#updatesBox", "#versionsBox", "#piNow", "#nameForm", "#mobileBox", "#storageCard", "#backupBox", "#spaceBox",
   "a[href='diagnostic']", "#piHistory", "#internetAddressSection", "#accessSection",
   "#mailSection", "#alertsSection", "#accountsSection", "#accountSection",
 ];
@@ -132,13 +132,17 @@ async function choose(page, bar, label) {
     let sdcard = { image: null, cards: [] };
     const sdcardRoute = async (p) => p.route("**/api/sdcard", (route) => route.fulfill({ json: sdcard }));
     const wide = await open(browser, false, { width: 1440, height: 900 }, sdcardRoute);
-    check("grand écran : « Mises à jour » et « Sauvegardes » côte à côte",
-      (await top(wide, "#updatesBox")) === (await top(wide, "#backupBox")) && (await left(wide, "#updatesBox")) < (await left(wide, "#backupBox")));
+    const etat = '#piSection > .card[data-theme="etat"]';
+    check("grand écran : « Mises à jour » et « État » côte à côte",
+      (await top(wide, "#updatesBox")) === (await top(wide, etat)) && (await left(wide, "#updatesBox")) < (await left(wide, etat)));
+    check("grand écran : « Stockage » en une seule carte sur toute la largeur",
+      (await wide.evaluate(() => ["#spaceBox", "#storageBox", "#backupBox", "#sdcardBox"].every((s) => document.querySelector(s).closest("#storageCard"))))
+      && (await wide.evaluate(() => Math.round(document.querySelector("#storageCard").getBoundingClientRect().width) === Math.round(document.querySelector("#piSection").getBoundingClientRect().width))));
     check("grand écran : « Adresse sur internet » et « Accès depuis internet » côte à côte",
       (await top(wide, "#internetAddressSection")) === (await top(wide, "#accessSection")));
     check("carte SD : carte affichée, repliée", (await shown(wide, "#sdcardBox")) && !(await wide.$eval("#sdcardFold", (node) => node.open)));
-    const sdTags = await wide.$$eval("#sdcardFold > summary > .app-tags li", (nodes) => nodes.map((node) => node.textContent));
-    check("carte SD : étiquette « Stockage SD/DD » sous le titre replié", sdTags.join("|") === "Stockage SD/DD", sdTags.join(", "));
+    const sdTags = await wide.$$eval("#storageCard > .app-tags li", (nodes) => nodes.map((node) => node.textContent));
+    check("Stockage : étiquette « Stockage SD/DD » sous le titre", sdTags.join("|") === "Stockage SD/DD", sdTags.join(", "));
     check("Autres Pi de la maison : replié", !(await wide.$eval("#relayFold", (node) => node.open)));
     sdcard = { job: { state: "writing", percent: 40, version: "0.2.7", device: "sda", model: "Lecteur", size: 32000000000 } };
     await wide.context().close();
@@ -147,7 +151,7 @@ async function choose(page, bar, label) {
     check("carte SD : copie en cours, carte ouverte", await copying.$eval("#sdcardFold", (node) => node.open));
     await copying.context().close();
     const phone = await open(browser, false, { width: 360, height: 800 });
-    check("téléphone : une seule colonne", (await left(phone, "#updatesBox")) === (await left(phone, "#backupBox")));
+    check("téléphone : une seule colonne", (await left(phone, "#updatesBox")) === (await left(phone, "#storageCard")));
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check("téléphone : rien ne déborde sur le côté", overflow <= 0, `${overflow} px`);
     await phone.context().close();

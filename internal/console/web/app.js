@@ -540,6 +540,11 @@ function siteFilesText(service) {
 const piSection = document.getElementById("piSection");
 const piGauges = document.getElementById("piGauges");
 const spaceBox = document.getElementById("spaceBox");
+const storageCard = document.getElementById("storageCard");
+const storageParts = [...storageCard.querySelectorAll(".storage-part")];
+new MutationObserver(() => {
+  storageCard.hidden = storageParts.every((part) => part.hidden);
+}).observe(storageCard, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
 const spaceGauges = document.getElementById("spaceGauges");
 let resources = { memory: null, disk: null, usb_disk: null };
 const GAUGE_TITLES = { memory: t("Mémoire"), disk: t("Carte SD"), usb: t("Disque USB") };

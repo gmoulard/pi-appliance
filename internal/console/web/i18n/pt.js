@@ -686,6 +686,7 @@ piTranslations("pt", {
   "Appli mobile": "App móvel",
   "Stockage SD/DD": "Armazenamento SD/HDD",
   "Espace de stockage": "Espaço de armazenamento",
+  "Stockage": "Armazenamento",
   "Interne": "Interno",
   "Compte": "Conta",
   "E-mail": "E-mail",

@@ -686,6 +686,7 @@ piTranslations("ar", {
   "Appli mobile": "تطبيق الجوال",
   "Stockage SD/DD": "التخزين SD/HDD",
   "Espace de stockage": "مساحة التخزين",
+  "Stockage": "التخزين",
   "Interne": "داخلي",
   "Compte": "الحساب",
   "E-mail": "البريد الإلكتروني",

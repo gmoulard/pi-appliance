@@ -686,6 +686,7 @@ piTranslations("tr", {
   "Appli mobile": "Mobil uygulama",
   "Stockage SD/DD": "SD/HDD depolama",
   "Espace de stockage": "Depolama alanı",
+  "Stockage": "Depolama",
   "Interne": "Dahili",
   "Compte": "Hesap",
   "E-mail": "E-posta",
