@@ -20,28 +20,28 @@
       -Hosts h1,h2 Cible des hôtes précis (utilisateur@hôte) hors liste.
       -Jump awsmb  Passe par un rebond SSH (connexion directe par défaut).
       -Key chemin  Clé privée à utiliser.
-      -?           Cette aide (Get-Help .\pia-su.ps1 -Examples : exemples).
+      -?           Cette aide (Get-Help .\pia.ps1 -Examples : exemples).
 
     EXEMPLES
-      .\pia-su.ps1 -l
-      .\pia-su.ps1 "pia status"
-      .\pia-su.ps1 "apt update && apt -y upgrade" -d 1,2
-      .\pia-su.ps1 -Setup -d 3
+      .\pia.ps1 -l
+      .\pia.ps1 "pia status"
+      .\pia.ps1 "apt update && apt -y upgrade" -d 1,2
+      .\pia.ps1 -Setup -d 3
 
 .EXAMPLE
-    .\pia-su.ps1 -l
+    .\pia.ps1 -l
     Liste numérotée des Pi avec leurs infos.
 
 .EXAMPLE
-    .\pia-su.ps1 "pia status"
+    .\pia.ps1 "pia status"
     Lance la commande sur tous les Pi en parallèle.
 
 .EXAMPLE
-    .\pia-su.ps1 "uptime" -d 1,3
+    .\pia.ps1 "uptime" -d 1,3
     Uniquement les Pi n°1 et n°3.
 
 .EXAMPLE
-    .\pia-su.ps1 -Setup
+    .\pia.ps1 -Setup
     Installe la clé dans le compte root de chaque Pi (une seule fois).
 #>
 param(
@@ -79,8 +79,8 @@ $PiList = @(
 $PiList = @($PiList | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
 if (-not $List -and -not $Setup -and -not $Command) {
-    Write-Error 'Indique une commande, ou -Setup pour installer la clé (-l pour la liste des Pi).'
-    exit 1
+    Get-Help $PSCommandPath
+    exit 0
 }
 
 if ($Id) {
