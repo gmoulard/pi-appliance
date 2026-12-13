@@ -76,6 +76,7 @@
     EXEMPLES
       .\pia.ps1 -l
       .\pia.ps1 "pia status"
+      .\pia.ps1 "pia update --oui"
       .\pia.ps1 "apt update && apt -y upgrade" -d 1,2
       .\pia.ps1 -Setup -d 3
 
@@ -86,6 +87,10 @@
 .EXAMPLE
     .\pia.ps1 "pia status"
     Lance la commande sur tous les Pi en parallèle.
+
+.EXAMPLE
+    .\pia.ps1 "pia update --oui"
+    Installe la dernière version de pi-appliance sur tous les Pi, sans question.
 
 .EXAMPLE
     .\pia.ps1 "uptime" -d 1,3
