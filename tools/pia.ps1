@@ -22,6 +22,57 @@
       -Key chemin  Clé privée à utiliser.
       -?           Cette aide (Get-Help .\pia.ps1 -Examples : exemples).
 
+    COMMANDES pia DU PI (à passer entre guillemets : .\pia.ps1 "pia etat")
+      La commande est non interactive : ajouter -force (ou --oui) à celles
+      qui posent une question de confirmation.
+
+      pia version                    socle : pi-appliance, système, Docker, Traefik
+      pia etat                       la console répond-elle, état des services
+      pia catalogue [application]    applications installables (détail d'une app)
+      pia catalogue [--etiquette NOM]... [--categorie NOM]
+                    [--statut valide|beta] [--installables]   filtrer
+      pia catalogue etiquettes       étiquettes, statuts et catégories
+      pia catalogue relire           relire le catalogue en ligne tout de suite
+      pia services                   services installés et leur état
+      pia installer <application> [--nom NOM] [--acces NIVEAU]
+                    [--param nom=valeur]... [--confirmer]
+                                     NIVEAU : home-2fa, home-users, home,
+                                     users-2fa, users, public
+      pia compose <fichier|adresse|-> [--nom NOM] [--conteneur NOM]
+                    [--port N] [--env FICHIER] [--confirmer]
+                                     Docker Compose libre, hors marketplace
+      pia desinstaller <service> [--effacer-donnees] [--oui]
+      pia demarrer|arreter|redemarrer <service>
+      pia acces <service> <niveau>   qui peut l'ouvrir (niveaux de pia installer)
+      pia chemin <service> on|off    Compose libre publié sous /<service>/
+      pia reglages <service>         réglages avancés : variables, ports, volumes
+      pia reglages <service> [--conteneur NOM] [--var NOM=valeur]...
+                    [--port PI:CONTENEUR[/udp]]... [--volume SOURCE:CIBLE[:ro]]...
+                    [--retirer-var NOM]... [--retirer-port PI[/udp]]...
+                    [--retirer-volume CIBLE]... [--confirmer]
+
+      pia update [--oui]             installer la dernière version de pi-appliance
+      pia update list                versions publiées, celle du Pi signalée
+      pia update <version> [--oui]   installer cette version
+
+      pia user list|show|add|edit|reset|2fa-off|delete
+                                     comptes de la console (pia user : détail)
+
+      pia mail                       envoi des e-mails du Pi : réglage actuel
+      pia mail regler --serveur NOM [--securite starttls|tls] [--port N]
+                    [--identifiant ID] [--expediteur ADRESSE] [--essai ADRESSE]
+      pia mail essai <adresse>       e-mail d'essai
+      pia mail effacer [--oui]       (pia mail aide : détail)
+
+      pia ssh [etat]                 SSH en marche ? mots de passe ? clés ?
+      pia ssh activer|desactiver [--oui]
+      pia ssh cle liste [--utilisateur NOM]
+      pia ssh cle ajouter "<clé publique>" | --fichier FICHIER [--utilisateur NOM]
+      pia ssh cle retirer <numéro> [--utilisateur NOM]
+      pia ssh mot-de-passe activer|desactiver
+
+      pia aide                       aide complète de pia sur le Pi (man pia)
+
     EXEMPLES
       .\pia.ps1 -l
       .\pia.ps1 "pia status"
