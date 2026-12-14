@@ -13,8 +13,9 @@
 # See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
 # Disque USB des sauvegardes, pour la console (spécification 9.1) : un disque
-# USB autre que celui des données et que le disque d'échange, monté sur
-# BACKUP_MOUNT. Un disque déjà en ext4, en exFAT ou en FAT32 (lisibles par
+# USB autre que le disque d'échange, monté sur BACKUP_MOUNT ; le disque des
+# données peut aussi les recevoir (TODO-2.114, sa partition ext4 montée une
+# seconde fois). Un disque déjà en ext4, en exFAT ou en FAT32 (lisibles par
 # Windows et Mac, TODO-2.110) est utilisé tel quel, sans rien effacer ; sinon la console propose de le
 # formater en ext4 ou en exFAT, avec accord. Toujours un objet JSON sur la sortie standard ; code de retour 0 si
 # la demande a réussi, 1 sinon (champs « error » et « message »).
@@ -50,10 +51,9 @@ backup_device() {
 	findmnt -n -o SOURCE --mountpoint "$BACKUP_MOUNT" 2>/dev/null || true
 }
 
-# Liste des disques USB (usb_disks_json) sans le disque des données ni,
-# s'il est donné, le disque d'échange.
-without_data_disk() {
-	jq --arg data "$1" --arg exchange "${2:-}" '[.[] | select(.device != $data and .device != $exchange)]'
+# Liste des disques USB (usb_disks_json) sans le disque d'échange, s'il est donné.
+without_exchange_disk() {
+	jq --arg exchange "$1" '[.[] | select(.device != $exchange)]'
 }
 
 # Disque (chemin complet) qui porte le disque d'échange ; vide sinon.
@@ -66,18 +66,23 @@ exchange_disk() {
 
 status() {
 	target=$(backup_device)
-	usb_disks | without_data_disk "$(data_disk)" "$(exchange_disk)" | jq --arg target "$target" --arg mount "$BACKUP_MOUNT" \
+	usb_disks | without_exchange_disk "$(exchange_disk)" | jq --arg target "$target" --arg mount "$BACKUP_MOUNT" \
 		'{disks: ., target: (if $target == "" then null else {device: $target, mountpoint: $mount} end)}'
 }
 
-# check_device <périphérique> <champ> : un disque USB de la liste, pas celui des données.
+# check_device <périphérique> <champ> : un disque USB de la liste, pas le
+# disque d'échange ; le disque des données n'est jamais formaté.
 check_device() {
 	case "$1" in
 	/dev/[a-z]*) ;;
 	*) fail invalid "Périphérique inconnu." ;;
 	esac
-	if ! usb_disks | without_data_disk "$(data_disk)" "$(exchange_disk)" | jq -e --arg dev "$1" --arg field "$2" 'any(.[]; .[$field] == $dev)' >/dev/null; then
-		fail not-usb "Ce disque n'est pas un disque USB branché au Pi, ou il porte déjà les données des services ou le disque d'échange."
+	if ! usb_disks | without_exchange_disk "$(exchange_disk)" | jq -e --arg dev "$1" --arg field "$2" 'any(.[]; .[$field] == $dev)' >/dev/null; then
+		fail not-usb "Ce disque n'est pas un disque USB branché au Pi, ou il sert d'échange avec un ordinateur."
+	fi
+	# NE PAS formater le disque des données : les services y sont.
+	if [ "$2" = device ] && [ "$1" = "$(data_disk)" ]; then
+		fail data-disk "Ce disque porte les données des services : il ne sera pas effacé."
 	fi
 	if [ -n "$(backup_device)" ]; then
 		fail already "Un disque de sauvegarde est déjà utilisé."

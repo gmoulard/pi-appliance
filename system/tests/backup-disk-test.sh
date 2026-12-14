@@ -25,9 +25,9 @@ BACKUP_LIB_ONLY=1
 # shellcheck source=../usr/local/lib/pi-appliance/backup-disk.sh
 . "$PI_LIB/backup-disk.sh"
 
-# expect <nom> <disque des données> <attendu>
+# expect <nom> <disque d'échange> <attendu>
 expect() {
-	got=$(printf '%s' "$lsblk" | usb_disks_json | without_data_disk "$2" | jq -c '[.[].device]')
+	got=$(printf '%s' "$lsblk" | usb_disks_json | without_exchange_disk "$2" | jq -c '[.[].device]')
 	if [ "$got" != "$3" ]; then
 		echo "ÉCHEC $1 : $got, attendu $3"
 		failures=$((failures + 1))
@@ -40,8 +40,25 @@ lsblk='{"blockdevices": [
  {"name": "/dev/sdb", "type": "disk", "tran": "usb", "size": 1000204886016, "model": "WD", "fstype": null, "label": null, "mountpoint": null}
 ]}'
 
-expect "données sur la carte SD : tous les disques" "" '["/dev/sda","/dev/sdb"]'
-expect "sans le disque des données" "/dev/sda" '["/dev/sdb"]'
+expect "sans disque d'échange : tous les disques, celui des données compris" "" '["/dev/sda","/dev/sdb"]'
+expect "sans le disque d'échange" "/dev/sdb" '["/dev/sda"]'
+
+# Le disque des données reçoit aussi les sauvegardes (TODO-2.114), mais n'est
+# jamais formaté.
+got=$( (data_disk() { echo /dev/sda; }; exchange_disk() { :; }; backup_device() { :; }
+	usb_disks() { printf '%s' "$lsblk" | usb_disks_json; }
+	check_device /dev/sda device) 2>/dev/null || true)
+if [ "$(echo "$got" | jq -r .error)" != data-disk ]; then
+	echo "ÉCHEC formatage du disque des données : $got"
+	failures=$((failures + 1))
+fi
+got=$( (data_disk() { echo /dev/sda; }; exchange_disk() { :; }; backup_device() { :; }
+	usb_disks() { printf '%s' "$lsblk" | usb_disks_json; }
+	check_device /dev/sda1 partition && echo accepté) 2>/dev/null || true)
+if [ "$got" != accepté ]; then
+	echo "ÉCHEC sauvegardes sur le disque des données : $got"
+	failures=$((failures + 1))
+fi
 
 # Remise à zéro : le disque est oublié (fstab, démontage), jamais effacé.
 TMP=$(mktemp -d)

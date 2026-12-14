@@ -153,8 +153,11 @@ detach() {
 
 # check_device <périphérique> <champ> : le périphérique doit être un disque
 # USB de la liste (champ « device ») ou sa partition (champ « partition »),
-# autre que le disque des données. Données déjà sur un disque USB : changement
-# de disque (KIND=change).
+# autre que le disque des données et le disque d'échange. Le disque des
+# sauvegardes peut aussi recevoir les données (demande de l'utilisateur du
+# 2026-12-14, TODO-2.114), sans être formaté : sa partition ext4 est montée une
+# seconde fois sur DATA_MOUNT. Données déjà sur un disque USB : changement de
+# disque (KIND=change).
 check_device() {
 	case "$1" in
 	/dev/[a-z]*) ;;
@@ -163,13 +166,18 @@ check_device() {
 	if ! usb_disks | jq -e --arg dev "$1" --arg field "$2" 'any(.[]; .[$field] == $dev)' >/dev/null; then
 		fail not-usb "Ce disque n'est pas un disque USB branché au Pi."
 	fi
-	for other in "${BACKUP_MOUNT:-/mnt/pi-appliance-backup}" "${EXCHANGE_MOUNT:-/mnt/pi-appliance-echange/disque}"; do
-		part=$(findmnt -n -o SOURCE --mountpoint "$other" 2>/dev/null || true)
-		if [ -n "$part" ] && usb_disks | jq -e --arg dev "$1" --arg field "$2" --arg part "$part" \
-			'any(.[]; .[$field] == $dev and .partition == $part)' >/dev/null; then
-			fail other-role "Ce disque sert déjà aux sauvegardes ou d'échange avec un ordinateur."
+	if on_mount "$1" "$2" "${EXCHANGE_MOUNT:-/mnt/pi-appliance-echange/disque}"; then
+		fail other-role "Ce disque sert d'échange avec un ordinateur."
+	fi
+	# NE PAS formater le disque des sauvegardes : les sauvegardes y sont.
+	if on_mount "$1" "$2" "${BACKUP_MOUNT:-/mnt/pi-appliance-backup}"; then
+		if [ "$2" != partition ]; then
+			fail backup-disk "Ce disque porte les sauvegardes : il ne sera pas effacé."
 		fi
-	done
+		if [ "$(lsblk -n -o FSTYPE "$1" 2>/dev/null | head -n 1)" != ext4 ]; then
+			fail not-ext4 "Ce disque porte les sauvegardes mais n'est pas réservé au Pi (ext4) : il ne peut pas recevoir les données des services."
+		fi
+	fi
 	data=$(data_device)
 	if [ -n "$data" ]; then
 		if usb_disks | jq -e --arg dev "$1" --arg field "$2" --arg data "$data" \
@@ -178,6 +186,14 @@ check_device() {
 		fi
 		KIND=change
 	fi
+}
+
+# on_mount <périphérique> <champ> <point de montage> : le périphérique est le
+# disque (ou la partition) monté sur ce point de montage.
+on_mount() {
+	part=$(findmnt -n -o SOURCE --mountpoint "$3" 2>/dev/null || true)
+	[ -n "$part" ] && usb_disks | jq -e --arg dev "$1" --arg field "$2" --arg part "$part" \
+		'any(.[]; .[$field] == $dev and .partition == $part)' >/dev/null
 }
 
 # check_sd : « sd » n'a de sens que si les données sont sur un disque USB.

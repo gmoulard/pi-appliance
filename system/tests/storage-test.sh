@@ -276,6 +276,23 @@ umount "$DATA_MOUNT"
 got=$( (check_sd) 2>/dev/null || true)
 check "sd déjà sur la carte" [ "$(echo "$got" | jq -r .error)" = already ]
 
+# Disque des sauvegardes (TODO-2.114) : en ext4, il reçoit aussi les données,
+# sans formatage ; en exFAT, refusé ; jamais formaté.
+BACKUP_MOUNT=$TMP/mnt/backup
+EXCHANGE_MOUNT=$TMP/mnt/echange
+mount -o noatime /dev/sdb1 "$BACKUP_MOUNT"
+got=$( (check_device /dev/sdb1 partition; echo "accepté $KIND") 2>/dev/null || true)
+check "sauvegardes ext4 : accepté" [ "$got" = "accepté use" ]
+got=$( (check_device /dev/sdb device) 2>/dev/null || true)
+check "sauvegardes : jamais formaté" [ "$(echo "$got" | jq -r .error)" = backup-disk ]
+got=$( (lsblk() { echo exfat; }; check_device /dev/sdb1 partition) 2>/dev/null || true)
+check "sauvegardes exFAT : refusé" [ "$(echo "$got" | jq -r .error)" = not-ext4 ]
+umount "$BACKUP_MOUNT"
+mount -o noatime /dev/sdb1 "$EXCHANGE_MOUNT"
+got=$( (check_device /dev/sdb1 partition) 2>/dev/null || true)
+check "échange refusé" [ "$(echo "$got" | jq -r .error)" = other-role ]
+umount "$EXCHANGE_MOUNT"
+
 # Partition du disque formaté : lsblk dessine l'arborescence sans -l, comme
 # sur un vrai Pi (« └─/dev/sda1 »).
 tree_lsblk() {

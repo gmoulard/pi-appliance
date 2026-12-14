@@ -2622,6 +2622,29 @@ function changeDisk(disk) {
   startMove("storage/use", { partition: disk.partition }, disk);
 }
 
+// dataOnBackupDisk, backupsOnDataDisk : un seul disque pour les données et
+// les sauvegardes, rien n'est effacé (TODO-2.114).
+function dataOnBackupDisk(disk) {
+  if (!window.confirm(t("Placer aussi les données de vos services sur {0}, qui porte déjà les sauvegardes ?\n\nRien n'est effacé. Vos services seront arrêtés pendant la copie, et le disque devra rester branché. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.", diskName(disk)))) {
+    return;
+  }
+  startMove("storage/use", { partition: disk.partition }, disk);
+}
+
+async function backupsOnDataDisk(disk) {
+  if (!window.confirm(t("Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.", diskName(disk)))) {
+    return;
+  }
+  try {
+    await backupRequest("backups/disk/use", { partition: disk.partition });
+    showMessage([t("Le disque de sauvegarde est prêt.")], "success");
+  } catch (error) {
+    showMessage([error.message], "error");
+  }
+  await loadBackups().catch(() => null);
+  await loadStorage().catch(() => null);
+}
+
 function backToSD() {
   if (!window.confirm(t("Remettre les données de vos services sur la carte SD ?\n\nVos services seront arrêtés pendant la copie, et la carte SD doit avoir assez de place libre. Ensuite, le disque USB pourra être débranché : ses fichiers ne sont pas effacés."))) {
     return;
@@ -2674,11 +2697,22 @@ function diskItem(disk, roles) {
     button.addEventListener("click", run);
     actions.append(button);
   };
-  if (roles.data) {
+  // Un même disque peut porter les données et les sauvegardes (demande de
+  // l'utilisateur du 2026-12-14, TODO-2.114).
+  if (roles.data && roles.backup) {
+    item.append(element("span", t("porte les données des services et les sauvegardes"), "meta"));
+    action(t("Remettre les données sur la carte SD"), backToSD);
+  } else if (roles.data) {
     item.append(element("span", t("porte les données des services"), "meta"));
     action(t("Remettre les données sur la carte SD"), backToSD);
+    if (roles.backupFree) action(t("Y faire aussi les sauvegardes"), () => backupsOnDataDisk(disk));
   } else if (roles.backup) {
-    item.append(element("span", t("porte les sauvegardes"), "meta"));
+    if (disk.fstype === "ext4" && disk.partition) {
+      item.append(element("span", t("porte les sauvegardes"), "meta"));
+      action(t("Y placer aussi les données des services"), () => dataOnBackupDisk(disk));
+    } else {
+      item.append(element("span", t("porte les sauvegardes ; lisible par Windows et Mac, il ne peut pas recevoir les données des services"), "meta"));
+    }
   } else if (roles.exchange) {
     item.append(element("span", t("disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur"), "meta"));
     action(t("Retirer le disque"), ejectExchange, false);
