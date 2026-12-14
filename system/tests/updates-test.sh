@@ -68,6 +68,55 @@ if [ "$got" != '["running",65]' ]; then
 fi
 rm -rf "$PI_STATE"
 
+# Liste des paquets gardée : la simulation d'apt n'est relancée que si les
+# paquets installés ou les listes des dépôts ont changé (faux apt-get).
+work=$(mktemp -d)
+PI_STATE=$work/state
+APPLY_FILE=$PI_STATE/updates-apply.json
+PACKAGES_FILE=$PI_STATE/updates-packages.json
+DPKG_STATUS=$work/status
+APT_LISTS=$work/lists
+mkdir -p "$work/bin" "$APT_LISTS"
+touch -t 202601010000 "$DPKG_STATUS" "$APT_LISTS"
+cat >"$work/bin/apt-get" <<EOF
+#!/bin/sh
+echo x >>"$work/calls"
+echo 'Inst openssl [3.5.1-1] (3.5.1-1+deb13u1 Debian-Security:13/stable-security [arm64])'
+EOF
+chmod +x "$work/bin/apt-get"
+saved_path=$PATH
+PATH=$work/bin:$PATH
+# calls <nom> <attendu> : nombre de simulations lancées jusqu'ici.
+calls() {
+	got=$(wc -l <"$work/calls" | tr -d ' ')
+	if [ "$got" != "$2" ]; then
+		echo "ÉCHEC $1 : $got simulations, attendu $2"
+		failures=$((failures + 1))
+	fi
+}
+got=$(upgrades | jq -c '[.[].name]')
+if [ "$got" != '["openssl"]' ]; then
+	echo "ÉCHEC liste gardée : $got"
+	failures=$((failures + 1))
+fi
+upgrades >/dev/null
+calls "deuxième lecture sans simulation" 1
+touch -t 202501010000 "$PACKAGES_FILE"
+upgrades >/dev/null
+calls "paquets installés changés" 2
+touch -t 202501010000 "$PACKAGES_FILE"
+echo '{"state":"running"}' >"$APPLY_FILE"
+upgrades >/dev/null
+calls "installation en cours : liste gardée" 2
+rm -f "$APPLY_FILE"
+upgrades >/dev/null
+calls "installation finie : liste relue" 3
+touch -t 209912310000 "$APT_LISTS"
+upgrades >/dev/null
+calls "listes des dépôts changées" 4
+PATH=$saved_path
+rm -rf "$work"
+
 # Installation d'une version de pi-appliance (updates.sh appliance), avec de
 # faux systemctl et curl, dans un faux système de fichiers (ROOT).
 work=$(mktemp -d)

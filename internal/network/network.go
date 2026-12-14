@@ -49,6 +49,9 @@ type Script string
 
 func (s Script) Run(ctx context.Context, stdin []byte, args ...string) ([]byte, error) {
 	cmd := exec.CommandContext(ctx, string(s), args...)
+	// NE PAS arrêter le seul script au délai : ses apt-get restaient et s'accumulaient jusqu'à saturer la mémoire du Pi.
+	killGroupOnCancel(cmd)
+	cmd.WaitDelay = 5 * time.Second
 	if stdin != nil {
 		cmd.Stdin = bytes.NewReader(stdin)
 	}

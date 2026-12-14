@@ -4203,9 +4203,16 @@ function watchUpdates() {
   if (updatesTimer) {
     return;
   }
+  let polling = false;
   updatesTimer = setInterval(async () => {
+    // NE PAS relancer une lecture tant que la précédente n'a pas répondu : sur un Pi lent, les demandes s'empilaient.
+    if (polling) {
+      return;
+    }
+    polling = true;
     const wasApplying = applyBusy(updatesStatus && updatesStatus.system);
     const done = await loadUpdates().catch(() => false);
+    polling = false;
     if (done) {
       clearInterval(updatesTimer);
       updatesTimer = null;

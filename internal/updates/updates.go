@@ -149,13 +149,14 @@ type Checker struct {
 	Logf   func(format string, args ...any)
 	Now    func() time.Time
 
-	mu        sync.Mutex
-	appliance Appliance
-	release   *Release
-	download  *Download
-	checking  bool
-	channel   string
-	auto      bool
+	mu         sync.Mutex
+	appliance  Appliance
+	release    *Release
+	download   *Download
+	checking   bool
+	channel    string
+	auto       bool
+	statusCall *statusCall
 }
 
 type settings struct {
@@ -329,7 +330,7 @@ func (c *Checker) SystemStatus(ctx context.Context) (System, error) {
 	if c.Runner == nil {
 		return System{}, errors.New("pas de script des mises à jour")
 	}
-	out, err := c.run(ctx, statusTimeout, "status")
+	out, err := c.statusOutput(ctx)
 	if err != nil {
 		return System{}, err
 	}
@@ -347,6 +348,36 @@ func (c *Checker) SystemStatus(ctx context.Context) (System, error) {
 		}
 	}
 	return system, nil
+}
+
+type statusCall struct {
+	done chan struct{}
+	out  []byte
+	err  error
+}
+
+// NE PAS lancer un « updates.sh status » par appel : la page et les alertes demandent en même temps, et un Pi à 1 Go saturait sa mémoire.
+func (c *Checker) statusOutput(ctx context.Context) ([]byte, error) {
+	c.mu.Lock()
+	call := c.statusCall
+	if call == nil {
+		call = &statusCall{done: make(chan struct{})}
+		c.statusCall = call
+		go func() {
+			call.out, call.err = c.run(context.WithoutCancel(ctx), statusTimeout, "status")
+			c.mu.Lock()
+			c.statusCall = nil
+			c.mu.Unlock()
+			close(call.done)
+		}()
+	}
+	c.mu.Unlock()
+	select {
+	case <-call.done:
+		return call.out, call.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // ApplySystem lance l'installation des correctifs du système ; elle se

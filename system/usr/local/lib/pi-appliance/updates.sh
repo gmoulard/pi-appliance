@@ -43,6 +43,11 @@ REBOOT_FILE=${REBOOT_FILE:-/run/reboot-required}
 UPGRADE_DIR=$PI_STATE/upgrade
 UPGRADE_FILE=$PI_STATE/upgrade.json
 UPGRADE_LOG=$PI_STATE/upgrade.log
+# Liste des paquets à mettre à jour, relue seulement si les paquets installés
+# (DPKG_STATUS) ou les listes des dépôts (APT_LISTS) ont changé depuis.
+PACKAGES_FILE=$PI_STATE/updates-packages.json
+DPKG_STATUS=${DPKG_STATUS:-/var/lib/dpkg/status}
+APT_LISTS=${APT_LISTS:-/var/lib/apt/lists}
 # ROOT, CONSOLE_DATA, HEALTH_URL, HEALTH_WAIT : changés par les tests.
 ROOT=${ROOT:-}
 CONSOLE_DATA=${CONSOLE_DATA:-/var/lib/pi-appliance}
@@ -81,8 +86,25 @@ upgrades_json() {
 			| sort_by((if .security then 0 else 1 end), .name)'
 }
 
+upgrades_fresh() {
+	if busy; then return 0; fi
+	[ "$PACKAGES_FILE" -nt "$DPKG_STATUS" ] && [ "$PACKAGES_FILE" -nt "$APT_LISTS" ]
+}
+
+# NE PAS relancer la simulation à chaque « status » : la console le demande toutes les 5 secondes et un Pi à 1 Go saturait sa mémoire.
 upgrades() {
-	apt-get -s -o Debug::NoLocking=1 full-upgrade 2>/dev/null | upgrades_json
+	if [ -s "$PACKAGES_FILE" ] && upgrades_fresh; then
+		cat "$PACKAGES_FILE"
+		return 0
+	fi
+	if ! simulation=$(apt-get -s -o Debug::NoLocking=1 full-upgrade 2>/dev/null); then
+		echo '[]'
+		return 0
+	fi
+	mkdir -p "$PI_STATE"
+	printf '%s\n' "$simulation" | upgrades_json >"$PACKAGES_FILE.tmp"
+	mv "$PACKAGES_FILE.tmp" "$PACKAGES_FILE"
+	cat "$PACKAGES_FILE"
 }
 
 busy() {
