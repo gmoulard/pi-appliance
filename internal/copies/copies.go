@@ -294,13 +294,13 @@ func fsType(mounts map[string]string, path string) string {
 }
 
 // args : options de rsync. Jamais --delete : rien n'est effacé dans la
-// destination (choix de l'utilisateur du 2026-12-11). Vers exFAT ou FAT32, ni
+// destination (choix de l'utilisateur du 2026-12-11). Vers exFAT, FAT32 ou NTFS, ni
 // propriétaires, ni droits, ni liens : seulement les fichiers et leurs dates,
 // à 2 secondes près (précision de FAT).
 func args(kind, source, destination string) []string {
 	// NE PAS ajouter --delete : la copie n'ajoute que des fichiers.
 	options := []string{"-aH"}
-	if kind == "exfat" || kind == "vfat" {
+	if kind == "exfat" || kind == "vfat" || kind == "ntfs3" {
 		options = []string{"-rt", "--modify-window=2"}
 	}
 	return append(options, "--partial", "--", source, destination+"/")

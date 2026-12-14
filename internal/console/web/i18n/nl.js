@@ -200,6 +200,7 @@ piTranslations("nl", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "Ook de back-ups maken op {0}, dat al de gegevens van uw diensten bevat?\n\nEr wordt niets gewist. Als deze schijf defect raakt, verliest u zowel de gegevens als de back-ups: voeg een online back-up of een back-up bij een naaste toe.",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "uitwisselschijf, geopend in de Netwerkshare (map disque-usb): zet er bestanden op en sluit hem dan aan op een computer",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "leesbaar door Windows en Mac, de bestanden blijven bewaard voor back-ups of uitwisseling",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "leesbaar door Windows, de bestanden blijven bewaard voor uitwisseling",
   "Y placer les données des services": "De gegevens van de diensten erop zetten",
   "Y déplacer les données des services": "De gegevens van de diensten ernaartoe verplaatsen",
   "Y faire les sauvegardes": "Gebruiken voor back-ups",

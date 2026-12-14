@@ -200,6 +200,7 @@ piTranslations("fa", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "پشتیبان‌ها هم روی {0} که داده‌های سرویس‌هایتان روی آن است گرفته شود؟\n\nچیزی پاک نمی‌شود. اگر این دیسک خراب شود، داده‌ها و پشتیبان‌هایشان را با هم از دست می‌دهید: یک پشتیبان آنلاین یا نزد یکی از نزدیکان اضافه کنید.",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "دیسک تبادل، باز در اشتراک شبکه (پوشهٔ disque-usb): فایل‌ها را روی آن بگذارید، سپس به رایانه وصلش کنید",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "خوانا برای Windows و Mac، فایل‌هایش برای پشتیبان‌گیری یا تبادل حفظ می‌شوند",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "خوانا برای Windows، فایل‌هایش برای تبادل حفظ می‌شوند",
   "Y placer les données des services": "داده‌های سرویس‌ها را روی آن بگذار",
   "Y déplacer les données des services": "داده‌های سرویس‌ها را به آن منتقل کن",
   "Y faire les sauvegardes": "برای پشتیبان‌گیری استفاده کن",

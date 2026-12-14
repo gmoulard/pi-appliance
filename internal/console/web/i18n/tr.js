@@ -200,6 +200,7 @@ piTranslations("tr", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "Yedekler, hizmetlerinizin verilerini zaten taşıyan {0} üzerine de alınsın mı?\n\nHiçbir şey silinmez. Bu disk bozulursa hem verileri hem de yedeklerini kaybedersiniz: çevrim içi bir yedek ya da bir yakınınızda yedek ekleyin.",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "değişim diski, Ağ paylaşımında açık (disque-usb klasörü): dosyaları bırakın, sonra bir bilgisayara takın",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "Windows ve Mac tarafından okunabilir, dosyaları yedekler veya değişim için korunur",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "Windows tarafından okunabilir, dosyaları değişim için korunur",
   "Y placer les données des services": "Hizmetlerin verilerini buraya koy",
   "Y déplacer les données des services": "Hizmetlerin verilerini buraya taşı",
   "Y faire les sauvegardes": "Yedekler için kullan",

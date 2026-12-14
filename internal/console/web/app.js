@@ -2720,6 +2720,7 @@ function diskItem(disk, roles) {
   } else {
     const ready = disk.fstype === "ext4" && disk.partition;
     const detail = ready ? t("prêt")
+      : disk.fstype === "ntfs" && disk.partition ? t("lisible par Windows, ses fichiers sont gardés pour l'échange")
       : readableDisk(disk) ? t("lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange")
       : disk.fstype ? t("à effacer avant usage") : t("vide, à préparer");
     item.append(element("span", detail, "meta"));
@@ -2827,7 +2828,7 @@ function readableDisk(disk) {
 
 async function useExchangeDisk(disk) {
   try {
-    if (readableDisk(disk)) {
+    if (readableDisk(disk) || (disk.fstype === "ntfs" && disk.partition)) {
       if (!window.confirm(t("Utiliser {0} comme disque d'échange ? Ses fichiers sont gardés.", diskName(disk)))) return;
       await exchangePost("use", { partition: disk.partition });
     } else {

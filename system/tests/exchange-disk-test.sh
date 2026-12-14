@@ -65,6 +65,22 @@ check "ligne de fstab" "$(grep "$EXCHANGE_MOUNT" "$FSTAB")" "UUID=1A2B-3C4D $EXC
 check "montage" "$(cat "$TMP/mount")" "-t exfat -o noatime,sync,uid=1000,gid=1000,umask=0002 /dev/sdc1 $EXCHANGE_MOUNT"
 check "déjà choisi" "$( (check_device /dev/sdc device) | jq -r .error)" already
 
+# use : un disque NTFS gardé tel quel, par le pilote ntfs3 (TODO-2.115).
+sed -i "\\# $EXCHANGE_MOUNT #d" "$FSTAB"
+lsblk() { echo ntfs; }
+blkid() { echo 0123456789ABCDEF; }
+check "use NTFS" "$(use_partition /dev/sdc1 | jq -c .)" '{"ok":true}'
+check "ligne de fstab NTFS" "$(grep "$EXCHANGE_MOUNT" "$FSTAB")" "UUID=0123456789ABCDEF $EXCHANGE_MOUNT ntfs3 noatime,sync,uid=1000,gid=1000,umask=0002,nofail 0 0"
+check "montage NTFS" "$(cat "$TMP/mount")" "-t ntfs3 -o noatime,sync,uid=1000,gid=1000,umask=0002 /dev/sdc1 $EXCHANGE_MOUNT"
+sed -i "\\# $EXCHANGE_MOUNT #d" "$FSTAB"
+mount() { return 32; }
+check "NTFS mal retiré de Windows" "$( (use_partition /dev/sdc1) | jq -r .error)" mount-failed
+check "rien dans fstab" "$(grep -c "$EXCHANGE_MOUNT" "$FSTAB")" 0
+mount() { echo "$*" >"$TMP/mount"; }
+blkid() { echo 1A2B-3C4D; }
+lsblk() { echo exfat; }
+use_partition /dev/sdc1 >/dev/null
+
 # use : un disque ext4 n'est pas lisible par Windows : formatage demandé.
 lsblk() { echo ext4; }
 check "ext4 refusé" "$( (use_partition /dev/sdc1) | jq -r .error)" not-exfat

@@ -200,6 +200,7 @@ piTranslations("de", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "Die Sicherungen auch auf {0} speichern, das bereits die Daten Ihrer Dienste enthält?\n\nNichts wird gelöscht. Fällt diese Festplatte aus, verlieren Sie Daten und Sicherungen zugleich: richten Sie eine Online-Sicherung oder eine bei Angehörigen ein.",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "Austauschlaufwerk, in der Netzwerkfreigabe geöffnet (Ordner disque-usb): Dateien ablegen, dann an einen Computer anschließen",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "lesbar unter Windows und Mac, seine Dateien bleiben für Sicherungen oder Austausch erhalten",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "lesbar unter Windows, seine Dateien bleiben für den Austausch erhalten",
   "Y placer les données des services": "Daten der Dienste darauf ablegen",
   "Y déplacer les données des services": "Daten der Dienste dorthin verschieben",
   "Y faire les sauvegardes": "Für Sicherungen verwenden",

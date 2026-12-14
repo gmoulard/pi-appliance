@@ -141,12 +141,19 @@ func TestAddRunRemove(t *testing.T) {
 }
 
 func TestNeverDelete(t *testing.T) {
-	for _, kind := range []string{"ext4", "exfat", "vfat", ""} {
+	for _, kind := range []string{"ext4", "exfat", "vfat", "ntfs3", ""} {
 		for _, arg := range args(kind, "/a", "/mnt/b") {
 			if strings.HasPrefix(arg, "--del") || strings.HasPrefix(arg, "--remove") {
 				t.Fatalf("%s : %q", kind, arg)
 			}
 		}
+	}
+}
+
+func TestNTFSWithoutOwners(t *testing.T) {
+	got := strings.Join(args("ntfs3", "/a", "/mnt/b"), " ")
+	if got != "-rt --modify-window=2 --partial -- /a /mnt/b/" {
+		t.Fatalf("args NTFS : %s", got)
 	}
 }
 

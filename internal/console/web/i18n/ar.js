@@ -200,6 +200,7 @@ piTranslations("ar", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "هل تجري النسخ الاحتياطية أيضًا على {0} الذي يحمل بيانات خدماتك؟\n\nلا يُحذف شيء. إذا تعطل هذا القرص فقدت البيانات ونسخها الاحتياطية معًا: أضف نسخة احتياطية عبر الإنترنت أو لدى أحد المقربين.",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "قرص التبادل، مفتوح في المشاركة الشبكية (مجلد disque-usb): ضع عليه ملفات ثم صِله بحاسوب",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "يقرؤه Windows وMac، تُحفظ ملفاته للنسخ الاحتياطية أو التبادل",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "يقرؤه Windows، تُحفظ ملفاته للتبادل",
   "Y placer les données des services": "وضع بيانات الخدمات عليه",
   "Y déplacer les données des services": "نقل بيانات الخدمات إليه",
   "Y faire les sauvegardes": "استخدامه للنسخ الاحتياطية",

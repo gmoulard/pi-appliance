@@ -200,6 +200,7 @@ piTranslations("ja", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "サービスのデータを保存している {0} に、バックアップも作成しますか?\n\n何も消去されません。このディスクが故障すると、データとそのバックアップを同時に失います。オンラインまたは身近な人の Pi へのバックアップを追加してください。",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "交換用ディスク、ネットワーク共有（disque-usb フォルダー）で開いています：ファイルを置いてからパソコンにつないでください",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "Windows と Mac で読める、ファイルはバックアップや交換用にそのまま",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "Windows で読める、ファイルは交換用にそのまま",
   "Y placer les données des services": "サービスのデータをここに置く",
   "Y déplacer les données des services": "サービスのデータをここへ移す",
   "Y faire les sauvegardes": "バックアップに使う",

@@ -200,6 +200,7 @@ piTranslations("en", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "Also make the backups on {0}, which already holds your services' data?\n\nNothing is erased. If this disk fails, you lose both the data and its backups: add an online backup or one at a relative's.",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "exchange drive, open in the Network share (disque-usb folder): drop files on it, then plug it into a computer",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "readable by Windows and Mac, its files are kept for backups or exchange",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "readable by Windows, its files are kept for exchange",
   "Y placer les données des services": "Put your services' data on it",
   "Y déplacer les données des services": "Move your services' data to it",
   "Y faire les sauvegardes": "Use it for backups",

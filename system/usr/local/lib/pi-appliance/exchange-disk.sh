@@ -15,7 +15,7 @@
 # Disque d'échange, pour la console (spécification 4, TODO-2.110) : un disque
 # USB en exFAT (ou FAT32), lisible par Windows et Mac, autre que le disque des
 # données et celui des sauvegardes, monté sur EXCHANGE_MOUNT et ouvert dans le
-# service Partage réseau. Un disque déjà en exFAT ou FAT32 est gardé tel quel,
+# service Partage réseau. Un disque déjà en exFAT, FAT32 ou NTFS est gardé tel quel,
 # avec ses fichiers ; sinon la console propose de le formater en exFAT, avec
 # accord. Les écritures vont tout de suite sur le disque (option sync) : un
 # débranchement direct ne perd pas un fichier déjà copié. Toujours un objet
@@ -23,7 +23,7 @@
 # sinon (champs « error » et « message »).
 #
 #   exchange-disk.sh status              disques USB proposés, disque d'échange
-#   exchange-disk.sh use /dev/sdb1       utiliser cette partition exFAT ou FAT32
+#   exchange-disk.sh use /dev/sdb1       utiliser cette partition exFAT, FAT32 ou NTFS
 #   exchange-disk.sh format /dev/sdb     effacer le disque, une partition exFAT, puis « use »
 #   exchange-disk.sh eject               démonter pour débrancher ; remonté au rebranchement
 #   exchange-disk.sh forget              ne plus utiliser ce disque, sans rien y effacer
@@ -102,7 +102,8 @@ use_partition() {
 	part=$1
 	fstype=$(lsblk -n -o FSTYPE "$part" 2>/dev/null | head -n 1)
 	case "$fstype" in
-	exfat | vfat) ;;
+	exfat | vfat) kind=$fstype ;;
+	ntfs) kind=ntfs3 ;;
 	*) fail not-exfat "Ce disque n'est pas lisible par Windows et Mac : il doit d'abord être formaté." ;;
 	esac
 	uuid=$(blkid -s UUID -o value "$part")
@@ -110,12 +111,17 @@ use_partition() {
 		fail invalid "Ce disque n'a pas d'identifiant : formatez-le."
 	fi
 	mkdir -p "$EXCHANGE_MOUNT"
-	if ! mount -t "$fstype" -o "$(mount_options)" "$part" "$EXCHANGE_MOUNT"; then
+	# NE PAS ajouter l'option force de ntfs3 : un NTFS mal retiré de Windows
+	# (ou en démarrage rapide) s'abîmerait en écrivant dessus.
+	if ! mount -t "$kind" -o "$(mount_options)" "$part" "$EXCHANGE_MOUNT"; then
+		if [ "$kind" = ntfs3 ]; then
+			fail mount-failed "Le disque n'a pas pu être ouvert : il n'a sans doute pas été retiré proprement de Windows. Branchez-le sur un ordinateur Windows, faites « Éjecter », puis réessayez."
+		fi
 		fail mount-failed "Le disque n'a pas pu être ouvert."
 	fi
 	# nofail : le Pi démarre sans le disque ; il est remonté au rebranchement (udev).
 	sed -i "\\# $EXCHANGE_MOUNT #d" "$FSTAB"
-	echo "UUID=$uuid $EXCHANGE_MOUNT $fstype $(mount_options),nofail 0 0" >>"$FSTAB"
+	echo "UUID=$uuid $EXCHANGE_MOUNT $kind $(mount_options),nofail 0 0" >>"$FSTAB"
 	systemctl daemon-reload || true
 	jq -n '{ok: true}'
 }

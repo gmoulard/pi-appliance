@@ -200,6 +200,7 @@ piTranslations("zh", {
   "Faire aussi les sauvegardes sur {0}, qui porte déjà les données de vos services ?\n\nRien n'est effacé. Si ce disque tombe en panne, vous perdez à la fois les données et leurs sauvegardes : ajoutez une sauvegarde en ligne ou chez un proche.": "也在已存放服务数据的 {0} 上进行备份吗?\n\n不会删除任何内容。如果此磁盘损坏,数据和备份会同时丢失:请添加在线备份或亲友处的备份。",
   "disque d'échange, ouvert dans le Partage réseau (dossier disque-usb) : déposez-y des fichiers, puis branchez-le sur un ordinateur": "交换磁盘，已在网络共享中打开（disque-usb 文件夹）：放入文件，然后接到电脑上",
   "lisible par Windows et Mac, ses fichiers sont gardés pour les sauvegardes ou l'échange": "Windows 和 Mac 可读，其文件保留用于备份或交换",
+  "lisible par Windows, ses fichiers sont gardés pour l'échange": "Windows 可读，其文件保留用于交换",
   "Y placer les données des services": "把服务的数据放在这里",
   "Y déplacer les données des services": "把服务的数据移到这里",
   "Y faire les sauvegardes": "用于备份",
