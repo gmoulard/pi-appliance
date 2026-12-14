@@ -361,6 +361,9 @@ async function loadServices() {
     if (service.no_web_page && service.access === "home") {
       detail.append(element("p", `${t("Qui peut l'ouvrir")} : ${ACCESS_LABELS.home}`, "meta"));
     }
+    if (service.app === SHARE_APP) {
+      detail.append(shareHelp());
+    }
     if (!service.no_web_page) {
       // Adresse <service>-<nom>.local, certificat propre à ce service (mdns.sh).
       if (service.address.endsWith(".local") && !outside) {
@@ -1916,6 +1919,31 @@ function sourceButton(service) {
     }
   });
   return { button, panel };
+}
+
+const SHARE_APP = "partage-reseau";
+
+function shareHelp() {
+  const host = window.location.hostname.endsWith(".local") ? window.location.hostname : `${piName}.local`;
+  const help = element("details");
+  const code = (text) => element("pre", text, "stats-preview");
+  help.append(
+    element("summary", t("Se connecter au partage réseau")),
+    element("p", t("Identifiant : partage. Mot de passe : celui du partage réseau, dans « Réglages avancés »."), "meta"),
+    element("p", t("Windows : dans l'explorateur de fichiers, tapez cette adresse dans la barre d'adresse."), "meta"),
+    code(`\\\\${host}\\partage`),
+    element("p", t("Windows, en ligne de commande : le partage devient le lecteur Z:."), "meta"),
+    code(`net use Z: \\\\${host}\\partage /user:partage`),
+    element("p", t("Linux, en ligne de commande (paquet cifs-utils) :"), "meta"),
+    code(`sudo mkdir -p /mnt/partage\nsudo mount -t cifs //${host}/partage /mnt/partage -o username=partage,uid=$(id -u),gid=$(id -g)`),
+    element("p", t("Linux, sans monter le partage (paquet smbclient) :"), "meta"),
+    code(`smbclient //${host}/partage -U partage`),
+    element("p", t("Mac : dans le Finder, menu « Aller », « Se connecter au serveur »."), "meta"),
+    code(`smb://${host}/partage`),
+    element("p", t("Le disque d'échange choisi dans « Mon Pi » est le partage disque-usb : remplacez partage par disque-usb à la fin de l'adresse."), "meta"),
+    element("p", t("Si l'adresse en .local n'est pas trouvée, remplacez-la par l'adresse IP du Pi."), "meta"),
+  );
+  return help;
 }
 
 // VPN WireGuard (spécification 6.3) : les appareils autorisés et, pour un
