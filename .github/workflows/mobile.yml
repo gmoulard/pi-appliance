@@ -238,6 +238,12 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v7
+      - name: Xcode 27 (SDK iOS 27, exigé par l'App Store dès avril 2027, ITMS-90725)
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27'
+      - name: Version de Xcode et du SDK
+        run: xcodebuild -version && xcodebuild -showsdks | grep -i iphoneos
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
