@@ -12,6 +12,10 @@ Générateurs de sites statiques (SSG) MkDocs, Astro, Hugo, Jekyll et Next.js : 
 
 essai réussi sur un vrai Pi : un site de chaque générateur construit et reconstruit après un changement, durée et mémoire notées, site précédent gardé en cas d'échec.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] FTP du site web retiré le 2026-11-20 : l'image `stilliard/pure-ftpd:hardened-1.0.52` n'existait pas sur Docker Hub, et `stilliard/pure-ftpd` n'a pas de version `arm64`, ce qui faisait échouer l'installation du site web. Le dépôt d'un ZIP est retiré en même temps.

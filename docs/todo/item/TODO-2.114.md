@@ -12,6 +12,10 @@ Un même disque USB pour les données des services et les sauvegardes (demande d
 
 sur pi-issy1, « Y placer aussi les données des services » sur le disque des sauvegardes déplace volumes et images (`/var/lib/docker` et `/var/lib/containerd` vidés sur la carte SD) ; les services redémarrent ; la sauvegarde de la nuit suivante est faite sur le même disque ; après un redémarrage du Pi, les deux montages reviennent ; « Remettre les données sur la carte SD » laisse les sauvegardes en place.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

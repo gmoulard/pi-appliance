@@ -12,6 +12,10 @@ Nextcloud de pi-issy2 injoignable depuis internet (signalé par l'utilisateur le
 
 tests Go ; sur pi-issy2, depuis un téléphone en 4G, `https://cloud.issy2.pi-appliance.com/` ouvre la page de connexion de Nextcloud avec un certificat Let's Encrypt valide, et la connexion reste sur cette adresse.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Pi d'entrée : faire suivre aussi l'adresse pi-appliance.com du Pi publié (`issy2.pi-appliance.com`, `*.issy2.pi-appliance.com`), donnée par le Pi publié au jumelage et à chaque suivi ; refusée si c'est une adresse du Pi d'entrée ou d'un autre Pi publié. Fait le 2026-12-10 (spécification 7.4, `internal/console/homerelay.go`, test `TestHomeRelayOwnAddress`) ; demande une version de la console, installée sur pi-issy1 et pi-issy2.

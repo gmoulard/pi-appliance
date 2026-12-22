@@ -12,6 +12,10 @@ Rester connecté après une mise à jour de pi-appliance (demande de l'utilisate
 
 tests Go (session gardée après réouverture du magasin, déconnexion et expiration gardées) (fait) ; sur un vrai Pi, après une mise à jour de pi-appliance vers une version qui a déjà cette correction, la console reste connectée.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Essai sur un vrai Pi le 2026-12-07 : pi-issy2 (Pi 3B+) mis à jour de 0.5.5 en 0.5.7 par `pia update v0.5.7`, console revenue en 0.5.7 ; puis connexion dans Chrome, session enregistrée dans `sessions.json` (droits 600, une session, expiration à 7 jours), console redémarrée (`systemctl restart pi-appliance`, comme une mise à jour) : la page rechargée est restée connectée (confirmé par l'utilisateur).

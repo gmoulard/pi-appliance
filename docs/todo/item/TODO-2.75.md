@@ -12,6 +12,10 @@ Application Wikipedia2Book dans la marketplace (demande de l'utilisateur du 2026
 
 sur un vrai Pi, application installée depuis la marketplace, page ouverte à `https://livre-<nom>.local` par une personne connectée (refusée sans connexion), livre de quelques articles fabriqué et ouvert depuis un téléphone (couverture, table des matières, caractères chinois ou japonais lisibles), livre de plus de 100 articles découpé en volumes, durée du premier démarrage et mémoire d'une génération relevées sur un Pi 3 B+ ou un Pi 4, application qui redémarre sans retélécharger, mise à jour du service vers un autre commit.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

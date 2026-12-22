@@ -12,6 +12,10 @@
 
 avec les deux tours installées, une adresse réservée depuis un Pi apparaît sur les deux tours en moins de 2 minutes ; tour d'issy arrêtée, un Pi garde son adresse à jour (changement d'adresse IP écrit chez OVH) et en réserve une nouvelle par l'autre tour ; tour relancée, son registre rattrape celui de l'autre ; aucune entrée `A` en double chez OVH ; une console 0.3.7 continue de marcher par `pi-manager.pi-appliance.com`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Image de la tour avec la recopie des registres, `ghcr.io/gmoulard/pi-appliance-addresses:0.3.11` (workflow « pi-manager »), dans le manifeste intégré à la console 0.3.11 (le catalogue en ligne ne remplace pas un service réservé).

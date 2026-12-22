@@ -12,6 +12,10 @@
 
 voir le dernier point ci-dessous et le TODO de [pi-appliance-pwa](https://github.com/gmoulard/pi-appliance-pwa/blob/main/TODO.md).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Côté pi-appliance (spécification 5.2, « Application mobile ») : carte « Application mobile » dans « Mon Pi » (administrateur seulement) avec un code QR dessiné par la console et le même lien à copier ou partager (`GET api/mobile`) ; demande `GET api/hello` sans connexion (nom, version, identifiant, services ; CORS pour `https://app.pi-appliance.com` et, depuis la v0.1.10, son adresse provisoire `https://gmoulard.github.io` (l'application ajoute un Pi par sa seule adresse sur internet en lisant `api/hello`), réseau privé de Chrome), seule ouverte depuis internet par Traefik (`pi-appliance-hello`, `system/tests/traefik-console-test.sh`) ; lien « Application mobile » sur le site et dans la console ; textes en 12 langues.

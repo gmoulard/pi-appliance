@@ -12,6 +12,10 @@ Console ouverte sur internet avec double authentification (8.3). Fait : carte «
 
 voir le point ci-dessous.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] À vérifier sur un vrai Pi : ports 80 et 443 redirigés par la box, certificat Let's Encrypt obtenu pour l'adresse pi-appliance.com ou personnelle, connexion depuis un téléphone en 4G, fermeture.

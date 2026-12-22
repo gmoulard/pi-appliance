@@ -12,6 +12,10 @@ Ligne de commande du Pi, `pia <commande>` (lien vers `pi-appliance`, 5.2) : vers
 
 voir les points ci-dessous.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] À vérifier sur un vrai Pi : installation et désinstallation d'un service, réglage de SSH (clé, mots de passe coupés puis remis), `version` (Docker, Traefik, modèle).

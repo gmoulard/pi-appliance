@@ -12,6 +12,10 @@ FileBrowser Quantum ouvert à la racine `/` du Pi (demande de l'utilisateur du 2
 
 sur un vrai Pi, après la mise à jour du service, le compte `admin` arrive à `/` et peut écrire dans le dossier personnel du compte du Pi ; un autre compte de FileBrowser ne peut pas ouvrir « Pi » ; l'index de `/` se termine sans manquer de mémoire.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

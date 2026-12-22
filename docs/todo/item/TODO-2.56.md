@@ -12,6 +12,10 @@ Nom d'hôte inattendu `pi3b-plus` (nom DHCP `pi3b-plus.home`) au lieu de `pi-app
 
 essai réussi sur un vrai Pi : carte flashée avec des réglages d'Imager, nom `pi-appliance-XXXX` gardé après plusieurs redémarrages.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] À vérifier sur le Pi 3B+ : `/boot/firmware/user-data` (ligne `hostname:`), `cloud-init status`, puis nom `pi-appliance-XXXX` gardé avec une image corrigée.

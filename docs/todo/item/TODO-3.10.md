@@ -12,6 +12,10 @@ Accès par service : public, connectés, maison (8.2) : choix à l'installation 
 
 essai réussi sur un vrai Pi : service public, connectés et maison essayé depuis la maison et depuis un téléphone en 4G.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Traefik : middleware `pi-appliance-home@file` (plages privées et locales, comme la console en TODO-3.11), à côté de `pi-appliance-auth@file`.

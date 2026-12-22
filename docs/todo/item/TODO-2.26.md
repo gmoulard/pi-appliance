@@ -12,6 +12,10 @@ Disque USB : détection, formatage en ext4 avec accord, déplacement des donnée
 
 À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Essai sur un vrai Pi du 2026-12-04 (disque dur USB WD de 1 To en exFAT) : le formatage échouait à chaque fois, sans message précis, car `lsblk` sans `-l` rendait la partition sous la forme « └─/dev/sda1 » et `mkfs.ext4` ne la trouvait pas ; corrigé (`first_partition` dans `storage.sh`, test avec la sortie en arborescence de `lsblk`), à revérifier sur le Pi.

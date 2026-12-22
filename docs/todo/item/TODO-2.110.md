@@ -12,6 +12,10 @@ Disque USB lisible par Windows et Mac (demande de l'utilisateur du 2026-12-11, a
 
 tests des scripts avec de faux disques et tests Go ; libellés dans les 12 langues ; sur un vrai Pi, un disque exFAT plein de fichiers branché, choisi comme disque d'échange, ses fichiers visibles dans `\\<nom du Pi>.local\disque-usb`, un fichier déposé lisible sur Windows après « Retirer le disque » et après un débranchement direct, disque remonté au rebranchement ; une sauvegarde de la nuit sur un disque exFAT, puis restaurée.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Réalisé le 2026-12-11 (spécification 4, 6.3, 9.1) : `exchange-disk.sh` (status, use, format en exFAT, eject, forget, plugged, unplugged), règle udev `90-pi-appliance-usb-disks.rules` (remontage au rebranchement du disque d'échange et de celui des sauvegardes, démontage s'il disparaît), montage `sync` au compte `partage`, paquets `exfatprogs` et `rsync` ; client `storage.Exchange`, API `api/exchange`, carte « Disque d'échange » de « Mon Pi » ; partage `\\<nom du Pi>.local\disque-usb` dans Partage réseau (dossier `/mnt/pi-appliance-echange` en `rslave`) ; disque des sauvegardes en exFAT gardé tel quel ou formaté au choix (ext4 ou exFAT), proposé aussi par « Remettre une sauvegarde » ; les trois disques se refusent l'un l'autre (et « Préparer une carte SD » refuse le disque d'échange). Tests : `system/tests/exchange-disk-test.sh`, tests Go (`internal/storage`, `internal/backup`, `internal/console`), 12 langues. Reste : essai sur un vrai Pi (Samba sur exFAT, propagation du montage dans le conteneur, udev) ; pas essayé dans un navigateur ; demande une version (Partage réseau n'est pas au catalogue en ligne : il change avec la console).

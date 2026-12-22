@@ -12,6 +12,10 @@ Application « WordPress vers Markdown » dans la marketplace (demande de l'util
 
 sur un vrai Pi, application installée depuis la marketplace, page ouverte à `https://markdown-<nom>.local` par une personne connectée (refusée sans connexion), export d'un vrai site WordPress (articles, pages, images) converti depuis un téléphone, `.zip` téléchargé et ouvert sur le téléphone, fichier qui n'est pas un export refusé avec un message clair, durée et mémoire relevées sur un Pi 3 B+ ou un Pi 4, fichiers effacés du Pi après le téléchargement.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

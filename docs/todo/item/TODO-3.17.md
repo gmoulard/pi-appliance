@@ -12,6 +12,10 @@ Services ouverts sur internet sous un chemin de l'adresse internet du Pi, `https
 
 sur un vrai Pi avec `vdl.moulard.org`, depuis un téléphone en 5G : Hugo (mis à jour) s'ouvre à `https://vdl.moulard.org/hugo/` avec un certificat valide, pages, styles et liens compris ; un service « connectés » (Site web) demande la connexion de la console puis s'ouvre ; un service « maison seulement » ne s'ouvre pas ; dans la console ouverte depuis internet, « Ouvrir » mène à ces adresses ; test `system/tests/traefik-console-test.sh` réussi en CI ; Jekyll essayé avec un thème qui utilise `relative_url`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

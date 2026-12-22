@@ -12,6 +12,10 @@ Branche principale `master` renommée `main` (demande de l'utilisateur du 2026-1
 
 `main` au même point que `master` (fait) ; `grep -rnw master` ne trouve plus que l'historique (CHANGELOG, Todo-done, `manGit.md` v0.1.0) et ce TODO (fait) ; workflows « Catalogue » et « Tag » essayés sur `main` ; branche par défaut `main` sur GitHub ; site www.pi-appliance.com publié depuis `main` ; une console de la version suivante lit le catalogue sur `main` après la suppression de `master` ; CLAUDE.md (branche principale, branche de push) mis à jour (fait).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

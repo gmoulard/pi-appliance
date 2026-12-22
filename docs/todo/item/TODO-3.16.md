@@ -12,6 +12,10 @@ Envoi des e-mails par SMTP sur chaque Pi (10.2 ; choix de l'utilisateur du 2026-
 
 sur un vrai Pi, e-mail d'essai reçu avec Gmail (mot de passe d'application) et au moins un autre fournisseur (OVH, Free ou Orange), puis une invitation et un « mot de passe oublié » reçus ; message clair avec un mauvais mot de passe. Réglage incomplet : la carte dit quoi corriger ; essai réussi : « Vérifié le … », réglage toujours là après rechargement, « Mon compte » propose de vérifier l'adresse.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] À revoir par l'utilisateur (repris de TODO-3.6, retiré) : la double authentification n'est pas retirée par le lien « mot de passe oublié » (8.5) ; messages seulement en français et en anglais.

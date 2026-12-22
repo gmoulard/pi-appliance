@@ -12,6 +12,10 @@ Détail d'un Pi dans la tour de contrôle (demande de l'utilisateur du 2026-12-0
 
 sur `https://pi-manager.pi-appliance.com/`, cliquer sur `issy` demande la connexion de la console de pi-issy1, puis montre la configuration de pi-issy1 (version, modèle, services) et la date de la dernière mise à jour DynHost ; sans connexion, `/pi/issy` répond 401 même avec un en-tête `Remote-User` forgé ; même chose sur `pi-manager2`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

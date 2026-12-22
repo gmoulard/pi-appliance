@@ -12,6 +12,10 @@ Temps de chargement des pages du site www.pi-appliance.com vérifié avant chaqu
 
 le test échoue si une page dépasse 2 secondes (fait) ; source de GitHub Pages sur « GitHub Actions » ; une publication du site par le workflow « Site », contrôle vert, et www.pi-appliance.com à jour.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

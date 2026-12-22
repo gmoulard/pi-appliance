@@ -12,6 +12,10 @@ Essais robustes des services (demande de l'utilisateur du 2026-11-25 : « les in
 
 workflow « Services » vert pour chaque application sur l'exécuteur ARM ; après la prochaine version, sur le Pi de `vdl.moulard.org` : Etherpad ouvert une fois connecté, chaque service publié ouvert depuis un téléphone en 5G à `https://vdl.moulard.org/<service>/`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Installation qui dit « réussie » alors qu'un conteneur redémarre en boucle (`docker compose up --wait` sans contrôle de santé) : à vérifier dans la console, après le démarrage, avant de répondre. Fait le 2026-11-30 (spécification 6.2, `internal/services/watch.go`) : conteneurs regardés 10 secondes après le démarrage (installation, Démarrer, Redémarrer, mise à jour, Reconstruire, réglages avancés, `.env`), échec si l'un redémarre au moins 2 fois, est en train de redémarrer, s'est arrêté sur une erreur ou échoue à son contrôle de santé ; tests Go. Reste : sur un vrai Pi, un Docker Compose libre dont le conteneur plante au démarrage n'est pas dit installé, et Nextcloud (base qui démarre lentement) s'installe toujours.

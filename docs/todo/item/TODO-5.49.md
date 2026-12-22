@@ -12,6 +12,10 @@ Réglages d'un service installé dans `pia` (demande de l'utilisateur du 2026-12
 
 sur pi-issy1 mis à jour, `pia reglages pgadmin --conteneur pgadmin --var SCRIPT_NAME=/pgadmin`, `pia chemin pgadmin on` et `pia acces pgadmin users` ouvrent pgAdmin depuis internet, à `https://<adresse du Pi>/pgadmin/`, après connexion avec un compte de la console ; `pia reglages pgadmin` montre la variable ; l'écran de la console montre les mêmes réglages.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

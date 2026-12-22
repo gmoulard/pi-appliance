@@ -12,6 +12,10 @@ Mise à jour du premier démarrage dans l'assistant (5.1, choix de l'utilisateur
 
 sur un Pi neuf avec internet, l'assistant installe une fois les correctifs du système puis la dernière version de pi-appliance, reprend après le redémarrage de la console, saute l'étape sans internet, explique un échec ; textes dans les 12 langues ; nouvelle image construite sur demande de l'utilisateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Étape « La mise à jour du Pi » après le test du réseau réussi (internet joignable) : système (`api/updates/check`, puis `api/updates/system` avec la jauge en %), puis dernière version de pi-appliance (`api/updates/appliance`), sans bouton à cliquer ; « Continuer » ensuite, le redémarrage de la fin de l'assistant termine les mises à jour du système (noyau). Essayé dans Chromium avec une console simulée ; à vérifier sur un vrai Pi.

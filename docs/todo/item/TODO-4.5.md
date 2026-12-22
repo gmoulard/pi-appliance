@@ -12,6 +12,10 @@ Mises à jour proposées dans la console (9.2) : correctifs du système listés 
 
 essai réussi sur un vrai Pi : correctifs du système installés depuis la console (fait : mise à jour de pi-appliance de la v0.1.1 à la v0.1.3 sur un Pi 4).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Installer la nouvelle version de pi-appliance depuis la console : archive de mise à jour publiée avec chaque version (`image/update-archive.sh`), téléchargée et vérifiée (SHA-256) par la console, installée par `updates.sh appliance` et `install.sh --update` sans arrêter les services, ancienne version remise si la nouvelle ne démarre pas (spécification 9.2). À vérifier sur un vrai Pi avec une première version publiée (étiquette `v…`).

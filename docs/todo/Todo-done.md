@@ -1,12 +1,7 @@
 # Actions réalisées
 
-Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), ou faites avec seul un constat humain restant (`[?]`, voir « Validation humaine attendue » dans leur fiche ; elles passent en `[x]` ici une fois le constat fait, ou retournent dans le TODO en `[~]` si un défaut est trouvé), retirées du TODO le 2026-11-23 pour le garder lisible. Mêmes numéros et mêmes sections que le TODO ; les numéros entre parenthèses renvoient à la [spécification](../specification.md). Une action réalisée dont un point reste ouvert reste dans le TODO.
+Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`) ; les actions faites dont seul un constat humain reste (`[?]`) sont dans [Actions à valider](Todo-a-valider.md) et arrivent ici une fois le constat fait, retirées du TODO le 2026-11-23 pour le garder lisible. Mêmes numéros et mêmes sections que le TODO ; les numéros entre parenthèses renvoient à la [spécification](../specification.md). Une action réalisée dont un point reste ouvert reste dans le TODO.
 
-
-<div id="todo-filters" class="todo-filters" role="group" aria-label="Filtrer les actions">
-  <label><input id="todo-show-completed" type="checkbox" checked> Validées</label>
-  <label><input id="todo-show-review" type="checkbox" checked> À valider</label>
-</div>
 
 ## 0. Ménage du dépôt
 

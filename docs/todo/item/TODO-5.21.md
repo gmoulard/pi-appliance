@@ -12,6 +12,10 @@ Rappel de la licence, lien vers le dépôt git, version et numéro de commit dan
 
 essai réussi sur un vrai Pi : pages d'erreur derrière le vrai Traefik (adresse inconnue, service arrêté, service qui démarre, Cockpit non installé, console demandée depuis internet), ordre des priorités (console 2, `api/hello` 3, dernier recours 1). Le test `system/tests/traefik-console-test.sh` est adapté mais n'a pas pu tourner ici (pas de Docker) : il tourne dans le workflow « Système ». Un service installé avant cette version n'a la page « service indisponible » qu'après sa réinstallation ou un changement de « Qui peut l'ouvrir ».
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

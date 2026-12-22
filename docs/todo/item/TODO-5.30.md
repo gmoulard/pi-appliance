@@ -12,6 +12,10 @@ Cartes « Mises à jour » et « Versions de la console » réunies, messages de
 
 sur un vrai Pi, depuis un téléphone, une erreur (mauvais réglage e-mail) reste jusqu'à « OK », un « Réglage enregistré » disparaît seul ; la carte « Mises à jour » montre la version installée et la liste des versions publiées.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

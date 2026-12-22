@@ -12,6 +12,10 @@ Adresse des services qui marche partout à la maison, Windows et Android compris
 
 essai réussi sur un vrai Pi : adresses `<service>-<nom>.local` ouvertes depuis Windows 10/11, Android, iPhone, Mac et Linux, alerte du certificat une fois par service, connexion aux services protégés, services déplacés après une mise à jour depuis la v0.1.3.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Adresse `<service>-<nom>.local` (`services.ServiceAddress`), règle Traefik `Host(...)` et `PI_HOST` ; un vrai nom de domaine (`-domain`, `<nom>.pi-appliance.com`, DuckDNS) garde `<service>.<domaine>` ; nom trop long (plus de 63 caractères avec celui du Pi) refusé à l'installation.

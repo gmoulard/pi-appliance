@@ -12,6 +12,10 @@ Page d'accueil avec la liste des services de tous les Pi liés (demande de l'uti
 
 tests Go ; sur deux vrais Pi jumelés, un compte non administrateur de pi-issy1 ouvre `https://pi-issy1.home/` puis, depuis un téléphone en 4G, `https://issy.pi-appliance.com/`, et voit les services de pi-issy1 et de pi-issy2 qu'il peut ouvrir, chaque lien ouvrant le bon service ; sans compte, la page demande la connexion ; un service « maison seulement » de pi-issy2 n'apparaît pas depuis internet ; un service installé sur pi-issy2 apparaît sur pi-issy1 dans les 5 minutes ; temps de chargement de la page sous 2 secondes.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Racine ouverte sur « Mes services » et tableau de toutes les adresses (demandes de l'utilisateur du 2026-12-10 : « je ne vois pas la liste des services dans https://issy.pi-appliance.com, j'ai une redirection vers /pi-appliance/ », puis « il faut voir tous les services avec les URL internet et interne dans un tableau »). La console s'ouvrait toujours sur « Mon Pi » pour un administrateur (TODO-5.25), d'où la liste cachée. Fait le 2026-12-11 : la racine renvoie vers `/pi-appliance/?vue=services`, qui ouvre « Mes services » pour tout compte (`pages.go`, `app.js`, test `TestRootPage`) ; tableau « Toutes les adresses » en tête de « Mes services » : Pi, service, adresse à la maison, adresse sur internet, de ce Pi puis des Pi qu'il publie (`home` et `internet` ajoutés à `api/home-relay/services`, test `TestHomeRelayServices` ; 12 langues). Vu dans Chromium (capture, console de l'administrateur, un service) et `TestPageLoadTime` sous 2 secondes ; demande une version de la console.

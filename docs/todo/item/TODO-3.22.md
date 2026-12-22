@@ -12,6 +12,10 @@ Pi publié par un autre Pi de la maison (demande de l'utilisateur du 2026-12-02,
 
 sur deux vrais Pi, depuis un téléphone en 4G, `https://services1.pi-issy2.pi-issy1.pi-appliance.com/` et `https://services1.pi-issy2.issy.moulard.org/` ouvrent le service de pi-issy2 avec un certificat Let's Encrypt valide ; un service « maison seulement » de pi-issy2 reste fermé depuis internet ; après un changement de l'adresse de pi-issy2 sur le réseau de la maison, le service se rouvre dans les 5 minutes ; « Ne plus publier » ferme ces adresses.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] Essai sur deux vrais Pi de la même maison, avec la box qui fait suivre le port 443 vers le Pi d'entrée.

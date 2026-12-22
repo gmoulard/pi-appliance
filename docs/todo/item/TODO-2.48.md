@@ -12,6 +12,10 @@ Valider la cohabitation de plusieurs Raspberry Pi pi-appliance dans la même mai
 
 essais de [Essais avec plusieurs Pi](../../essais-plusieurs-pi.md) réussis avec deux Pi allumés dans la même maison : noms uniques, chaque console et chaque service joignables, pas de conflit.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Noms réseau uniques : `pi-appliance-XXXX` au premier démarrage (adresse matérielle), nom d'hôte, `<nom>.local` et Wi-Fi de configuration ; nom modifiable dans la console (par exemple `salon`) ; certificat refait (`name.sh`, `network.sh name`, `POST api/network/name`, `system/tests/name-test.sh`). À vérifier sur un vrai Pi, avec deux Pi allumés.

@@ -12,6 +12,10 @@ Dépôt GitHub du catalogue et règles de contribution ; lecture en ligne : cata
 
 essai réussi sur un vrai Pi : catalogue relu depuis GitHub sur `main`, nouvelle application vue sans mise à jour de la console, catalogue abîmé refusé et précédent gardé.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] Signer le catalogue publié avec une clé du projet (Ed25519, clé privée en secret GitHub, signature faite par un workflow, clé publique dans le binaire) : aujourd'hui la confiance repose sur HTTPS, GitHub et la relecture des pull requests.

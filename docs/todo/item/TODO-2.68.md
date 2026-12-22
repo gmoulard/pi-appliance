@@ -12,6 +12,10 @@ Application de gestion de fichiers FileBrowser Quantum dans la marketplace (dema
 
 FileBrowser Quantum installé depuis la marketplace sur un vrai Pi, ouvert à `https://fichiers-<nom>.local`, puis depuis un téléphone en 5G à `https://<adresse internet du Pi>/<nom>/` (par exemple `https://vdl.moulard.org/fichiers/`, accès « Personnes connectées », console ouverte sur internet : connexion de la console puis de FileBrowser), un FileBrowser installé avant mis à jour pour y arriver, connexion avec le mot de passe affiché par la console, envoi et téléchargement d'un fichier depuis un téléphone, fichiers retrouvés après une mise à jour et une restauration de sauvegarde.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

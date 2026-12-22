@@ -12,6 +12,10 @@ Cockpit Project : administration du système du Pi depuis le navigateur (journau
 
 voir le dernier point ci-dessous.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Script système `cockpit.sh` (`status`, `install`, `sync`, `remove` ; `password` retiré le 2026-11-23) : paquets `cockpit-ws`, `cockpit-system`, `cockpit-bridge`, `cockpit-networkmanager`, `cockpit-storaged` sans les paquets recommandés, ni PackageKit (les mises à jour restent dans la console, 9.2) ; installation et retrait hors du service de la console (`systemd-run`), suivis dans `status`.

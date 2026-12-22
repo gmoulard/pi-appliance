@@ -12,6 +12,10 @@ Wi-Fi associé sans rien taper au premier démarrage (spécification 4 ; demande
 
 sur un vrai Pi au premier démarrage, avec une Livebox, le Pi rejoint le Wi-Fi de la maison après le bouton de la console puis le bouton WPS de la box, sans rien taper, et le retrouve après un redémarrage ; sans appui à temps, la console le dit en langage courant et la saisie à la main reste possible.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] Essai sur un vrai Pi (3B+ et 4) avec une Livebox, au premier démarrage puis Pi déjà relié : association, Wi-Fi retrouvé après un redémarrage, erreur sans appui ; noter ce qui marche.

@@ -12,6 +12,10 @@ Application WordPress dans la marketplace (demande de l'utilisateur du 2026-11-2
 
 WordPress installé depuis la marketplace sur un vrai Pi, connexion de `admin` à `https://wordpress-<nom>.local/wp-admin/` avec le mot de passe affiché par la console, WordPress en français, image envoyée, article publié et lu depuis un autre appareil, extension installée, données gardées après un redémarrage, une mise à jour du service et une restauration de sauvegarde, site qui suit le nouveau nom du Pi, désinstallation avec la question sur les données.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

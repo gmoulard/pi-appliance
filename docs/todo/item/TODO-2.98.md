@@ -12,6 +12,10 @@ Caméra et timelapse, et Claude Code, ouverts sur internet selon leur réglage �
 
 tests Go ; sur un vrai Pi, la caméra s'ouvre depuis internet avec un compte du Pi (et pas sans compte), « La maison seulement » la ferme ; Claude Code reste fermé depuis internet.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Tranché le 2026-12-03 par l'utilisateur : Claude Code **ne s'ouvre pas depuis internet**, il reste aux administrateurs du Pi, à la maison seulement (rien à changer).

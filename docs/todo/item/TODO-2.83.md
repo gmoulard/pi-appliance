@@ -12,6 +12,10 @@ Préparer une carte SD (spécification 4 ; demande de l'utilisateur du 2026-11-2
 
 sur un vrai Pi, une carte SD dans un lecteur USB est listée avec son modèle et sa taille (la carte du Pi, le disque des données, le disque des sauvegardes et un disque monté ne le sont pas, ou refusés) ; après la confirmation, la jauge avance, la relecture passe et « Vous pouvez retirer la carte » s'affiche ; la carte démarre un autre Pi (assistant du premier démarrage) ; une copie annulée laisse une carte effacée ; un lecteur débranché pendant la copie donne un échec en langage courant.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Liste des disques USB (`lsblk`, transport `usb`) avec modèle et taille ; refusés avec la raison : disque du système (`/`, `/boot`, `/boot/firmware`), disque des données ou des sauvegardes choisi dans la console (UUID de `/etc/fstab`), disque monté, lecteur sans carte, carte plus petite que l'image ; le disque est ouvert avec `O_EXCL`, qui refuse aussi un disque utilisé ; tests Go.

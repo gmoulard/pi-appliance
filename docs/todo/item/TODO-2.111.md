@@ -12,6 +12,10 @@ Copies de dossiers (rsync) depuis la carte du disque USB (demande de l'utilisate
 
 tests Go (dossiers refusés : `/proc`, `/sys`, `/dev`, destination dans la source) ; libellés dans les 12 langues ; sur un vrai Pi, une copie d'un dossier vers le disque d'échange, puis refaite la nuit, rien d'effacé dans la destination.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Réalisé le 2026-12-11 (spécification 4) : paquet `internal/copies` (liste dans `copies.json`, rsync sans `--delete`, `-rt --modify-window=2` vers exFAT ou FAT32, `-aH` ailleurs, destinations sous `/mnt`, `/media`, `/home`, `/srv` et les volumes des services, copie sautée si un disque USB du chemin est débranché, une copie à la fois, chaque nuit à 4 h si cochée), API `api/copies` (liste, ajout, chaque nuit, retrait, « Copier maintenant », parcours des dossiers), section « Copies de dossiers » de la carte « Disque d'échange ». Tests Go. Reste : essai sur un vrai Pi ; pas essayé dans un navigateur ; demande une version.

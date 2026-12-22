@@ -12,6 +12,10 @@ Docker Compose libre : fichier `.env` donné par l'administrateur (demande de l'
 
 tests Go (lecture du champ, refus des variables de la console, d'une ligne sans `=` et d'une variable donnée deux fois (fait ; les lignes sont gardées telles quelles, guillemets compris, une ligne par variable : une apostrophe n'est pas refusée) ; `.env` gardé par « Reconstruire », gardé ou effacé selon la réponse par « Réinitialisation d'usine » ; champ prérempli à la réinstallation après une désinstallation qui garde les données ; API réservée à l'administrateur ; fait) ; spécification 6.4 mise à jour (fait) ; textes dans les 12 langues (fait) ; sur un vrai Pi, NautiLink installé avec `NAUTILINK_METEOFRANCE` dans le champ reçoit la variable, la garde après « Reconstruire », un redémarrage du Pi et une mise à jour de la console, la montre dans « Source » et la change par « Réglages avancés ».
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

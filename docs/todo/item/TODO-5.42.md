@@ -12,6 +12,10 @@ Application mobile : installation d'un Pi et adresses gardées (demandes de l'ut
 
 sur un vrai téléphone Android et un iPhone, installation d'un nouveau Pi par l'application : après la création du compte, message « Téléphone appairé », puis au retour dans « Mes Pi » le Pi y est et s'ouvre sans mot de passe ; un Pi dont `<nom>.local` ne se résout pas (Android) s'ouvre par son adresse IP gardée ; loin de la maison, il s'ouvre par son adresse internet ; le bouton « Installer un nouveau Pi » est framboise.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

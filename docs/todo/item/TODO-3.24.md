@@ -12,6 +12,10 @@ Liste des Pi enregistrés à l'ouverture de la tour de contrôle (demande de l'u
 
 sur pi-issy1, « Ouvrir » la tour de contrôle montre les noms réservés (les mêmes sur les deux tours), chacun ouvrable ; aucune adresse IP sur la page.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [ ] À la prochaine version : image `ghcr.io/gmoulard/pi-appliance-addresses:<version>` dans `marketplace/pi-manager/compose.yaml`, tours mises à jour.

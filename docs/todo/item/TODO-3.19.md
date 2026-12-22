@@ -12,6 +12,10 @@ Zone DNS `pi-appliance.com` chez OVH (demande de l'utilisateur du 2026-11-26). *
 
 `dig NS pi-appliance.com` donne les serveurs d'OVH ; www.pi-appliance.com et app.pi-appliance.com ouverts en HTTPS ; e-mails d'Amazon SES toujours signés DKIM ; `docs/environnement.md`, CLAUDE.md et spécification (7.1, 10.1, 10.2, 12) sans Route 53 (le paquet `internal/sigv4` reste pour les stockages compatibles S3) ; zone Route 53 supprimée par l'utilisateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [~] Workflow « OVH » (`.github/workflows/ovh.yml`, à la demande, 2026-11-26) : « verifier » lit les droits des clés `OVH_*`, la zone et les serveurs annoncés ; « dynhost » crée ou met à jour l'entrée DynHost `<nom>.pi-appliance.com` (demande de l'utilisateur du 2026-11-26 : `vdl.pi-appliance.com`, adresse reprise de `vdl.moulard.org`). Reste : la délégation de la zone à OVH (serveurs annoncés), puis l'envoi par le service d'adresses (TODO-3.20).

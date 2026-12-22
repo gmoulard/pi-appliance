@@ -12,6 +12,10 @@ Relais : serveur, tunnel sortant (à partir de l'ancien `all-pi/autossh.sh`, his
 
 un Pi sans port ouvert joignable depuis internet par le relais, bascule automatique, limites et liste d'attente appliquées.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Sous-points
 
 - [x] Relais écrit (2026-11-26, spécification 7.3) : `cmd/pi-appliance-relay`, paquets `internal/tunnel` (protocole, client de l'appliance, en-tête PROXY) et `internal/tunnel/server` (ports 80 et 443, nom lu sans rien déchiffrer, connexions sortantes de l'appliance signées par la clé de son adresse, renvoi des autres noms au reverse proxy du Pi du projet, 5 Mbit/s par sens, 20 Go par mois, places et liste d'attente, `places.json` sans adresse IP) ; tests Go de bout en bout (HTTP, HTTPS avec le certificat du Pi, liste d'attente, place rendue, refus sans adresse, quota, renvoi).
