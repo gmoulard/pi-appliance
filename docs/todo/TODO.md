@@ -2,11 +2,11 @@
 
 Feuille de route de pi-appliance, dans l'ordre de construction de la section 16 de la [spécification](../specification.md). Les numéros entre parenthèses renvoient à ses sections.
 
-États : `[ ]` à faire ; `[~]` en cours ou à vérifier (fait, mais pas encore validé, le plus souvent sur un vrai Pi) ; `[!]` bloqué (attend une décision, un accès ou un matériel : la raison est dite) ; `[x]` réalisé et validé. Une action ouverte dit de quoi elle dépend (« Dépend de : ») et ses critères d'acceptation ; elle n'est cochée `[x]` qu'une fois ses critères remplis. Les actions réalisées tiennent sur une ligne ; une fois validées, elles sont déplacées dans [Actions réalisées](Todo-done.md), sauf si un de leurs points reste ouvert. Chaque action ouverte tient sur une ligne ; son détail et ses critères d'acceptation sont dans sa fiche `item/<identifiant>.md` (`h` à la place de `:` dans le nom du fichier).
+États : `[ ]` à faire ; `[~]` en cours (fait en partie, ou une vérification automatisable n'est pas encore passée) ; `[?]` à valider par une personne (tout ce qui est automatisable est passé, il reste un constat humain, le plus souvent un essai sur un vrai Pi, décrit dans « Validation humaine attendue » de la fiche : ces actions sont déplacées dans [Actions réalisées](Todo-done.md) et y passent en `[x]` une fois le constat fait) ; `[!]` bloqué (attend une décision, un accès ou un matériel : la raison est dite) ; `[x]` réalisé et validé. Une action ouverte dit de quoi elle dépend (« Dépend de : ») et ses critères d'acceptation ; elle n'est cochée `[x]` qu'une fois ses critères remplis. Les actions réalisées tiennent sur une ligne ; une fois validées, elles sont déplacées dans [Actions réalisées](Todo-done.md), sauf si un de leurs points reste ouvert. Chaque action ouverte tient sur une ligne ; son détail et ses critères d'acceptation sont dans sa fiche `item/<identifiant>.md` (`h` à la place de `:` dans le nom du fichier). Les actions `[~]` d'avant le 2026-12-22 peuvent encore attendre un constat humain : elles passent en `[?]` quand on les revoit.
 
 <div id="todo-filters" class="todo-filters" role="group" aria-label="Filtrer les actions">
   <label><input id="todo-show-completed" type="checkbox"> Réalisées et validées</label>
-  <label><input id="todo-show-progress" type="checkbox" checked> En cours ou à vérifier</label>
+  <label><input id="todo-show-progress" type="checkbox" checked> En cours</label>
   <label><input id="todo-show-pending" type="checkbox" checked> À faire</label>
   <label><input id="todo-show-blocked" type="checkbox" checked> Bloquées</label>
 </div>

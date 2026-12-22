@@ -11,21 +11,23 @@
 //
 // See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-// Filtres de la feuille de route (docs/todo/TODO.md). Quatre états :
+// Filtres de la feuille de route (docs/todo/TODO.md). Cinq états :
 // « [ ] » et « [x] » deviennent des cases à cocher (Markdown de GitHub),
-// « [~] » (en cours ou à vérifier) et « [!] » (bloqué) restent du texte au
+// « [~] » (en cours), « [?] » (à valider par une personne) et « [!] » (bloqué) restent du texte au
 // début de la ligne : ils sont remplacés ici par une pastille.
 (() => {
   const filters = {
     done: document.getElementById("todo-show-completed"),
     progress: document.getElementById("todo-show-progress"),
+    review: document.getElementById("todo-show-review"),
     todo: document.getElementById("todo-show-pending"),
     blocked: document.getElementById("todo-show-blocked"),
   };
-  if (!filters.done || !filters.todo) return;
+  if (!Object.values(filters).some(Boolean)) return;
 
   const markers = {
-    "[~]": { state: "progress", label: "En cours ou à vérifier", symbol: "~" },
+    "[~]": { state: "progress", label: "En cours", symbol: "~" },
+    "[?]": { state: "review", label: "À valider par une personne", symbol: "?" },
     "[!]": { state: "blocked", label: "Bloquée", symbol: "!" },
   };
 
