@@ -1,0 +1,1 @@
+../skills/agents/developpeur.md
