@@ -1,0 +1,17 @@
+# TODO-2.106 — Lieu des fichiers d'un service dans sa fiche d'installation (demande de l'utilisateur du 2026-12-06 : « dans l'install de nextcloud) » …
+
+- **Section du TODO** : 2. Étape 1 — Local / Console (5)
+- **Lot** : aucun
+- **Dépend de** : une version publiée (`internal/`)
+
+## Objectif
+
+Lieu des fichiers d'un service dans sa fiche d'installation (demande de l'utilisateur du 2026-12-06 : « dans l'install de nextcloud, il faut que l'installeur propose un montage sur le disque dur quand il existe ») (spécification 6.2). Constat : les volumes Docker de tous les services, Nextcloud compris, sont déjà sur le disque USB quand les données y ont été déplacées (`storage.sh`, `data-root`) ; rien à choisir service par service, mais la fiche ne le disait pas. L'erreur rapportée en même temps (« Host '172.20.0.3' is not allowed to connect to this MariaDB server ») venait d'une base MariaDB créée pendant les erreurs du disque USB de pi-issy2 le 2026-12-05 (sous-alimentation) : initialisation arrêtée (`Got error 5 "Input/output error" from storage engine Aria`), réparée en désinstallant puis réinstallant Nextcloud. **Fait le 2026-12-06** : la fiche d'installation de chaque application dit « Les fichiers de ce service seront rangés sur le disque USB. », ou sur la carte SD avec le conseil de brancher un disque USB et de le choisir dans « Mon Pi » (`app.js`, 12 langues). Reste : essai sur un vrai Pi.
+
+## Critères d'acceptation
+
+sur un vrai Pi mis à jour (et sur une image neuve, à sa prochaine construction), `systemctl is-enabled userconfig.service` rend `disabled`, aucun dialogue sur l'écran, `systemctl is-system-running` sans tâche en attente après le démarrage.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

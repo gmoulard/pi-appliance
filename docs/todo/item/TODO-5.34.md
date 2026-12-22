@@ -1,0 +1,17 @@
+# TODO-5.34 — Application mobile : services ouverts dans le navigateur du téléphone, pas dans l'application (demande de l'utilisateur du 2026-12-03, spécification 8.1). **Fait le 2026-12-03** …
+
+- **Section du TODO** : 5. Site www.pi-appliance.com (13)
+- **Lot** : aucun
+- **Dépend de** : TODO-5.31
+
+## Objectif
+
+Application mobile : services ouverts dans le navigateur du téléphone, pas dans l'application (demande de l'utilisateur du 2026-12-03, spécification 8.1). **Fait le 2026-12-03** : liste « Services » et liens de la console vers une page qui n'est pas la console ouverts par `url_launcher` (`openInBrowser`, `opensInBrowser` de `mobile/lib/actions.dart`), à l'adresse internet du service s'il en a une, sinon à celle de la maison ; `flutter analyze` et `flutter test` (`test/navigateur_test.dart`). Nouvelle version de l'application à publier (workflow « Application mobile »).
+
+## Critères d'acceptation
+
+sur un vrai téléphone Android et un iPhone, un service de la liste et le bouton « Ouvrir » d'un service dans la console s'ouvrent dans le navigateur ; la console, la connexion et l'assistant restent dans l'application.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

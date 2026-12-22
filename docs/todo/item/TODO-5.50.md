@@ -1,0 +1,17 @@
+# TODO-5.50 — Version dans la barre du haut et heure du commit (demande de l'utilisateur du 2026-12-10) : à droite de la barre « Appliance en service. », la version de pi-appliance ; dans « Version installée » …
+
+- **Section du TODO** : 5. Site www.pi-appliance.com (13)
+- **Lot** : aucun
+- **Dépend de** : aucune. Demande une version de la console. **Fait le 2026-12-10** (spécification 5.1 et 5.4) : `#heroVersion` (`index.html`, `styles.css`, `showHeroVersion` dans `app.js`), pour tout le monde, d'après `api/health` ; date du commit gravée avec l'heure (`%cI` au lieu de `%cs` dans les workflows « Image », « Go » et « Système », `vcs.time` complet à défaut), montrée en toutes lettres avec l'heure dans la langue de la console (`commitDate`) ; date d'une console plus ancienne (jour seul) toujours lue ; pied de page inchangé (jour seul). Tests Go, syntaxe de `app.js` ; pas vu dans un navigateur
+
+## Objectif
+
+Version dans la barre du haut et heure du commit (demande de l'utilisateur du 2026-12-10) : à droite de la barre « Appliance en service. », la version de pi-appliance ; dans « Version installée : 0.5.15 du 10 décembre 2026 · commit c50db4a » de la carte « Mises à jour », l'heure du commit en plus du jour.
+
+## Critères d'acceptation
+
+À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».
