@@ -13,7 +13,7 @@ Feuille de route de pi-appliance, dans l'ordre de construction de la section 16 
 
 ## Lots
 
-Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (une action = un commit poussé ; « Réalise LOT-n avec l'agent todo-lot »). La plupart des actions en cours n'attendent plus qu'un essai sur un vrai Pi.
+Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une action = un commit poussé ; « Réalise LOT-n avec l'agent todo »). La plupart des actions en cours n'attendent plus qu'un essai sur un vrai Pi.
 
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|
