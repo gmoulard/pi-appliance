@@ -1,7 +1,7 @@
 # TODO-5.42 — Application mobile : installation d'un Pi et adresses gardées (demandes de l'utilisateur du 2026-12-04) : bouton « Installer un nouveau Pi » en framboise ; plus de bouton « Appairer ce téléphone » …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-5.31
 
 ## Objectif

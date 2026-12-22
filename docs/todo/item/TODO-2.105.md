@@ -1,7 +1,7 @@
 # TODO-2.105 — Dialogue de premier démarrage de Raspberry Pi OS jamais fini (demande de l'utilisateur du 2026-12-06, Pi pi-issy2) : `userconfig.service` (userconf-pi) attendait depuis 16 heures, sur l'écran du Pi …
 
 - **Section du TODO** : 2. Étape 1 — Local / Console (5)
-- **Lot** : aucun
+- **Lot** : LOT-24
 - **Dépend de** : une version publiée (`system/`)
 
 ## Objectif

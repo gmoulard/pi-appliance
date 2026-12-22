@@ -1,7 +1,7 @@
 # TODO-2.116 — Fiche du Partage réseau : comment s'y connecter (demande de l'utilisateur du 2026-12-15 : « dans ce service une fois installé expliquer comment se connecter en ligne de commande linux ou window »)
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-27
 - **Dépend de** : TODO-4.8. **Fait le 2026-12-15** (spécification 6.3, `shareHelp` de `app.js`, 12 langues). Reste : essai sur pi-issy2 (les commandes Windows et Linux, avec le mot de passe de la console), pas essayé dans un navigateur
 
 ## Objectif

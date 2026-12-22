@@ -1,7 +1,7 @@
 # TODO-2.108 — Numéro de version des services de la marketplace (demande de l'utilisateur du 2026-12-07) : chaque image Docker d'un manifeste porte un numéro complet (plus de `etherpad:3`, `nextcloud:30-apache`) …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-26
 - **Dépend de** : aucune
 
 ## Objectif

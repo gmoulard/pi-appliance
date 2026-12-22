@@ -1,7 +1,7 @@
 # TODO-5.40 — Site : une page par service de la marketplace, avec sa description, son installation, son manuel d'administration et d'utilisation, une FAQ et les liens vers le site du produit …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-2.29. **Fait le 2026-12-03** : `docs/services/<id>.md` pour les 21 applications du catalogue et leur sommaire, liens depuis le nom de chaque application de la page marketplace (dans les 12 langues, vers les pages en français) ; site construit avec Jekyll (github-pages) et vérifié dans Chromium (liens de la marketplace, liens internes des pages). Reste : relecture par l'utilisateur ; pages en d'autres langues si besoin
 
 ## Objectif

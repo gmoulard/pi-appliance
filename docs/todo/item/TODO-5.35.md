@@ -1,7 +1,7 @@
 # TODO-5.35 — Version de l'application mobile visible dans l'application (demande de l'utilisateur du 2026-12-03). **Fait le 2026-12-03** : bouton « i » de « Mes Pi », « Application pi-appliance : version 2.1.0 » …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-5.31
 
 ## Objectif

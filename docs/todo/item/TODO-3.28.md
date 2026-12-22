@@ -1,7 +1,7 @@
 # TODO-3.28 — Page d'accueil avec la liste des services de tous les Pi liés (demande de l'utilisateur du 2026-12-10) : la racine de l'adresse du Pi …
 
 - **Section du TODO** : 3. Étape 2 — Internet (7)
-- **Lot** : aucun
+- **Lot** : LOT-28
 - **Dépend de** : TODO-3.22, TODO-3.26. **Fait le 2026-12-10** (spécification 7.4 ; `internal/console/homerelay_services.go`, test `TestHomeRelayServices` ; textes en 12 langues) : la racine mène déjà à la console ; « Mes services » y montre en plus, à toute personne connectée, les services de chaque Pi publié (`GET api/home-relay/services`), reçus au jumelage et à chaque suivi ; Pi silencieux depuis plus de 90 minutes signalé. Depuis internet, il faut la console du Pi d'entrée ouverte sur internet (8.3), sans quoi personne ne peut s'y connecter
 
 ## Objectif

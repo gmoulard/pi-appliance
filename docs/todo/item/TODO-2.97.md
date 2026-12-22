@@ -1,7 +1,7 @@
 # TODO-2.97 — DokuWiki : les comptes du Pi y existent dès l'installation (demande de l'utilisateur du 2026-12-03)
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-26
 - **Dépend de** : TODO-2.86. **Fait le 2026-12-03** (spécification 6.3) : greffon « Comptes du Pi » (`authpiappliance`, sur `authplain`, dans le manifeste) qui croit `Remote-User`, `Remote-Email` et `Remote-Groups` de la vérification d'accès de la console seulement quand `PI_COMPTES_DU_PI` est à `true` (posé par la console pour l'accès « Les personnes qui ont un compte sur ce Pi », rien pour « Tout le monde » et « La maison seulement », réécrit au changement d'accès, `internal/services/dokuwiki.go`) ; compte du wiki créé au premier passage, administrateur du wiki pour un administrateur du Pi ; compte `admin` du wiki par `doku.php?do=login`. Essayé sous Docker (comptes créés, en-têtes forgés ignorés sans `PI_COMPTES_DU_PI`, connexion `admin` par le formulaire) ; test Go `TestDokuWikiAccounts`. Un DokuWiki installé avant doit être mis à jour. Reste : essai sur un vrai Pi
 
 ## Objectif

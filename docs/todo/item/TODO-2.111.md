@@ -1,7 +1,7 @@
 # TODO-2.111 — Copies de dossiers (rsync) depuis la carte du disque USB (demande de l'utilisateur du 2026-12-11) : l'administrateur choisit deux dossiers quelconques du Pi en parcourant l'arborescence …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-27
 - **Dépend de** : TODO-2.110
 
 ## Objectif

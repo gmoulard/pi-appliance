@@ -1,7 +1,7 @@
 # TODO-0.12 — Tableau des performances des vrais Pi (demande de l'utilisateur du 2026-12-07 : « garde un tableau des performances avec mes pi », vdl.moulard.org, issy.moulard.org, pi-issy1.local, pi-issy2.local)
 
 - **Section du TODO** : 0. Ménage du dépôt
-- **Lot** : aucun
+- **Lot** : LOT-23
 - **Dépend de** : aucune
 
 ## Objectif

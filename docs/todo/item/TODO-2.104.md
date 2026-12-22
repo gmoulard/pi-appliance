@@ -1,7 +1,7 @@
 # TODO-2.104 — Carte SD pleine alors que les données sont sur le disque USB (demande de l'utilisateur du 2026-12-05, Pi pi-issy2 : carte de 8 Go à 93 %, disque de 1 To presque vide)
 
 - **Section du TODO** : 2. Étape 1 — Local / Console (5)
-- **Lot** : aucun
+- **Lot** : LOT-24
 - **Dépend de** : version 0.5.3 installée sur pi-issy2. Critères d'acceptation : après la mise à jour de pi-issy2, `/var/lib/containerd` vide de la carte SD (environ 2,7 Go rendus), images sur le disque, services redémarrés et gardés ; un Pi qui place ses données sur un disque y place aussi les images
 
 ## Objectif

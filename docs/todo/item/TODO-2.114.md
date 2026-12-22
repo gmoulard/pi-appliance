@@ -1,7 +1,7 @@
 # TODO-2.114 — Un même disque USB pour les données des services et les sauvegardes (demande de l'utilisateur du 2026-12-14, pi-issy1 : un seul disque de 1 To, choisi pour les sauvegardes) …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-27
 - **Dépend de** : TODO-2.26, TODO-2.112
 
 ## Objectif

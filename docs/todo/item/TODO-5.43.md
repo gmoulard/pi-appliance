@@ -1,7 +1,7 @@
 # TODO-5.43 — Catalogue en ligne pas relu au démarrage de la console, bouton daté dans « Mon Pi » (demande de l'utilisateur du 2026-12-04 : « Au démarrage) » …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-2.29
 
 ## Objectif

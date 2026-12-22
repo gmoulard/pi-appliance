@@ -1,7 +1,7 @@
 # TODO-5.44 — Bouton « Mettre à jour pi-appliance » dans « Mises à jour » (demande de l'utilisateur du 2026-12-04 : « Dans "Mises à jour" mettre un bouton "update pi-appliance" qui recherche et installe la) » …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : TODO-5.26
 
 ## Objectif

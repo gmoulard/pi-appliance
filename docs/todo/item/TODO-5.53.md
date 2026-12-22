@@ -1,7 +1,7 @@
 # TODO-5.53 — Pi saturé par les simulations d'apt de la carte « Mises à jour » (demande de l'utilisateur du 2026-12-14 : « pourquoi pia-gmoulard@pi-issy1.local est à 100 % ») (spécification 9.2)
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : aucune
 
 ## Objectif

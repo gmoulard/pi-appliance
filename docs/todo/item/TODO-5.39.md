@@ -1,7 +1,7 @@
 # TODO-5.39 — Application mobile : retirer l'étape « mettre pi-appliance à jour » qui suit l'appairage d'un téléphone (demande de l'utilisateur du 2026-12-03 ; étape ajoutée le 2026-12-01 avec TODO-5.31) …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-5.31. **Fait le 2026-12-03** (commit 9a61936) : appels retirés de `ajout.dart` (code QR) et `console.dart` (« Appairer ce téléphone »), `miseajour.dart` et son test supprimés ; spécification 5.2 et `mobile/README.md` mis à jour ; `flutter analyze` et `flutter test` réussis sous Docker (Flutter 3.44.0). Reste : vérifier la publication par le workflow « Application mobile », puis un essai sur un vrai téléphone
 
 ## Objectif

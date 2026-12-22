@@ -1,7 +1,7 @@
 # TODO-2.106 — Lieu des fichiers d'un service dans sa fiche d'installation (demande de l'utilisateur du 2026-12-06 : « dans l'install de nextcloud) » …
 
 - **Section du TODO** : 2. Étape 1 — Local / Console (5)
-- **Lot** : aucun
+- **Lot** : LOT-24
 - **Dépend de** : une version publiée (`internal/`)
 
 ## Objectif

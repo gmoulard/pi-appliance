@@ -1,7 +1,7 @@
 # TODO-5.36 — « Le Pi ne répond pas » dans l'application loin de la maison, console ouverte sur internet (constat de l'utilisateur du 2026-12-03 avec pi-vdl, `vdl.moulard.org`, depuis le Wi-Fi du travail) …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-5.31, TODO-3.12
 
 ## Objectif

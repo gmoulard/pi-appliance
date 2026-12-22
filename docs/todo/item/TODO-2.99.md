@@ -1,7 +1,7 @@
 # TODO-2.99 — « Qui peut l'ouvrir » à l'installation (et sur la fiche du service) : six choix (demande de l'utilisateur du 2026-12-03) : 1. la maison seulement …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-26
 - **Dépend de** : TODO-2.97, TODO-2.98. **Fait le 2026-12-03** (spécification 8.2, guide « Ouvrir ses services depuis internet ») : niveaux `home-2fa`, `home-users`, `users-2fa` (`internal/services/access.go`, `HomeOnly`, `NeedsAccount`) ; middleware Traefik `pi-appliance-auth-2fa` et vérification `api/auth/forward-2fa` (page « Ce service demande la double authentification… ») ; libellés « où, puis qui » dans les 12 langues, « Tout le monde, sur internet » gardé ; `pia installer --acces` et sa page de manuel ; DokuWiki (comptes du Pi pour les quatre niveaux avec compte) ; tests Go `TestSetAccess`, `TestForwardTwoFactor` ; essayé avec Traefik v3.7.19 sous Docker (maison : vérification puis page ; hors de la maison : 403 sans appel à la console). Reste : essai sur un vrai Pi
 
 ## Objectif

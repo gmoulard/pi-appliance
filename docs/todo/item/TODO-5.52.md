@@ -1,7 +1,7 @@
 # TODO-5.52 — Une seule carte « Stockage » dans « Mon Pi » (demande de l'utilisateur du 2026-12-12 : « redesign les cartes stockage pour les regrouper en 1 plus cohérente ») …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : TODO-5.51, TODO-2.112
 
 ## Objectif

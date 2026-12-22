@@ -1,7 +1,7 @@
 # TODO-2.112 — Toute la gestion des disques USB dans la carte « Disque USB » de « Mon Pi » (demandes de l'utilisateur du 2026-12-11, pi-issy2 en 0.5.18) …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-27
 - **Dépend de** : TODO-2.110
 
 ## Objectif

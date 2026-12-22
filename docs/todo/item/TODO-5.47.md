@@ -1,7 +1,7 @@
 # TODO-5.47 — Abonnement aux mises à jour automatiques de pi-appliance dans « Mises à jour » (demande de l'utilisateur du 2026-12-05) …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : TODO-5.44
 
 ## Objectif

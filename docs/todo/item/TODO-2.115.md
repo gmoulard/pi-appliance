@@ -1,7 +1,7 @@
 # TODO-2.115 — Disque d'échange en NTFS gardé tel quel (demande de l'utilisateur du 2026-12-15, pi-issy2 : un disque de 1 To en NTFS, `sdb1`, plein de fichiers, à utiliser comme disque d'échange sans le reformater)
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-27
 - **Dépend de** : TODO-2.110. **Fait le 2026-12-15** (spécification 4, guide utilisateur) : `exchange-disk.sh use` accepte `ntfs` (montage et ligne de fstab en `ntfs3`, message « retiré proprement de Windows » si le montage échoue), carte « Disque USB » (« lisible par Windows, ses fichiers sont gardés pour l'échange », « En faire le disque d'échange » sans effacer), copies `-rt` vers `ntfs3` ; tests `system/tests/exchange-disk-test.sh`, `TestNTFSWithoutOwners`. Reste : essai sur pi-issy2 (pilote `ntfs3` présent dans le noyau de Raspberry Pi OS, Samba sur NTFS)
 
 ## Objectif

@@ -1,7 +1,7 @@
 # TODO-2.110 — Disque USB lisible par Windows et Mac (demande de l'utilisateur du 2026-12-11, après le disque des données arraché sur pi-issy2) : le disque des données reste en ext4 …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-26
 - **Dépend de** : aucune
 
 ## Objectif

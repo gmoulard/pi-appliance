@@ -1,7 +1,7 @@
 # TODO-3.22 — Pi publié par un autre Pi de la maison (demande de l'utilisateur du 2026-12-02, spécification 7.4) : la box ne fait suivre le port 443 que vers un seul Pi (pi-issy1) …
 
 - **Section du TODO** : 3. Étape 2 — Internet (7)
-- **Lot** : aucun
+- **Lot** : LOT-28
 - **Dépend de** : TODO-3.5 (adresse `pi-issy1.pi-appliance.com`) ou TODO-3.7 (domaine personnel), TODO-3.8 (port 443 ouvert vers le Pi d'entrée)
 
 ## Objectif

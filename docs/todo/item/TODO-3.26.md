@@ -1,7 +1,7 @@
 # TODO-3.26 — Nextcloud de pi-issy2 injoignable depuis internet (signalé par l'utilisateur le 2026-12-10 : « l'install de nextcloud plante ») …
 
 - **Section du TODO** : 3. Étape 2 — Internet (7)
-- **Lot** : aucun
+- **Lot** : LOT-28
 - **Dépend de** : TODO-3.22
 
 ## Objectif

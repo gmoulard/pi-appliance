@@ -1,7 +1,7 @@
 # TODO-3.27 — Informations sur chaque Pi dans la liste publique de la tour de contrôle (demande de l'utilisateur du 2026-12-10) ; tranché le 2026-12-10 : un **résumé visible de tous**, le détail complet …
 
 - **Section du TODO** : 3. Étape 2 — Internet (7)
-- **Lot** : aucun
+- **Lot** : LOT-28
 - **Dépend de** : TODO-3.25
 
 ## Objectif

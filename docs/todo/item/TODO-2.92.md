@@ -1,7 +1,7 @@
 # TODO-2.92 — FileBrowser Quantum ouvert à la racine `/` du Pi (demande de l'utilisateur du 2026-12-03 ; lecture et écriture, compte `admin` de FileBrowser seulement, spécification 6.3). **Fait le 2026-12-03** …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-25
 - **Dépend de** : TODO-2.68
 
 ## Objectif

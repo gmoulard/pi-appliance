@@ -1,7 +1,7 @@
 # TODO-0.11 — Temps de chargement des pages du site www.pi-appliance.com vérifié avant chaque publication du site : chaque page en moins de 2 secondes (demande de l'utilisateur du 2026-12-07 : « Oui) » …
 
 - **Section du TODO** : 0. Ménage du dépôt
-- **Lot** : aucun
+- **Lot** : LOT-23
 - **Dépend de** : TODO-0.10
 
 ## Objectif

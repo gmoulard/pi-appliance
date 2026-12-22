@@ -1,7 +1,7 @@
 # TODO-3.24 — Liste des Pi enregistrés à l'ouverture de la tour de contrôle (demande de l'utilisateur du 2026-12-04) : la page d'accueil de la tour (`https://pi-manager.pi-appliance.com/`) …
 
 - **Section du TODO** : 3. Étape 2 — Internet (7)
-- **Lot** : aucun
+- **Lot** : LOT-28
 - **Dépend de** : TODO-3.23. **Fait le 2026-12-04** (`internal/addresses/service/home.go`, test `TestHomeListsNames` ; spécification 10.2, page du site `docs/services/pi-manager.md`). Choix de l'agent, à confirmer par l'utilisateur : liste visible de tout le monde (la tour doit rester ouverte sur internet pour les consoles) ; la réserver au responsable du projet demanderait un accès à part pour cette page. **Image publiée le 2026-12-07** : la fiche du service restait sur l'image 0.3.11, sans cette page (« 404 page not found » à l'ouverture) : image 0.5.7 construite et posée dans `marketplace/pi-manager/compose.yaml` ; le workflow « Tag » lance désormais aussi « pi-manager » à chaque version. Reste : « Mettre à jour » pi-manager et pi-manager2 dans leur console, puis vérifier la page
 
 ## Objectif

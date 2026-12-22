@@ -1,7 +1,7 @@
 # TODO-2.91 — Mémoire libre trop juste pour un service : demander confirmation avant d'installer, sans bloquer (demande de l'utilisateur du 2026-12-02)
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-25
 - **Dépend de** : aucune
 
 ## Objectif

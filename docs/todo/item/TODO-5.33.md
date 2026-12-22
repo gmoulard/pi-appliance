@@ -1,7 +1,7 @@
 # TODO-5.33 — Appairage de l'application mobile depuis internet (demande de l'utilisateur du 2026-12-03), pour un compte avec double authentification (spécification 8.1). **Fait le 2026-12-03** …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-3.12 (console ouverte sur internet)
 
 ## Objectif

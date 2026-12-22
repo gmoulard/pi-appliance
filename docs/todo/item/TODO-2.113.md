@@ -1,7 +1,7 @@
 # TODO-2.113 — Indicateur des problèmes de tension (sous-alimentation) du Pi dans « Les derniers jours » de « Mon Pi » (demande de l'utilisateur du 2026-12-11). **Fait le 2026-12-11** (spécification 5.2) …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-27
 - **Dépend de** : TODO-2.23
 
 ## Objectif

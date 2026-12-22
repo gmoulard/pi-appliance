@@ -1,7 +1,7 @@
 # TODO-2.86 — Revoir et changer dans la console l'identifiant et le mot de passe tirés au hasard à l'installation d'une application (demandes de l'utilisateur du 2026-12-01) …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-25
 - **Dépend de** : aucune
 
 ## Objectif

@@ -1,7 +1,7 @@
 # TODO-2.93 — État de chaque application dans la marketplace (demande de l'utilisateur du 2026-12-03) : étiquettes « Validé » (FileBrowser Quantum, Docker Compose libre, WordPress vers Markdown) et « Bêta » …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-25
 - **Dépend de** : rien
 
 ## Objectif

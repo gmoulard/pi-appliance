@@ -1,7 +1,7 @@
 # TODO-5.34 — Application mobile : services ouverts dans le navigateur du téléphone, pas dans l'application (demande de l'utilisateur du 2026-12-03, spécification 8.1). **Fait le 2026-12-03** …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-29
 - **Dépend de** : TODO-5.31
 
 ## Objectif

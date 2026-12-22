@@ -1,7 +1,7 @@
 # TODO-5.51 — Onglet « Stockage SD/DD » toujours là dans « Mon Pi » (demande de l'utilisateur du 2026-12-12 : « ajoute une section stockage dans Mon Pi », puis « il ne faut jamais faire disparaître les onglets ») …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : TODO-5.45
 
 ## Objectif

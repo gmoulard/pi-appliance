@@ -1,7 +1,7 @@
 # TODO-2.107 — Rester connecté après une mise à jour de pi-appliance (demande de l'utilisateur du 2026-12-07 : « pourquoi à chaque update de pi-appliance, il faut que je me reconnecte !!! ») …
 
 - **Section du TODO** : 2. Étape 1 — Local / Console (5)
-- **Lot** : aucun
+- **Lot** : LOT-24
 - **Dépend de** : aucune
 
 ## Objectif

@@ -1,7 +1,7 @@
 # TODO-0.10 — Temps de chargement des pages vérifié avant chaque mise en production : chaque page en moins de 2 secondes (demande de l'utilisateur du 2026-12-07) …
 
 - **Section du TODO** : 0. Ménage du dépôt
-- **Lot** : aucun
+- **Lot** : LOT-23
 - **Dépend de** : aucune
 
 ## Objectif

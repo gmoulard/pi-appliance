@@ -1,7 +1,7 @@
 # TODO-2.95 — Site Astro et Site Next.js ouverts sur internet comme les autres services de la marketplace, sous l'adresse internet du Pi (`https://<adresse>/<nom>/`) …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-25
 - **Dépend de** : TODO-2.69. **Fait le 2026-12-03** : `astro` et `nextjs` en mode « build » (`SITE_PATH` dans leur manifeste) ; seconde construction dans `.pi-path`, servie par nginx sous `X-Forwarded-Prefix` : Astro avec `--base /<nom>/`, Next.js avec un `next.config.mjs` de travail qui reprend celui du site et ajoute `basePath` (`next.config.ts` : site publié sans son chemin, dit dans le journal de construction) ; un service installé avant doit être mis à jour. Essayé sous Docker avec un site de démonstration de chaque sorte (liens et fichiers sous `/<nom>/`). Reste : essai sur un vrai Pi
 
 ## Objectif

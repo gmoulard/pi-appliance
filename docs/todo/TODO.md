@@ -38,6 +38,14 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-20 | Docker Compose libre : Rebuild, Source et `.env` | TODO-2.81, TODO-2.82, TODO-2.85, TODO-2.87, TODO-2.89 | LOT-8 | [~] |
 | LOT-21 | DNS chez OVH et DynDNS des Pi (sans DuckDNS) | TODO-3.19, TODO-3.20, TODO-3.21, TODO-3.2 | aucun (installation du service : LOT-1) | [~] |
 | LOT-22 | Préparer une carte SD depuis la console | TODO-2.83, TODO-2.88, TODO-2.103 | aucun | [~] |
+| LOT-23 | Temps de chargement et performances des Pi | TODO-0.10, TODO-0.11, TODO-0.12 | aucun | [ ] |
+| LOT-24 | Console : session, carte SD pleine, premier démarrage, fiche d'installation | TODO-2.107, TODO-2.104, TODO-2.105, TODO-2.106 | aucun | [ ] |
+| LOT-25 | Marketplace : états, mémoire, sites web, FileBrowser | TODO-2.92, TODO-2.93, TODO-2.86, TODO-2.91, TODO-2.94, TODO-2.95 | LOT-9, LOT-10 | [ ] |
+| LOT-26 | Marketplace : accès « Qui peut l'ouvrir », DokuWiki, versions, disque USB | TODO-2.96, TODO-2.97, TODO-2.98, TODO-2.99, TODO-2.108, TODO-2.110 | LOT-9, LOT-25 | [ ] |
+| LOT-27 | Disques USB, sauvegardes, tension et Partage réseau | TODO-2.111, TODO-2.112, TODO-2.113, TODO-2.114, TODO-2.115, TODO-2.116 | LOT-5, LOT-16, LOT-26 | [ ] |
+| LOT-28 | Tour de contrôle et Pi liés | TODO-3.22, TODO-3.23, TODO-3.24, TODO-3.26, TODO-3.25, TODO-3.27, TODO-3.28 | LOT-1, LOT-12, LOT-14, LOT-21 | [ ] |
+| LOT-29 | Application mobile : appairage, services et catalogue ; page par service du site | TODO-5.40, TODO-5.33, TODO-5.34, TODO-5.35, TODO-5.36, TODO-5.39, TODO-5.42, TODO-5.43 | LOT-6, LOT-8, LOT-13 | [ ] |
+| LOT-30 | Mises à jour, Google Play et cartes de « Mon Pi » | TODO-5.44, TODO-5.47, TODO-5.48, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53 | LOT-6, LOT-17, LOT-27 | [ ] |
 
 LOT-18 (installer un nouveau Pi par l'application, TODO-2.78 à TODO-2.80) a été retiré le 2026-11-26 avec ses actions ; son numéro n'est pas repris.
 

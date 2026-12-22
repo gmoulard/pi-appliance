@@ -1,7 +1,7 @@
 # TODO-5.48 — Application mobile sur Google Play (demande de l'utilisateur du 2026-12-06 : « enregistre avec moi l'application pi-applance dans play.google.com ») ; lève, pour Android …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : TODO-5.31
 
 ## Objectif

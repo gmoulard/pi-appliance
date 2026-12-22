@@ -1,7 +1,7 @@
 # TODO-5.50 — Version dans la barre du haut et heure du commit (demande de l'utilisateur du 2026-12-10) : à droite de la barre « Appliance en service. », la version de pi-appliance ; dans « Version installée » …
 
 - **Section du TODO** : 5. Site www.pi-appliance.com (13)
-- **Lot** : aucun
+- **Lot** : LOT-30
 - **Dépend de** : aucune. Demande une version de la console. **Fait le 2026-12-10** (spécification 5.1 et 5.4) : `#heroVersion` (`index.html`, `styles.css`, `showHeroVersion` dans `app.js`), pour tout le monde, d'après `api/health` ; date du commit gravée avec l'heure (`%cI` au lieu de `%cs` dans les workflows « Image », « Go » et « Système », `vcs.time` complet à défaut), montrée en toutes lettres avec l'heure dans la langue de la console (`commitDate`) ; date d'une console plus ancienne (jour seul) toujours lue ; pied de page inchangé (jour seul). Tests Go, syntaxe de `app.js` ; pas vu dans un navigateur
 
 ## Objectif

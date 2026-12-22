@@ -1,7 +1,7 @@
 # TODO-3.25 — Détail d'un Pi dans la tour de contrôle (demande de l'utilisateur du 2026-12-07) : sa configuration et la date de la dernière mise à jour de son adresse IP chez OVH (DynHost) …
 
 - **Section du TODO** : 3. Étape 2 — Internet (7)
-- **Lot** : aucun
+- **Lot** : LOT-28
 - **Dépend de** : TODO-3.24
 
 ## Objectif

@@ -1,7 +1,7 @@
 # TODO-2.98 — Caméra et timelapse, et Claude Code, ouverts sur internet selon leur réglage « Qui peut l'ouvrir », comme les autres services de la marketplace …
 
 - **Section du TODO** : 2. Étape 1 — Local / Marketplace (6)
-- **Lot** : aucun
+- **Lot** : LOT-26
 - **Dépend de** : TODO-2.69, TODO-2.95
 
 ## Objectif
