@@ -22,7 +22,7 @@ name: pi-appliance-traefik
 services:
   traefik:
     # Version fixée : l'image du Pi embarque exactement celle-ci (image/build.sh).
-    image: traefik:v3.7.19
+    image: traefik:v3.8.3
     container_name: pi-appliance-traefik
     restart: always
     network_mode: host

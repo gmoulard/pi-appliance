@@ -83,7 +83,7 @@ services:
   # du service seulement (rien n'est publié par Traefik). Sans module
   # caméra, il réessaie sans rien faire d'autre.
   camera-pi:
-    image: bluenviron/mediamtx:1.21.4-rpi
+    image: bluenviron/mediamtx:1.23.0-rpi
     restart: unless-stopped
     # Mémoire partagée de libcamera (documentation de MediaMTX).
     tmpfs:

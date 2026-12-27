@@ -20,7 +20,7 @@ x-pi-appliance:
 
 services:
   web:
-    image: nginx:1.30.8-alpine
+    image: nginx:1.31.0-alpine
     restart: unless-stopped
     # Sert le dernier site construit sans erreur (volume public, dossier site).
     command:
@@ -37,7 +37,7 @@ services:
   # l'état et le journal sont écrits dans le dossier des fichiers source
   # (.pi-appliance-build, .pi-appliance-build.log).
   builder:
-    image: squidfunk/mkdocs-material:9.8.2
+    image: squidfunk/mkdocs-material:9.8.3
     restart: unless-stopped
     environment:
       SITE_URL: https://${PI_HOST}/

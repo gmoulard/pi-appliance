@@ -23,7 +23,7 @@ services:
   # Le manifeste demande donc l'accès « administrateurs, à la maison »
   # (access: admins), que la console garde et ne laisse pas changer.
   portainer:
-    image: portainer/portainer-ce:2.45.4
+    image: portainer/portainer-ce:2.45.6
     restart: unless-stopped
     # Compte admin créé au premier démarrage avec le mot de passe tiré au
     # hasard : personne ne peut prendre la place de l'administrateur.
