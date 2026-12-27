@@ -13,7 +13,7 @@
 
 FROM composer:2 AS composer
 
-FROM php:8.4-apache-trixie
+FROM php:8.5-apache-trixie
 
 ARG RASPISMS_VERSION=v3.9.5
 
