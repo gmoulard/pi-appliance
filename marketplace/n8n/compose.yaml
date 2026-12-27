@@ -22,7 +22,7 @@ x-pi-appliance:
 
 services:
   n8n:
-    image: n8nio/n8n:2.48.7
+    image: n8nio/n8n:3.7.6
     restart: unless-stopped
     # Compte propriétaire créé au premier démarrage, et remis au mot de passe
     # tiré au hasard à chaque démarrage (N8N_INSTANCE_OWNER_MANAGED_BY_ENV) :
