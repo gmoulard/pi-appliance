@@ -1,0 +1,54 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
+  - package-ecosystem: gomod
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directories:
+      - "/cmd/pi-appliance-addresses"
+      - "/marketplace/raspisms/image"
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
+  - package-ecosystem: docker-compose
+    directories:
+      - "/marketplace/*"
+      - "/system/etc/pi-appliance/traefik"
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
+  - package-ecosystem: pub
+    directory: /mobile
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
+  - package-ecosystem: gitsubmodule
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      mineures-et-correctifs:
+        update-types: [minor, patch]
