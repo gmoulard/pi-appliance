@@ -48,7 +48,7 @@ services:
       retries: 30
 
   app:
-    image: nextcloud:30.0.17-apache
+    image: nextcloud:35.0.3-apache
     restart: unless-stopped
     depends_on:
       db:
