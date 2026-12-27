@@ -55,7 +55,7 @@ jobs:
         env:
           PI_APPLIANCE_LOAD_TIME: "1"
         run: PI_APPLIANCE_SITE_DIR="$PWD/_site" go test ./internal/loadtime -run TestSiteLoadTime -v -count=1
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./_site
 
