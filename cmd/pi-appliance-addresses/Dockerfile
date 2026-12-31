@@ -14,7 +14,7 @@
 # Image du service d'adresses (marketplace/pi-manager), construite depuis la
 # racine du dépôt par le workflow « pi-manager » :
 #   docker build -f cmd/pi-appliance-addresses/Dockerfile .
-FROM golang:1.26 AS build
+FROM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
