@@ -35,7 +35,7 @@ dependencies:
 
   crypto: ^3.0.6
   flutter_inappwebview: ^6.1.5
-  mobile_scanner: ^7.5.0
+  mobile_scanner: ^7.5.1
   nsd: ^5.0.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.2
