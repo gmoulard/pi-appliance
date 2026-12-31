@@ -25,7 +25,7 @@ services:
   # le Pi. Statistiques d'usage envoyées au projet : coupées par défaut, on
   # ne les active pas.
   filebrowser:
-    image: gtstef/filebrowser:2.0.2-stable-slim
+    image: gtstef/filebrowser:2.1.1-stable-slim
     restart: unless-stopped
     environment:
       FILEBROWSER_CONFIG: /run/pi-appliance/config.yaml
