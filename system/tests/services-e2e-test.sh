@@ -26,7 +26,7 @@
 # Usage : sudo sh system/tests/services-e2e-test.sh [application…]
 #   sans argument : toutes les applications de la marketplace qui ont une page web.
 #   PRUNE=1 : images retirées après chaque service (disque d'un exécuteur GitHub).
-# Nécessite Docker (ports 80 et 443 de l'hôte libres), Go, curl et jq.
+# Nécessite Docker (ports 80 et 10443 de l'hôte libres), iptables, Go, curl et jq.
 # Résultat : un tableau, et le code 1 si un service a échoué.
 set -eu
 
@@ -42,8 +42,18 @@ TRAEFIK=$PREFIX-traefik
 PUBLIC=$PREFIX-public
 PUBLIC_SUBNET=203.0.113.0/24
 PUBLIC_GATEWAY=203.0.113.1
+TRAEFIK_PORT=10443
 CONSOLE_PID=
 API=http://127.0.0.1:8080/pi-appliance/api
+
+# redirect443 <-A|-D> : port 443 de la maison (127.0.0.1) et d'internet (adresse
+# publique) mené au port de Traefik. Traefik n'écoute pas lui-même sur 443 :
+# sur certains exécuteurs GitHub, leur propre proxy tient déjà 127.0.0.2:443,
+# ce qui empêche d'écouter sur toutes les adresses. NE PAS arrêter ce proxy.
+redirect443() {
+	iptables -w -t nat "$1" OUTPUT -d 127.0.0.1 -p tcp --dport 443 -j REDIRECT --to-ports "$TRAEFIK_PORT"
+	iptables -w -t nat "$1" PREROUTING -d "$PUBLIC_GATEWAY" -p tcp --dport 443 -j REDIRECT --to-ports "$TRAEFIK_PORT"
+}
 
 # shellcheck disable=SC2329 # appelée par trap
 cleanup() {
@@ -60,12 +70,13 @@ cleanup() {
 		(cd "$dir" && docker compose down --volumes --remove-orphans >/dev/null 2>&1) || true
 	done
 	docker rm -f "$TRAEFIK" >/dev/null 2>&1 || true
+	redirect443 -D >/dev/null 2>&1 || true
 	docker network rm "$PUBLIC" >/dev/null 2>&1 || true
 	rm -rf "$TMP"
 }
 trap cleanup 0 HUP INT TERM
 
-for tool in docker go curl jq openssl; do
+for tool in docker go curl jq openssl iptables; do
 	command -v "$tool" >/dev/null || { echo "$tool manquant" >&2; exit 1; }
 done
 
@@ -75,9 +86,10 @@ echo "Console : construction"
 # Configuration de Traefik du Pi, avec une autorité Let's Encrypt injoignable :
 # l'adresse internet d'essai garde le certificat local.
 mkdir -p "$TMP/traefik/dynamic" "$TMP/tls" "$TMP/acme" "$TMP/data"
-sed 's#^\(      storage: /var/lib/traefik/acme.json\)$#\1\n      caServer: https://127.0.0.1:1/directory#' \
+sed 's#^\(      storage: /var/lib/traefik/acme.json\)$#\1\n      caServer: https://127.0.0.1:1/directory#; s#address: ":443"#address: ":'"$TRAEFIK_PORT"'"#' \
 	"$ROOT/system/etc/pi-appliance/traefik/traefik.yml" >"$TMP/traefik/traefik.yml"
 grep -q 'caServer: https://127.0.0.1:1/directory' "$TMP/traefik/traefik.yml"
+grep -q "address: \":$TRAEFIK_PORT\"" "$TMP/traefik/traefik.yml"
 cp "$ROOT"/system/etc/pi-appliance/traefik/dynamic/*.yml "$TMP/traefik/dynamic/"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 \
 	-subj "/CN=$DOMAIN" -addext "subjectAltName=DNS:$DOMAIN,DNS:*.$DOMAIN,DNS:$INTERNET" \
@@ -85,11 +97,10 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 \
 
 docker network inspect pi-appliance >/dev/null 2>&1 || docker network create pi-appliance >/dev/null
 docker network create --subnet "$PUBLIC_SUBNET" --gateway "$PUBLIC_GATEWAY" "$PUBLIC" >/dev/null
+redirect443 -A
 docker pull -q "$TRAEFIK_IMAGE" >/dev/null
 docker pull -q "$PYTHON_IMAGE" >/dev/null
-# Relancé s'il s'arrête, comme sur le Pi : sur un exécuteur GitHub, le port 443
-# est parfois encore pris au démarrage.
-docker run -d --name "$TRAEFIK" --restart always --network host \
+docker run -d --name "$TRAEFIK" --network host \
 	-e TRAEFIK_CERTIFICATESRESOLVERS_LETSENCRYPT_ACME_EMAIL=essai@example.org \
 	-v "$TMP/traefik/traefik.yml:/etc/traefik/traefik.yml:ro" \
 	-v "$TMP/traefik/dynamic:/etc/traefik/dynamic:ro" \
@@ -123,7 +134,7 @@ TOKEN=$(cat "$TMP/token")
 attempt=0
 until curl -fsS -k --noproxy '*' --resolve "$DOMAIN:443:127.0.0.1" -o /dev/null "https://$DOMAIN/pi-appliance/api/hello" 2>/dev/null; do
 	attempt=$((attempt + 1))
-	[ "$attempt" -lt 60 ] || { echo "la console ne répond pas à travers Traefik" >&2; docker logs --tail 20 "$TRAEFIK" >&2; ss -tanp 'sport = :443' >&2 || true; exit 1; }
+	[ "$attempt" -lt 60 ] || { echo "la console ne répond pas à travers Traefik" >&2; docker logs --tail 20 "$TRAEFIK" >&2; ss -tanp "sport = :$TRAEFIK_PORT" >&2 || true; exit 1; }
 	sleep 1
 done
 
