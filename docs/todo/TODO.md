@@ -21,7 +21,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-2 | Image et premier démarrage sur un vrai Pi | TODO-2.1, TODO-2.3, TODO-2.4, TODO-2.7, TODO-2.48, TODO-2.56, TODO-2.61, TODO-5.9 | aucun | [!] |
 | LOT-3 | Assistant : réseau de la maison | TODO-2.11, TODO-2.12, TODO-2.14, TODO-2.15, TODO-2.57, TODO-2.58, TODO-2.65, TODO-2.66 | LOT-2 | [?] |
 | LOT-4 | Assistant : suite et remise à zéro | TODO-2.63, TODO-2.19, TODO-2.20, TODO-2.22, TODO-2.52, TODO-2.101 | LOT-2 | [?] |
-| LOT-5 | Tableau de bord et santé du Pi | TODO-2.23, TODO-2.24, TODO-2.26, TODO-2.53, TODO-2.54, TODO-2.55, TODO-2.102 | LOT-2 | [?] |
+| LOT-5 | Tableau de bord et santé du Pi | TODO-2.23, TODO-2.24, TODO-2.26, TODO-2.53, TODO-2.54, TODO-2.55, TODO-2.102, TODO-2jan27-16:36-433 | LOT-2 | [?] |
 | LOT-6 | Écrans de la console | TODO-5.11, TODO-5.16, TODO-5.31, TODO-5.21, TODO-5.22, TODO-5.24, TODO-5.25, TODO-5.26, TODO-5.32 | LOT-2 | [?] |
 | LOT-7 | Ligne de commande `pia` | TODO-5.17, TODO-5.18, TODO-5.19, TODO-5.20, TODO-5.37, TODO-5.38, TODO-5.49 | LOT-2 | [?] |
 | LOT-8 | Catalogue et cycle de vie des services | TODO-2.29, TODO-2.33, TODO-2.45, TODO-2.51, TODO-2.60, TODO-2.70, TODO-2.72, TODO-2.76, TODO-2.77 | LOT-2 | [?] |

@@ -11,11 +11,11 @@
 #
 # See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 
-# Recharge l'image de Traefik depuis l'archive quand il redémarre en boucle
-# (traefik.sh check), lancé par pi-appliance-traefik-check.timer.
+# Répare Traefik arrêté, absent ou qui redémarre en boucle (traefik.sh check),
+# lancé par pi-appliance-traefik-check.timer.
 
 [Unit]
-Description=Vérification de Traefik (redémarrage en boucle)
+Description=Vérification et réparation de Traefik
 Documentation=https://github.com/gmoulard/pi-appliance
 Requires=docker.service
 After=docker.service pi-appliance-traefik.service
