@@ -95,7 +95,7 @@ Code écrit dans `image/` et `system/` pour les cinq points ci-dessus (spécific
 
 ## 5. Site www.pi-appliance.com (13)
 
-- [ ] **[TODO-5.9](item/TODO-5.9.md)**: Publication d'une version stable de l'image après les essais sur un vrai Pi ; captures d'écran et FAQ. Dépend de : TODO-2.7, TODO-2.48.
+- [!] **[TODO-5.9](item/TODO-5.9.md)**: Publication d'une version stable de l'image après les essais sur un vrai Pi ; captures d'écran et FAQ. Dépend de : TODO-2.7, TODO-2.48. Bloqué par : essais sur un vrai Pi de TODO-2.7 et TODO-2.48, puis demande expresse de l'utilisateur pour construire l'image.
 - [!] **[TODO-5.10](item/TODO-5.10.md)**: Inscription d'une adresse `<nom>.pi-appliance.com`, avec le service d'adresses de TODO-3.5 (spécification 7.1, 10.2). Dépend de : TODO-3.5, TODO-3.20. Bloqué par : service d'adresses pas encore installé (TODO-3.5).
 
 

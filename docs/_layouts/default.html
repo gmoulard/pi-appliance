@@ -30,6 +30,7 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <nav aria-label="{{ t.menu.aria_doc }}">
 {%- if lang == "fr" %}
 <a href="{{ '/guide-utilisateur.html' | relative_url }}">Guide</a>
+<a href="{{ '/faq.html' | relative_url }}">{{ t.menu.faq }}</a>
 <a href="{{ '/marketplace.html' | relative_url }}">Marketplace</a>
 <a href="{{ '/specification.html' | relative_url }}">Spécification</a>
 <a href="{{ '/todo/TODO.html' | relative_url }}">Avancement</a>
@@ -53,6 +54,8 @@ See <https://creativecommons.org/licenses/by-nc-nd/4.0/> and the LICENSE file.
 <nav aria-label="{{ t.menu.aria_pied }}">
 <a href="{{ racine | relative_url }}">{{ t.menu.accueil }}</a>
 <a href="{{ '/guide-utilisateur.html' | relative_url }}"{% if lang != "fr" %} hreflang="fr"{% endif %}>{{ t.menu.guide }}{{ en_fr }}</a>
+<a href="{{ '/faq.html' | relative_url }}"{% if lang != "fr" %} hreflang="fr"{% endif %}>{{ t.menu.faq }}{{ en_fr }}</a>
+<a href="{{ '/captures.html' | relative_url }}"{% if lang != "fr" %} hreflang="fr"{% endif %}>{{ t.menu.captures }}{{ en_fr }}</a>
 <a href="{{ racine | append: 'marketplace.html' | relative_url }}">{{ t.menu.marketplace }}</a>
 <a href="https://app.pi-appliance.com">{{ t.menu.application }}</a>
 <a href="https://github.com/gmoulard/pi-appliance">{{ t.menu.code }}</a>

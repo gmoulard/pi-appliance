@@ -452,6 +452,8 @@ Pour construire l'image système, utiliser le workflow [Image](https://github.co
 
 ## Pour aller plus loin {#pour-aller-plus-loin}
 
+- [Questions fréquentes](faq.html) : les réponses courtes, avec le lien vers la bonne section de ce guide.
+- [Captures d'écran](captures.html) : la console, sur téléphone et sur ordinateur.
 - [Installer le socle sans l'image](installation.html) : Docker, Traefik, console et services systemd sur un Raspberry Pi OS existant.
 - [Essais avec plusieurs Pi](essais-plusieurs-pi.html) : procédure technique pour essayer plusieurs Pi dans une maison, et des Pi dans d'autres maisons joints depuis internet.
 - [Marketplace](marketplace.html) : catalogue actuel, applications envisagées et guide de contribution.

@@ -9,6 +9,8 @@ menu:
   logo: "pi-appliance, accueil"
   accueil: "Accueil"
   guide: "Guide"
+  faq: "Questions fréquentes"
+  captures: "Captures d'écran"
   marketplace: "Marketplace"
   specification: "Spécification"
   avancement: "Avancement"
