@@ -87,7 +87,9 @@ docker network inspect pi-appliance >/dev/null 2>&1 || docker network create pi-
 docker network create --subnet "$PUBLIC_SUBNET" --gateway "$PUBLIC_GATEWAY" "$PUBLIC" >/dev/null
 docker pull -q "$TRAEFIK_IMAGE" >/dev/null
 docker pull -q "$PYTHON_IMAGE" >/dev/null
-docker run -d --name "$TRAEFIK" --network host \
+# Relancé s'il s'arrête, comme sur le Pi : sur un exécuteur GitHub, le port 443
+# est parfois encore pris au démarrage.
+docker run -d --name "$TRAEFIK" --restart always --network host \
 	-e TRAEFIK_CERTIFICATESRESOLVERS_LETSENCRYPT_ACME_EMAIL=essai@example.org \
 	-v "$TMP/traefik/traefik.yml:/etc/traefik/traefik.yml:ro" \
 	-v "$TMP/traefik/dynamic:/etc/traefik/dynamic:ro" \
@@ -121,7 +123,7 @@ TOKEN=$(cat "$TMP/token")
 attempt=0
 until curl -fsS -k --noproxy '*' --resolve "$DOMAIN:443:127.0.0.1" -o /dev/null "https://$DOMAIN/pi-appliance/api/hello" 2>/dev/null; do
 	attempt=$((attempt + 1))
-	[ "$attempt" -lt 60 ] || { echo "la console ne répond pas à travers Traefik" >&2; docker logs --tail 20 "$TRAEFIK" >&2; exit 1; }
+	[ "$attempt" -lt 60 ] || { echo "la console ne répond pas à travers Traefik" >&2; docker logs --tail 20 "$TRAEFIK" >&2; ss -tanp 'sport = :443' >&2 || true; exit 1; }
 	sleep 1
 done
 
