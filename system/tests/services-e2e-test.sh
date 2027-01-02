@@ -97,8 +97,9 @@ docker run -d --name "$TRAEFIK" --network host \
 	"$TRAEFIK_IMAGE" --configFile=/etc/traefik/traefik.yml >/dev/null
 
 # Adresse internet du Pi (« Mon Pi », adresse personnelle), écrite d'avance :
-# la console vérifie sinon qu'elle existe dans le DNS.
-printf '{"domain": "%s"}\n' "$INTERNET" >"$TMP/data/internet-console.json"
+# la console vérifie sinon qu'elle existe dans le DNS. Console ouverte sur
+# internet, pour y essayer aussi les services réservés aux comptes.
+printf '{"enabled": true, "domain": "%s"}\n' "$INTERNET" >"$TMP/data/internet-console.json"
 "$TMP/pi-appliance" -addr 127.0.0.1:8080 -data "$TMP/data" -domain "$DOMAIN" \
 	-reset-file "" -network-script "" -stats-url "" -storage-script "" -backup-script "" \
 	-updates-script "" -diagnostic-script "" -diagnostic-file "" -rescue-addr "" -tls-dir "$TMP/tls" \
@@ -115,6 +116,14 @@ until [ -s "$TMP/token" ] && curl -fsS --noproxy '*' -o /dev/null "$API/hello"; 
 	sleep 1
 done
 TOKEN=$(cat "$TMP/token")
+# Traefik ouvre son port 443 et lit la route de la console à son rythme : le
+# compte ne se crée qu'une fois la console jointe à travers lui.
+attempt=0
+until curl -fsS -k --noproxy '*' --resolve "$DOMAIN:443:127.0.0.1" -o /dev/null "https://$DOMAIN/pi-appliance/api/hello" 2>/dev/null; do
+	attempt=$((attempt + 1))
+	[ "$attempt" -lt 60 ] || { echo "la console ne répond pas à travers Traefik" >&2; docker logs --tail 20 "$TRAEFIK" >&2; exit 1; }
+	sleep 1
+done
 
 # Compte administrateur créé comme au premier démarrage, à travers Traefik :
 # sa session ouvre les services réservés aux personnes connectées.
@@ -130,7 +139,7 @@ api() {
 }
 
 
-# check <adresse> <attendu> [public|session] : page ouverte par services-check.py,
+# check <adresse> <attendu> [public|public-session|session] : page ouverte par services-check.py,
 # depuis la maison (réseau de l'hôte, 127.0.0.1), connecté à la console
 # (session) ou non, ou depuis internet (adresse publique).
 check() {
@@ -138,6 +147,10 @@ check() {
 	public)
 		docker run --rm --network "$PUBLIC" -v "$ROOT/system/tests/services-check.py:/check.py:ro" \
 			"$PYTHON_IMAGE" python /check.py "$PUBLIC_GATEWAY" "$1" "$2"
+		;;
+	public-session)
+		docker run --rm --network "$PUBLIC" -v "$ROOT/system/tests/services-check.py:/check.py:ro" \
+			"$PYTHON_IMAGE" python /check.py "$PUBLIC_GATEWAY" "$1" "$2" "$SESSION"
 		;;
 	session)
 		docker run --rm --network host -v "$ROOT/system/tests/services-check.py:/check.py:ro" \
@@ -185,7 +198,14 @@ for app in $apps; do
 	access=$(echo "$entry" | jq -r '.access // "public"')
 	echo "=== $app ($name, accès $access)"
 	started=$(date +%s)
-	response=$(api POST /services "{\"app\":\"$app\",\"name\":\"$name\",\"confirm_risks\":true}")
+	# pgAdmin demande la configuration VPN d'un autre Pi : clés tirées au
+	# hasard et point d'accès injoignable, seule sa page est essayée.
+	parameters='{}'
+	if [ "$app" = pgadmin ]; then
+		parameters=$(jq -nc --arg private "$(openssl rand -base64 32)" --arg public "$(openssl rand -base64 32)" --arg shared "$(openssl rand -base64 32)" \
+			'{VPN_ADRESSE: "10.13.13.2/32", VPN_CLE_PRIVEE: $private, VPN_CLE_PUBLIQUE: $public, VPN_CLE_PARTAGEE: $shared, VPN_POINT_ACCES: "192.0.2.1:51820", VPN_RESEAUX: "10.13.13.1/32"}')
+	fi
+	response=$(api POST /services "{\"app\":\"$app\",\"name\":\"$name\",\"confirm_risks\":true,\"parameters\":$parameters}")
 	code=$(echo "$response" | tail -n 1)
 	home=- internet=-
 	if [ "$code" != 201 ]; then
@@ -221,7 +241,16 @@ for app in $apps; do
 			;;
 		esac
 		if [ -n "$internet_address" ]; then
-			if wait_page "$internet_address" page public; then internet=ok; else internet=ÉCHEC; failed=1; fi
+			internet=ok
+			case "$access" in
+			users | admins)
+				check "$internet_address" login public || { internet="ÉCHEC (sans connexion)"; failed=1; }
+				wait_page "$internet_address" page public-session || { internet=ÉCHEC; failed=1; }
+				;;
+			*)
+				wait_page "$internet_address" page public || { internet=ÉCHEC; failed=1; }
+				;;
+			esac
 		else
 			internet="non publié ($reason)"
 			# Non publié : l'adresse internet ne doit pas mener au service.
