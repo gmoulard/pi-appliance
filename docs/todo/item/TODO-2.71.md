@@ -16,6 +16,10 @@ NautiLink sur le Pi de `vdl.moulard.org` (demande de l'utilisateur du 2026-11-24
 
 sur le Pi de `vdl.moulard.org`, NautiLink installé par « Docker Compose libre », ouvert depuis un téléphone en 5G à `https://nautilink.moulard.org`, base dans le PostgreSQL partagé, e-mail d'essai reçu par le relais, données gardées après un redémarrage, une mise à jour et une restauration de sauvegarde.
 
+## Décision attendue
+
+Constaté le 2027-01-02 : d'après le `CLAUDE.md` du dépôt NautiLink, son serveur est passé du Pi à une machine Oracle Cloud (D-362 de NautiLink) et la configuration du Pi y est retirée (D-427). L'objectif de cette action n'a donc plus cours tel quel. Garder l'action, la retirer, ou la remplacer par un essai de « Docker Compose libre » avec une autre application (TODO-2.72 à TODO-2.74) : à l'utilisateur de choisir.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

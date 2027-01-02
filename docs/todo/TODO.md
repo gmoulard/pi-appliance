@@ -27,7 +27,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-8 | Catalogue et cycle de vie des services | TODO-2.29, TODO-2.33, TODO-2.45, TODO-2.51, TODO-2.60, TODO-2.70, TODO-2.72, TODO-2.76, TODO-2.77 | LOT-2 | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot8 · main · 2027-01-02 15:21 |
 | LOT-9 | Sites web | TODO-2.39, TODO-2.43, TODO-2.46, TODO-2.67, TODO-2.69 | LOT-8 | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot9 · main · 2027-01-02 15:14 |
 | LOT-10 | Applications de la marketplace | TODO-2.44, TODO-2.47, TODO-2.49, TODO-2.50, TODO-2.62, TODO-2.64, TODO-2.68, TODO-2.75, TODO-2.90, TODO-2.109 | LOT-8 | [?] |
-| LOT-11 | Services partagés et NautiLink | TODO-2.71, TODO-2.73, TODO-2.74, TODO-2.84, TODO-2.100 | LOT-8 | [~] |
+| LOT-11 | Services partagés et NautiLink | TODO-2.71, TODO-2.73, TODO-2.74, TODO-2.84, TODO-2.100 | LOT-8 | [!] |
 | LOT-12 | Accès depuis internet | TODO-3.1, TODO-3.8, TODO-3.10, TODO-3.17, TODO-3.18 | LOT-2 | [?] |
 | LOT-13 | Console sur internet et comptes | TODO-3.4, TODO-3.11, TODO-3.12, TODO-3.14, TODO-3.15, TODO-3.16, TODO-4.1 | LOT-12 | [?] |
 | LOT-14 | Services du projet | TODO-3.7, TODO-3.9 | LOT-1 | [?] |
@@ -38,14 +38,14 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-20 | Docker Compose libre : Rebuild, Source et `.env` | TODO-2.81, TODO-2.82, TODO-2.85, TODO-2.87, TODO-2.89 | LOT-8 | [?] |
 | LOT-21 | DNS chez OVH et DynDNS des Pi (sans DuckDNS) | TODO-3.19, TODO-3.20, TODO-3.21, TODO-3.2 | aucun (installation du service : LOT-1) | [?] |
 | LOT-22 | Préparer une carte SD depuis la console | TODO-2.83, TODO-2.88, TODO-2.103 | aucun | [?] |
-| LOT-23 | Temps de chargement et performances des Pi | TODO-0.10, TODO-0.11, TODO-0.12 | aucun | [ ] |
-| LOT-24 | Console : session, carte SD pleine, premier démarrage, fiche d'installation | TODO-2.107, TODO-2.104, TODO-2.105, TODO-2.106 | aucun | [ ] |
-| LOT-25 | Marketplace : états, mémoire, sites web, FileBrowser | TODO-2.92, TODO-2.93, TODO-2.86, TODO-2.91, TODO-2.94, TODO-2.95 | LOT-9, LOT-10 | [ ] |
-| LOT-26 | Marketplace : accès « Qui peut l'ouvrir », DokuWiki, versions, disque USB | TODO-2.96, TODO-2.97, TODO-2.98, TODO-2.99, TODO-2.108, TODO-2.110 | LOT-9, LOT-25 | [ ] |
-| LOT-27 | Disques USB, sauvegardes, tension et Partage réseau | TODO-2.111, TODO-2.112, TODO-2.113, TODO-2.114, TODO-2.115, TODO-2.116 | LOT-5, LOT-16, LOT-26 | [ ] |
-| LOT-28 | Tour de contrôle et Pi liés | TODO-3.22, TODO-3.23, TODO-3.24, TODO-3.26, TODO-3.25, TODO-3.27, TODO-3.28 | LOT-1, LOT-12, LOT-14, LOT-21 | [ ] |
-| LOT-29 | Application mobile : appairage, services et catalogue ; page par service du site | TODO-5.40, TODO-5.33, TODO-5.34, TODO-5.35, TODO-5.36, TODO-5.39, TODO-5.42, TODO-5.43 | LOT-6, LOT-8, LOT-13 | [ ] |
-| LOT-30 | Mises à jour, Google Play et cartes de « Mon Pi » | TODO-5.44, TODO-5.47, TODO-5.48, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53 | LOT-6, LOT-17, LOT-27 | [ ] |
+| LOT-23 | Temps de chargement et performances des Pi | TODO-0.10, TODO-0.11, TODO-0.12 | aucun | [?] |
+| LOT-24 | Console : session, carte SD pleine, premier démarrage, fiche d'installation | TODO-2.107, TODO-2.104, TODO-2.105, TODO-2.106 | aucun | [?] |
+| LOT-25 | Marketplace : états, mémoire, sites web, FileBrowser | TODO-2.92, TODO-2.93, TODO-2.86, TODO-2.91, TODO-2.94, TODO-2.95 | LOT-9, LOT-10 | [?] |
+| LOT-26 | Marketplace : accès « Qui peut l'ouvrir », DokuWiki, versions, disque USB | TODO-2.96, TODO-2.97, TODO-2.98, TODO-2.99, TODO-2.108, TODO-2.110 | LOT-9, LOT-25 | [?] |
+| LOT-27 | Disques USB, sauvegardes, tension et Partage réseau | TODO-2.111, TODO-2.112, TODO-2.113, TODO-2.114, TODO-2.115, TODO-2.116 | LOT-5, LOT-16, LOT-26 | [?] |
+| LOT-28 | Tour de contrôle et Pi liés | TODO-3.22, TODO-3.23, TODO-3.24, TODO-3.26, TODO-3.25, TODO-3.27, TODO-3.28 | LOT-1, LOT-12, LOT-14, LOT-21 | [?] |
+| LOT-29 | Application mobile : appairage, services et catalogue ; page par service du site | TODO-5.40, TODO-5.33, TODO-5.34, TODO-5.35, TODO-5.36, TODO-5.39, TODO-5.42, TODO-5.43 | LOT-6, LOT-8, LOT-13 | [?] |
+| LOT-30 | Mises à jour, Google Play et cartes de « Mon Pi » | TODO-5.44, TODO-5.47, TODO-5.48, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53 | LOT-6, LOT-17, LOT-27 | [?] |
 
 LOT-18 (installer un nouveau Pi par l'application, TODO-2.78 à TODO-2.80) a été retiré le 2026-11-26 avec ses actions ; son numéro n'est pas repris.
 
@@ -71,7 +71,7 @@ Code écrit dans `image/` et `system/` pour les cinq points ci-dessus (spécific
 
 ### Console (5)
 
-  - Critères d'acceptation : essai réussi sur un vrai Pi : disque USB formaté, données de Docker copiées, Docker et Traefik redémarrés, services gardés, Pi qui démarre avec le disque débranché ; restent le retour sur la carte SD, le changement de disque et l'alerte par e-mail (par le SMTP du Pi, TODO-3.16 ; service du projet retiré, TODO-3.6).
+Tout le reste attend un essai : voir [Actions à valider](Todo-a-valider.md).
 
 
 ### Marketplace (6)
@@ -80,7 +80,7 @@ Code écrit dans `image/` et `system/` pour les cinq points ci-dessus (spécific
   - [x] **TODO-2.41**: 6.5.2 Nextcloud : dossier partagé monté dans Nextcloud et dans chaque instance du site web.
   - [x] **TODO-2.42**: ~~6.5.3 FTP : service FTP installé avec un compte `pi`, un port configurable et un mot de passe généré.~~ Retiré le 2026-11-20 : l'image FTP choisie n'existait pas pour le Pi.
 - [~] **[TODO-2.76](item/TODO-2.76.md)**: Essais robustes des services (demande de l'utilisateur du 2026-11-25 : « les installations des services soit ne fonctionnent pas soit ne sont pas accessibles par le Web ») … Dépend de : aucune.
-- [ ] **[TODO-2.71](item/TODO-2.71.md)**: NautiLink sur le Pi de `vdl.moulard.org` (demande de l'utilisateur du 2026-11-24 ; décision D-62 de [NautiLink](https://github.com/gmoulard/NautiLink)) : le serveur central de NautiLink (en Go, API) … Dépend de : TODO-2.72, TODO-2.73, TODO-2.74, TODO-3.18.
+- [!] **[TODO-2.71](item/TODO-2.71.md)**: NautiLink sur le Pi de `vdl.moulard.org` (demande de l'utilisateur du 2026-11-24 ; décision D-62 de [NautiLink](https://github.com/gmoulard/NautiLink)) : le serveur central de NautiLink (en Go, API) … Dépend de : TODO-2.72, TODO-2.73, TODO-2.74, TODO-3.18. Bloqué par : décision de l'utilisateur, NautiLink n'utilisant plus le Pi (voir la fiche).
 
 
 

@@ -10,11 +10,11 @@ Dialogue de premier démarrage de Raspberry Pi OS jamais fini (demande de l'util
 
 ## Critères d'acceptation
 
-À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+sur un vrai Pi mis à jour (et sur une image neuve, à sa prochaine construction), `systemctl is-enabled userconfig.service` rend `disabled`, aucun dialogue sur l'écran, `systemctl is-system-running` sans tâche en attente après le démarrage.
 
 ## Validation humaine attendue
 
-Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Suites automatiques du dépôt (Go, scripts du système, application mobile) relancées et passées le 2027-01-02. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
 
 ## Compte rendu
 

@@ -10,11 +10,11 @@ Préparer une carte SD : choisir la version à copier parmi les versions disponi
 
 ## Critères d'acceptation
 
-À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+tests Go (liste triée, canal respecté, version inconnue refusée, copie de la version choisie) ; spécification 4 mise à jour ; textes dans les 12 langues ; sur un vrai Pi relié à internet, la liste montre les versions publiées avec une image, une version plus ancienne choisie est copiée et la carte démarre un autre Pi avec cette version.
 
 ## Validation humaine attendue
 
-Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Suites automatiques du dépôt (Go, scripts du système, application mobile) relancées et passées le 2027-01-02. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
 
 ## Compte rendu
 

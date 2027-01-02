@@ -10,11 +10,11 @@ Disposition des cartes de « Mon Pi » (demande de l'utilisateur du 2026-12-04 :
 
 ## Critères d'acceptation
 
-À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+`system/tests/console-cards-test.sh` passe (cartes côte à côte sur grand écran, une seule colonne et rien qui déborde sur téléphone) ; même constat sur un vrai Pi (écrits le 2027-01-02 d'après l'objectif).
 
 ## Validation humaine attendue
 
-Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Suites automatiques du dépôt (Go, scripts du système, application mobile) relancées et passées le 2027-01-02. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
 
 ## Compte rendu
 

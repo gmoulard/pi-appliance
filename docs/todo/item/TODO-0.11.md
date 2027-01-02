@@ -14,7 +14,17 @@ le test échoue si une page dépasse 2 secondes (fait) ; source de GitHub Pages 
 
 ## Validation humaine attendue
 
-Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Suites automatiques du dépôt (Go, scripts du système, application mobile) relancées et passées le 2027-01-02. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
+### Réglage à faire par l'utilisateur (constaté le 2027-01-02)
+
+Le contrôle du temps de chargement passe, mais l'étape « Publication » du workflow « Site » est refusée à chaque passage depuis `main` : « Branch "main" is not allowed to deploy to github-pages due to environment protection rules ». Le site est encore publié depuis la branche `master` (« pages build and deployment »), sans ce contrôle. Dans les réglages du dépôt sur GitHub :
+
+1. **Settings → Pages → Build and deployment → Source** : « GitHub Actions » ;
+2. **Settings → Environments → github-pages → Deployment branches** : ajouter `main` ;
+3. relancer le workflow « Site » : il doit être vert et www.pi-appliance.com à jour.
+
+À faire avant de supprimer `master` (TODO-0.9), sinon le site n'est plus publié.
 
 ## Compte rendu
 

@@ -2,7 +2,7 @@
 
 - **Section du TODO** : 2. Étape 1 — Local / Console (5)
 - **Lot** : LOT-24
-- **Dépend de** : version 0.5.3 installée sur pi-issy2. Critères d'acceptation : après la mise à jour de pi-issy2, `/var/lib/containerd` vide de la carte SD (environ 2,7 Go rendus), images sur le disque, services redémarrés et gardés ; un Pi qui place ses données sur un disque y place aussi les images
+- **Dépend de** : version 0.5.3 installée sur pi-issy2.
 
 ## Objectif
 
@@ -10,11 +10,11 @@ Carte SD pleine alors que les données sont sur le disque USB (demande de l'util
 
 ## Critères d'acceptation
 
-À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+après la mise à jour de pi-issy2, `/var/lib/containerd` vide de la carte SD (environ 2,7 Go rendus), images sur le disque, services redémarrés et gardés ; un Pi qui place ses données sur un disque y place aussi les images.
 
 ## Validation humaine attendue
 
-Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Suites automatiques du dépôt (Go, scripts du système, application mobile) relancées et passées le 2027-01-02. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
 
 ## Compte rendu
 
