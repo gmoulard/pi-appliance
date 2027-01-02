@@ -18,14 +18,14 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|
 | LOT-1 | Décisions et accès du projet | TODO-0.8, TODO-1.45, TODO-3.5, TODO-5.10, TODO-4.4, TODO-4.7 | aucun | [!] |
-| LOT-2 | Image et premier démarrage sur un vrai Pi | TODO-2.1, TODO-2.3, TODO-2.4, TODO-2.7, TODO-2.48, TODO-2.56, TODO-2.61, TODO-5.9 | aucun | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot2 · main · 2027-01-02 15:14 |
+| LOT-2 | Image et premier démarrage sur un vrai Pi | TODO-2.1, TODO-2.3, TODO-2.4, TODO-2.7, TODO-2.48, TODO-2.56, TODO-2.61, TODO-5.9 | aucun | [!] |
 | LOT-3 | Assistant : réseau de la maison | TODO-2.11, TODO-2.12, TODO-2.14, TODO-2.15, TODO-2.57, TODO-2.58, TODO-2.65, TODO-2.66 | LOT-2 | [?] |
 | LOT-4 | Assistant : suite et remise à zéro | TODO-2.63, TODO-2.19, TODO-2.20, TODO-2.22, TODO-2.52, TODO-2.101 | LOT-2 | [?] |
 | LOT-5 | Tableau de bord et santé du Pi | TODO-2.23, TODO-2.24, TODO-2.26, TODO-2.53, TODO-2.54, TODO-2.55, TODO-2.102 | LOT-2 | [?] |
 | LOT-6 | Écrans de la console | TODO-5.11, TODO-5.16, TODO-5.31, TODO-5.21, TODO-5.22, TODO-5.24, TODO-5.25, TODO-5.26, TODO-5.32 | LOT-2 | [?] |
 | LOT-7 | Ligne de commande `pia` | TODO-5.17, TODO-5.18, TODO-5.19, TODO-5.20, TODO-5.37, TODO-5.38, TODO-5.49 | LOT-2 | [?] |
-| LOT-8 | Catalogue et cycle de vie des services | TODO-2.29, TODO-2.33, TODO-2.45, TODO-2.51, TODO-2.60, TODO-2.70, TODO-2.72, TODO-2.76, TODO-2.77 | LOT-2 | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot8 · main · 2027-01-02 15:21 |
-| LOT-9 | Sites web | TODO-2.39, TODO-2.43, TODO-2.46, TODO-2.67, TODO-2.69 | LOT-8 | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot9 · main · 2027-01-02 15:14 |
+| LOT-8 | Catalogue et cycle de vie des services | TODO-2.29, TODO-2.33, TODO-2.45, TODO-2.51, TODO-2.60, TODO-2.70, TODO-2.72, TODO-2.76, TODO-2.77 | LOT-2 | [?] |
+| LOT-9 | Sites web | TODO-2.39, TODO-2.43, TODO-2.46, TODO-2.67, TODO-2.69 | LOT-8 | [?] |
 | LOT-10 | Applications de la marketplace | TODO-2.44, TODO-2.47, TODO-2.49, TODO-2.50, TODO-2.62, TODO-2.64, TODO-2.68, TODO-2.75, TODO-2.90, TODO-2.109 | LOT-8 | [?] |
 | LOT-11 | Services partagés et NautiLink | TODO-2.71, TODO-2.73, TODO-2.74, TODO-2.84, TODO-2.100 | LOT-8 | [!] |
 | LOT-12 | Accès depuis internet | TODO-3.1, TODO-3.8, TODO-3.10, TODO-3.17, TODO-3.18 | LOT-2 | [?] |
@@ -79,7 +79,6 @@ Tout le reste attend un essai : voir [Actions à valider](Todo-a-valider.md).
   - [x] **TODO-2.40**: ~~6.5.1 ZIP : endpoint administrateur, vérification du ZIP, extraction sûre, remplacement du contenu du site.~~ Retiré le 2026-11-20.
   - [x] **TODO-2.41**: 6.5.2 Nextcloud : dossier partagé monté dans Nextcloud et dans chaque instance du site web.
   - [x] **TODO-2.42**: ~~6.5.3 FTP : service FTP installé avec un compte `pi`, un port configurable et un mot de passe généré.~~ Retiré le 2026-11-20 : l'image FTP choisie n'existait pas pour le Pi.
-- [~] **[TODO-2.76](item/TODO-2.76.md)**: Essais robustes des services (demande de l'utilisateur du 2026-11-25 : « les installations des services soit ne fonctionnent pas soit ne sont pas accessibles par le Web ») … Dépend de : aucune.
 - [!] **[TODO-2.71](item/TODO-2.71.md)**: NautiLink sur le Pi de `vdl.moulard.org` (demande de l'utilisateur du 2026-11-24 ; décision D-62 de [NautiLink](https://github.com/gmoulard/NautiLink)) : le serveur central de NautiLink (en Go, API) … Dépend de : TODO-2.72, TODO-2.73, TODO-2.74, TODO-3.18. Bloqué par : décision de l'utilisateur, NautiLink n'utilisant plus le Pi (voir la fiche).
 
 
