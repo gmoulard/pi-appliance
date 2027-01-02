@@ -24,7 +24,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-5 | Tableau de bord et santé du Pi | TODO-2.23, TODO-2.24, TODO-2.26, TODO-2.53, TODO-2.54, TODO-2.55, TODO-2.102 | LOT-2 | [?] |
 | LOT-6 | Écrans de la console | TODO-5.11, TODO-5.16, TODO-5.31, TODO-5.21, TODO-5.22, TODO-5.24, TODO-5.25, TODO-5.26, TODO-5.32 | LOT-2 | [?] |
 | LOT-7 | Ligne de commande `pia` | TODO-5.17, TODO-5.18, TODO-5.19, TODO-5.20, TODO-5.37, TODO-5.38, TODO-5.49 | LOT-2 | [?] |
-| LOT-8 | Catalogue et cycle de vie des services | TODO-2.29, TODO-2.33, TODO-2.45, TODO-2.51, TODO-2.60, TODO-2.70, TODO-2.72, TODO-2.76, TODO-2.77 | LOT-2 | [?] |
+| LOT-8 | Catalogue et cycle de vie des services | TODO-2.29, TODO-2.33, TODO-2.45, TODO-2.51, TODO-2.60, TODO-2.70, TODO-2.72, TODO-2.76, TODO-2.77 | LOT-2 | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot8 · main · 2027-01-02 15:21 |
 | LOT-9 | Sites web | TODO-2.39, TODO-2.43, TODO-2.46, TODO-2.67, TODO-2.69 | LOT-8 | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot9 · main · 2027-01-02 15:14 |
 | LOT-10 | Applications de la marketplace | TODO-2.44, TODO-2.47, TODO-2.49, TODO-2.50, TODO-2.62, TODO-2.64, TODO-2.68, TODO-2.75, TODO-2.90, TODO-2.109 | LOT-8 | [?] |
 | LOT-11 | Services partagés et NautiLink | TODO-2.71, TODO-2.73, TODO-2.74, TODO-2.84, TODO-2.100 | LOT-8 | [~] |
