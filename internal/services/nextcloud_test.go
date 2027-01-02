@@ -98,6 +98,7 @@ func TestLinkNextcloud(t *testing.T) {
 		"app:enable files_external",
 		"files_external:create /Site www local null::null --config datadir=/srv/pi-appliance/services/www/www",
 		"files_external:applicable 7 --add-group=admin",
+		"files_external:option 7 filesystem_check_changes 1",
 	}
 	if got := runner.occCalls(); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("occ :\n%s", strings.Join(got, "\n"))
@@ -122,6 +123,32 @@ func TestLinkNextcloud(t *testing.T) {
 	}
 	if links := m.nextcloudLinks("cloud"); len(links) != 0 {
 		t.Fatalf("liens %v", links)
+	}
+}
+
+// Dossier relié par une console avant 0.5.24 : l'option est posée une fois,
+// sans recréer le dossier.
+func TestLinkNextcloudWatchesOldLinks(t *testing.T) {
+	runner := &occRunner{installed: true}
+	m := &Manager{Dir: t.TempDir(), Domain: "maison.example.org", Runner: runner}
+	ctx := context.Background()
+	for app, name := range map[string]string{"site-web": "www", "nextcloud": "cloud"} {
+		if _, err := m.Install(ctx, builtinApp(t, app), name, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := []byte(`[{"site":"www","mount_id":4}]`)
+	if err := os.WriteFile(filepath.Join(m.serviceDir("cloud"), nextcloudLinksName), old, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	runner.calls = nil
+	for _, want := range []string{"status --output=json\nfiles_external:option 4 filesystem_check_changes 1", ""} {
+		if err := m.LinkNextcloud(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(runner.occCalls(), "\n"); got != want {
+			t.Fatalf("occ :\n%s", got)
+		}
 	}
 }
 

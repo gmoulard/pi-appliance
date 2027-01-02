@@ -79,7 +79,6 @@ Code écrit dans `image/` et `system/` pour les cinq points ci-dessus (spécific
   - [x] **TODO-2.40**: ~~6.5.1 ZIP : endpoint administrateur, vérification du ZIP, extraction sûre, remplacement du contenu du site.~~ Retiré le 2026-11-20.
   - [x] **TODO-2.41**: 6.5.2 Nextcloud : dossier partagé monté dans Nextcloud et dans chaque instance du site web.
   - [x] **TODO-2.42**: ~~6.5.3 FTP : service FTP installé avec un compte `pi`, un port configurable et un mot de passe généré.~~ Retiré le 2026-11-20 : l'image FTP choisie n'existait pas pour le Pi.
-  - [ ] **[TODO-2.43](item/TODO-2.43.md)**: 6.5.4 Valider le dépôt par Nextcloud sur Raspberry Pi réel et documenter les limites. Dépend de : TODO-2.39, TODO-2.37.
 - [ ] **[TODO-2.71](item/TODO-2.71.md)**: NautiLink sur le Pi de `vdl.moulard.org` (demande de l'utilisateur du 2026-11-24 ; décision D-62 de [NautiLink](https://github.com/gmoulard/NautiLink)) : le serveur central de NautiLink (en Go, API) … Dépend de : TODO-2.72, TODO-2.73, TODO-2.74, TODO-3.18.
 
 

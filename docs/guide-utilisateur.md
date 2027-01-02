@@ -195,7 +195,18 @@ Un site de la Marketplace (Site web, Hugo, MkDocs, Jekyll, Astro, Next.js) affic
 - **Avec FileBrowser Quantum** : ouvrez-le avec son compte `admin`, choisissez la source **« Sites »**, puis le dossier du site (par exemple `blog`), et glissez-y vos fichiers. Le dossier apparaît quelques minutes après l'installation de FileBrowser Quantum ou du site.
 - **Directement sur le Pi**, en ligne de commande : le dossier est `/var/lib/pi-appliance/services/<nom>/www` (par exemple `/var/lib/pi-appliance/services/blog/www`). Copiez-y les fichiers avec `sudo`, puis donnez-les à l'utilisateur `www-data` : `sudo chown -R www-data:www-data /var/lib/pi-appliance/services/blog/www`.
 
-C'est le même dossier dans les trois cas : un fichier déposé par FileBrowser Quantum se modifie aussi dans Nextcloud, quelques minutes plus tard au plus. Déposez le contenu du site (par exemple `_config.yml` et `_posts` pour Jekyll), pas une archive ZIP.
+C'est le même dossier dans les trois cas : un fichier déposé par FileBrowser Quantum se voit dans Nextcloud à l'ouverture du dossier et s'y modifie, quelques minutes plus tard au plus. Déposez le contenu du site (par exemple `_config.yml` et `_posts` pour Jekyll), pas une archive ZIP.
+
+### Limites du dépôt par Nextcloud {#limites-depot-nextcloud}
+
+- **Administrateurs seulement** : le dossier « Site <nom> » n'apparaît que pour les comptes du groupe `admin` de Nextcloud. Pour qu'une autre personne dépose des fichiers, ajoutez son compte à ce groupe : elle administre alors aussi Nextcloud.
+- **Quelques minutes d'attente** : le dossier apparaît une fois que Nextcloud a fini son premier démarrage, au plus 5 minutes après.
+- **Gros fichiers** : un fichier de plus de 1 Go envoyé d'un seul bloc est refusé (erreur 413). Une vidéo plus grosse se copie directement sur le Pi.
+- **Pas de ZIP ni de `.htaccess`** : une archive ZIP est rangée telle quelle, sans être ouverte, et Nextcloud refuse un fichier nommé `.htaccess`.
+- **Sites construits** (Hugo, MkDocs, Jekyll, Astro, Next.js) : le site change après sa construction, pas dès le dépôt. S'il ne change pas, lisez `.pi-appliance-build.log` dans le même dossier : le journal de la dernière construction. C'est un fichier caché, que Nextcloud montre avec « Afficher les fichiers cachés » dans « Paramètres des fichiers ».
+- **Site désinstallé** : son dossier disparaît de Nextcloud. Si vous avez choisi « Garder les données », les fichiers restent sur le Pi et reviennent avec un site du même nom.
+
+Ce dépôt a été essayé avec le vrai Nextcloud de la Marketplace, mais pas encore sur un vrai Pi.
 
 ## Installer une application hors du catalogue : le Docker Compose libre {#docker-compose-libre}
 

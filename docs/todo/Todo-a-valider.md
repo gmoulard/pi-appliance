@@ -62,6 +62,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-2.29](item/TODO-2.29.md)**: Dépôt GitHub du catalogue et règles de contribution ; lecture en ligne : catalogue publié `docs/static/pi-appliance-<MD5>.json` … Dépend de : aucune.
 - [?] **[TODO-2.33](item/TODO-2.33.md)**: Copie des données d'un service avant sa mise à jour, pour un retour arrière complet : volumes copiés dans des volumes de secours, service arrêté, remis en cas d'échec, place vérifiée avant … Dépend de : aucune.
 - [?] **[TODO-2.39](item/TODO-2.39.md)**: Site web : dépôt des fichiers par Nextcloud (le ZIP et le FTP ont été retirés le 2026-11-20). Dépend de : TODO-2.43.
+- [?] **[TODO-2.43](item/TODO-2.43.md)**: 6.5.4 Valider le dépôt par Nextcloud sur Raspberry Pi réel et documenter les limites. Dépend de : TODO-2.39, TODO-2.37.
 - [?] **[TODO-2.44](item/TODO-2.44.md)**: Etherpad : liens de partage pour une personne sans compte : « Partager un document » sur la carte d'Etherpad (personne connectée), lien d'un seul document valable 1, 7 ou 30 jours … Dépend de : TODO-3.12.
 - [?] **[TODO-2.45](item/TODO-2.45.md)**: Permettre à l'administrateur de déployer et gérer ses propres services Docker Compose depuis la console, à partir de fichiers `compose.yaml`, sans les ajouter au catalogue … Dépend de : aucune.
 - [?] **[TODO-2.46](item/TODO-2.46.md)**: Générateurs de sites statiques (SSG) MkDocs, Astro, Hugo, Jekyll et Next.js : manifestes `marketplace/hugo/`, `mkdocs/`, `jekyll/`, `astro/`, `nextjs/` (constructeur + nginx) … Dépend de : TODO-2.43.

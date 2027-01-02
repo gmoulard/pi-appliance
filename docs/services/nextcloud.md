@@ -36,7 +36,7 @@ La console choisit elle-même au hasard : « Mot de passe de l'administrateur de
 - **Mettre à jour** apparaît quand une nouvelle version est disponible (« Nouvelle version disponible ») ; en cas d'échec, l'ancienne version revient.
 - **Qui peut l'ouvrir** se change sur la fiche ; le service redémarre quelques secondes (voir [Ouvrir ses services depuis internet](../guide-utilisateur.html#services-sur-internet)).
 - **Réglages avancés**, partie **Compte de l'application** : identifiant et mot de passe de l'application, à afficher, copier ou changer.
-- La console relie elle-même chaque site web du Pi à Nextcloud (dossier « Site <nom> », réservé aux administrateurs de Nextcloud).
+- La console relie elle-même chaque site web du Pi à Nextcloud (dossier « Site <nom> », réservé aux administrateurs de Nextcloud ; voir [les limites de ce dépôt](../guide-utilisateur.html#limites-depot-nextcloud)).
 - Nextcloud reste à la maison : il ne marche pas sous une adresse partagée avec la console.
 - **Désinstaller** demande si vous gardez ses données pour une prochaine installation.
 

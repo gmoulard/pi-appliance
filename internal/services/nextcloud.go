@@ -38,6 +38,9 @@ const (
 type nextcloudLink struct {
 	Site    string `json:"site"`
 	MountID int    `json:"mount_id"`
+	// Watched : Nextcloud regarde ce que d'autres y déposent (option
+	// filesystem_check_changes) ; absent des liens d'une console avant 0.5.24.
+	Watched bool `json:"watched,omitempty"`
 }
 
 var mountIDPattern = regexp.MustCompile(`\d+`)
@@ -152,13 +155,21 @@ func (m *Manager) occ(ctx context.Context, cloud string, args ...string) ([]byte
 	return output, nil
 }
 
+// watchSite : un stockage créé par occ ne montre que ce que Nextcloud y a
+// déposé lui-même ; avec cette option, aussi les fichiers de FileBrowser
+// Quantum ou copiés sur le Pi, à l'ouverture du dossier.
+func (m *Manager) watchSite(ctx context.Context, cloud, id string) error {
+	_, err := m.occ(ctx, cloud, "files_external:option", id, "filesystem_check_changes", "1")
+	return err
+}
+
 func (m *Manager) linkSites(ctx context.Context, cloud string, sites map[string]bool) error {
 	links := m.nextcloudLinks(cloud)
 	linked := map[string]bool{}
 	pending := false
 	for _, link := range links {
 		linked[link.Site] = true
-		pending = pending || !sites[link.Site]
+		pending = pending || !sites[link.Site] || !link.Watched
 	}
 	for site := range sites {
 		pending = pending || !linked[site]
@@ -192,6 +203,18 @@ func (m *Manager) linkSites(ctx context.Context, cloud string, sites map[string]
 	links = kept
 	if err := save(); err != nil {
 		return err
+	}
+	for i := range links {
+		if links[i].Watched || !sites[links[i].Site] {
+			continue
+		}
+		if err := m.watchSite(ctx, cloud, strconv.Itoa(links[i].MountID)); err != nil {
+			return err
+		}
+		links[i].Watched = true
+		if err := save(); err != nil {
+			return err
+		}
 	}
 	var missing []string
 	for site := range sites {
@@ -227,6 +250,13 @@ func (m *Manager) linkSites(ctx context.Context, cloud string, sites map[string]
 		}
 		mountID, _ := strconv.Atoi(id)
 		links = append(links, nextcloudLink{Site: site, MountID: mountID})
+		if err := save(); err != nil {
+			return err
+		}
+		if err := m.watchSite(ctx, cloud, id); err != nil {
+			return err
+		}
+		links[len(links)-1].Watched = true
 		if err := save(); err != nil {
 			return err
 		}
